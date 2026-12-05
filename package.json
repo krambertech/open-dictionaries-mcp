@@ -1,0 +1,29 @@
+{
+  "name": "open-dictionaries-mcp",
+  "private": true,
+  "description": "Open dictionaries as MCP servers, starting with Sõnaveeb, the Estonian dictionary portal of the Institute of the Estonian Language.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @open-dictionaries/worker dev",
+    "check": "oxfmt --check . && oxlint . && node scripts/check-agent-docs.mjs",
+    "fix": "oxfmt . && oxlint --fix .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test && node --test 'scripts/*.test.mjs' 'tools/oxlint-plugin/rules/*.test.mjs'",
+    "test:contract": "pnpm --filter @open-dictionaries/sonaveeb test:contract",
+    "deploy:check": "pnpm --filter @open-dictionaries/worker deploy:check",
+    "verify": "pnpm check && pnpm typecheck && pnpm test && pnpm deploy:check",
+    "fixtures:record": "node scripts/record-fixtures.mjs",
+    "pr:title": "node scripts/check-pr-title.mjs"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "1.96.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "packageManager": "pnpm@12.24.0"
+}

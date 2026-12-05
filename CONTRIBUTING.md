@@ -1,0 +1,31 @@
+# Contributing
+
+## Set up
+
+1. Install Node 24 and enable pnpm with `corepack enable`.
+2. Run `pnpm install`.
+3. Run `pnpm verify`. It must pass before you change anything.
+
+Most work needs no API key: tests run against recorded responses in `adapters/sonaveeb/fixtures`.
+
+## Get an Ekilex API key
+
+You need a key to run the server locally, to run `pnpm test:contract`, or to record new fixtures with `pnpm fixtures:record`.
+
+1. Create an account at [ekilex.ee](https://ekilex.ee).
+2. Generate an API key on your profile page.
+3. Copy the key into `apps/worker/.dev.vars` as `EKILEX_API_KEY=<key>`. Git ignores that file.
+
+Keep the key out of commits, issues and logs.
+
+## Make a change
+
+1. Read [AGENTS.md](AGENTS.md) and [CODING_STANDARDS.md](CODING_STANDARDS.md). They apply to people and coding agents alike.
+2. Write a test that shows the behaviour, then the code.
+3. Run `pnpm verify`. `pnpm fix` formats and fixes what it can.
+
+## Open a pull request
+
+The title is a conventional commit: `type(scope): lower-case summary`, with no trailing period. The scope is a package or a dictionary, such as `core`, `sonaveeb` or `worker`. `pnpm pr:title "feat(sonaveeb): add word forms tool"` checks a title locally.
+
+A pull request that adds a dictionary also adds its row to [docs/data-sources.md](docs/data-sources.md), with a link to the license that allows hosted use.

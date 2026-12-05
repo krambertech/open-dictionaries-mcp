@@ -1,0 +1,37 @@
+# Open Dictionaries MCP
+
+Open dictionaries as hosted MCP servers. Paste one URL into Claude, ChatGPT or any MCP client and ask about words: what they mean, which base word an inflected form belongs to, examples, synonyms and translations. No account and no API key.
+
+| Dictionary | Language | Endpoint | Status |
+|---|---|---|---|
+| [Sõnaveeb](https://sonaveeb.ee) | Estonian | `/et/mcp` | In development |
+
+The public host is not live yet. Until it is, run the server locally.
+
+## What it does
+
+`lookup_word` takes any form of a word and returns every published sense: definitions, part of speech, CEFR level, examples, synonyms and translations. Ask in plain language:
+
+> What does "majas" mean?
+
+The answer names the base word ("majas" is the singular inessive of maja), lists the senses, and ends with a credit line linking back to the dictionary. Set `level` to `learner` for the simpler senses Sõnaveeb writes for learners.
+
+## Run it locally
+
+You need Node 24, pnpm and an Ekilex API key. [CONTRIBUTING.md](CONTRIBUTING.md) says how to get the key.
+
+```bash
+pnpm install
+echo "EKILEX_API_KEY=<your key>" > apps/worker/.dev.vars
+pnpm dev
+```
+
+Then add `http://localhost:8787/et/mcp` to your MCP client.
+
+## Data and licenses
+
+The code is MIT. The dictionary data is not: each source keeps its own license, and this project shows only what the source publishes, with credit. Sõnaveeb data is © Eesti Keele Instituut, CC BY 4.0. [docs/data-sources.md](docs/data-sources.md) has the details for each source.
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) covers setup and pull requests. [docs/architecture.md](docs/architecture.md) explains how the pieces fit and what comes next.

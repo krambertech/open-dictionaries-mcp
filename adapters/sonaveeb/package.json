@@ -1,0 +1,21 @@
+{
+  "name": "@open-dictionaries/sonaveeb",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --exclude 'test/**/*.contract.test.ts'",
+    "test:contract": "vitest run test/ekilex.contract.test.ts"
+  },
+  "dependencies": {
+    "@open-dictionaries/core": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "vitest": "5.1.2"
+  }
+}

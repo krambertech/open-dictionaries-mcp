@@ -1,0 +1,74 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "vitest"],
+  "jsPlugins": ["./tools/oxlint-plugin/index.mjs"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "ignorePatterns": ["**/node_modules", "**/.wrangler", "**/dist", "**/worker-configuration.d.ts"],
+  "rules": {
+    "open-dictionaries/no-comments": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/consistent-type-imports": "error",
+    "eslint/no-console": "error",
+    "eslint/no-unused-vars": "error",
+    "import/no-cycle": "error",
+    "import/no-default-export": "error",
+    "unicorn/filename-case": ["error", { "case": "kebabCase" }],
+    "unicorn/no-null": "off"
+  },
+  "overrides": [
+    {
+      "files": ["packages/core/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@open-dictionaries/*"],
+                "message": "core is shared by every dictionary. It imports no adapter and no app (docs/architecture.md#repository-layout)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["adapters/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@modelcontextprotocol/*",
+                  "agents",
+                  "agents/*",
+                  "@open-dictionaries/worker"
+                ],
+                "message": "An adapter maps one source to the Entry format. MCP and hosting live in core and the worker (docs/architecture.md#repository-layout)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["scripts/**", "tools/**"],
+      "rules": {
+        "eslint/no-console": "off",
+        "import/no-default-export": "off"
+      }
+    },
+    {
+      "files": ["apps/worker/src/index.ts", "**/vitest.config.ts"],
+      "rules": {
+        "import/no-default-export": "off"
+      }
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+# Architecture: open dictionary MCP server, starting with Sõnaveeb
+
+Status: slice 1 built, 2026-12-06. The repository is `open-dictionaries-mcp`. `dict.lymi.app` is a placeholder host until hosting is set up.
+
+## Summary
+
+The project is one public MCP server for each dictionary, all running in one Cloudflare Worker. Anyone adds a dictionary by pasting its URL, for example `https://dict.lymi.app/et/mcp`, with no account and no API key of their own. The Worker calls the Ekilex API with the project's key, keeps only what Sõnaveeb publishes, and caches the result.
+
+A shared core defines one dictionary-neutral entry format. Each dictionary is an adapter that maps its source data to that format. Tools, text output, and the interactive views are written once against the format, so the second dictionary is mostly one new adapter.
+
+Every tool answers in plain text first. Clients that support MCP Apps (Claude, ChatGPT, VS Code, Cursor, Goose) also render a word card or a paradigm table.
+
+## Goals and non-goals
+
+Goals for v1:
+
+- A person adds the server by URL and it works, with no sign-in.
+- Answers carry EKI's data accurately, with the attribution CC BY 4.0 requires.
+- The text output is complete on its own, so text-only clients such as Claude Code lose nothing important.
+- Views show a word card and a paradigm table with native-speaker audio.
+- Adding a dictionary means writing one adapter, not touching tools or views.
+
+Not in v1:
+
+- Writing to Ekilex. Every tool is read-only.
+- Term bases and specialist dictionaries. Their authors hold the copyright, so v1 uses only the EKI combined dictionary.
+- Flashcards. That is Lymi's job. The word card can hand a word to the chat, and Lymi's own connector saves it.
+- A local stdio package. Possible later from the same code.
+- User accounts, history, or personalisation.
+
+## System overview
+
+```mermaid
+flowchart LR
+  client["MCP client<br/>(Claude, ChatGPT, VS Code)"]
+  subgraph worker["Cloudflare Worker: dict"]
+    router["router<br/>/ · /et · /et/mcp"]
+    handler["createMcpHandler<br/>(stateless, Streamable HTTP)"]
+    tools["core tools<br/>lookup_word · get_word_forms · search_words"]
+    adapter["adapters/sonaveeb<br/>Ekilex client + normalizer"]
+    views["ui:// resources<br/>word-card · forms-table"]
+  end
+  cache[("Cache API<br/>normalized entries, audio")]
+  ekilex["Ekilex API<br/>ekilex.ee/api"]
+  audio["Sõnaveeb audio<br/>sonaveeb.ee/files/audio"]
+
+  client -- "POST /et/mcp" --> router
+  router -- "MCP request" --> handler
+  handler -- "tools/call" --> tools
+  handler -- "resources/read" --> views
+  tools -- "getEntry, getForms, search" --> adapter
+  adapter -- "read and write" --> cache
+  adapter -- "GET with ekilex-api-key" --> ekilex
+  client -. "view plays GET /et/audio/{file}" .-> router
+  router -- "fetch on cache miss" --> audio
+```
+
+The Worker holds no state between requests. There are no Durable Objects and no database in v1. The only stored data is the edge cache.
+
+## A lookup, step by step
+
+This is `lookup_word` for the inflected form "majas" ("in the house"), with an empty cache.
+
+```mermaid
+sequenceDiagram
+  participant C as MCP client
+  participant W as Worker (/et/mcp)
+  participant K as Cache API
+  participant E as Ekilex API
+
+  C->>W: tools/call lookup_word {query: "majas"}
+  W->>K: get et:lookup:majas
+  K-->>W: miss
+  W->>E: GET /api/form/search/majas
+  E-->>W: [{wordId: 199880, wordValue: "maja"}]
+  W->>E: GET /api/word/details/199880/eki
+  E-->>W: WordDetails, 784 KB (lexemes, meanings, usages, collocations)
+  W->>W: normalize: keep public items, map to Entry
+  W->>K: put et:lookup:majas, et:entry:199880 (7 days)
+  W-->>C: text + structuredContent + _meta.ui (word-card)
+  C->>W: resources/read ui://dict/word-card
+  W-->>C: word-card HTML (static, from the bundle)
+```
+
+Form search handles inflected forms and base forms alike. Tested on 2026-12-06: "majas" returns maja, "läksin" returns minema, and "vist" returns both homonyms, so `lookup_word` must expect several word IDs. Words with no paradigm, such as phrases, may not come back from form search. For those, `lookup_word` falls back to `/api/word/search/{word}/eki`. A fixture test covers the fallback; it has not been seen live yet.
+
+## Repository layout
+
+One repository, pnpm workspaces, TypeScript throughout.
+
+```
+packages/core        Entry types (zod), tool definitions, text renderer, attribution
+packages/views       word-card and forms-table views, built to single HTML files (slice 4)
+adapters/sonaveeb    Ekilex client, normalizer, recorded fixtures
+apps/worker          router, landing pages, cache, rate limit, wrangler.jsonc
+docs/                this document, dictionary notes, licensing notes
+```
+
+`packages/core` knows nothing about Ekilex. `adapters/sonaveeb` knows nothing about MCP. The Worker wires them together. That split is what makes the second dictionary cheap. `no-restricted-imports` overrides in [`.oxlintrc.json`](../.oxlintrc.json) enforce it.
+
+## The shared entry format
+
+Tools and views read only this format. The adapter is the only code that sees Ekilex's shapes. The zod schemas in [`packages/core/src/entry.ts`](../packages/core/src/entry.ts) are the definition; the types come from them.
+
+- An `Entry` is one headword and homonym number, with one or more senses and an `Attribution`.
+- A `Sense` carries its number ("1", "1.2"), definitions, part of speech, register labels, CEFR level, examples, synonyms and translations. Definitions are a list because Sõnaveeb keeps a separate learner definition next to the full one.
+- `matchedForm` is set when the query was an inflected form: "majas" is the singular inessive of maja.
+- `Attribution` names the dictionary, publisher, dataset and system ("Ekilex"), the license, a link to the word on sonaveeb.ee, and the retrieval date, as EKI's citation format asks.
+- Collocations are left out of v1. They are 77% of the details payload and would crowd the text answer.
+
+A `FormTable` type for `get_word_forms` arrives with slice 3.
+
+The awkward part is the mapping. Ekilex models a word as lexemes, each linked to a meaning, across many datasets. In v1 a `Sense` is one lexeme from dataset `eki`, with its meaning's definitions attached. The JMdict adapter will test whether this format holds for a language with readings, kanji, and no paradigms. Expect one revision of `Entry` at that point, and keep it cheap by keeping the views simple.
+
+## Tools
+
+Three read-only tools in v1. Each one has a `title`, `readOnlyHint: true`, and `openWorldHint: true`, which the Claude directory review checks.
+
+| Tool | Input | Returns | View |
+|---|---|---|---|
+| `lookup_word` | `query`: any form of a word. Optional `level: "learner"`. | All matching entries with senses, examples, translations, and the matched form ("majas" is maja, singular inessive). | word card |
+| `get_word_forms` | `entryId` from `lookup_word`, or `word` | The full paradigm with Estonian and English case labels, and audio where EKI has it. | forms table |
+| `search_words` | `pattern` with `*` and `?` | Up to 50 headwords with IDs. For "words starting with", rhymes, and spelling checks. | none |
+
+Every result has three parts:
+
+1. `content`: complete Markdown text, ending with the attribution line. This is what the model reads and what text-only clients show.
+2. `structuredContent`: the `Entry` or `FormTable`, for the view.
+3. `_meta.ui.resourceUri`: the view to render, when there is one.
+
+Tool descriptions say when to call the tool, in the model's terms: "Use when the user asks what an Estonian word means, or gives an inflected form and wants the base word." Keep them short. The model reads every description on every turn.
+
+Next candidate after v1: `find_estonian_word`, which takes an English or Russian word and returns Estonian headwords through `/api/meaning/search`. It helps learners writing in Estonian. It waits until the first three tools prove out.
+
+## Show only what Sõnaveeb shows
+
+**The normalizer drops everything that Sõnaveeb does not publish.** Ekilex is EKI's editing system, not a publishing API, so its responses carry internal material:
+
+- Items with `public: false`, which are unpublished drafts.
+- `forums` on words and meanings, which are lexicographers' internal discussions.
+- `createdBy` and `modifiedBy`, which are EKI staff names.
+- Datasets other than `eki`, including term bases with their own authors' copyright.
+
+The rule: keep an item only when `public` is true and `wwUnif` is true. In learner mode, require `wwLite` instead. Apply the rule to each item separately, not only to the lexeme. In "maja", sense 1 has `wwLite: true` but most of its example sentences do not, so learner mode shows the sense with fewer examples. Translations carry `lexemePublic` instead, and some are false.
+
+What the real responses showed (2026-12-06, "maja", dataset `eki`):
+
+- Six senses (1, 1.1 to 1.4, and 2). All are public and `wwUnif`. Senses 1 and 1.2 are also `wwLite`, and sense 1 has proficiency level `A1`.
+- Translations are in `synonymLangGroups`, not `meaningWords`: Russian, English, French, and Ukrainian. "maja" gives "house" and "building" in English.
+- `valuePrese` holds markup such as `<eki-stress>о</eki-stress>` for stress marks. Text output uses `value`. Views may use `valuePrese` after sanitising it.
+- Paradigm forms carry `displayForm` with Ekilex's own stress and stem marks ("maja[s", "m`ajja"). The forms table uses `value` and keeps `displayForm` for a later pronunciation hint.
+- No `forums` entries came back for "maja", but the field exists on words and meanings, so the normalizer still drops it.
+
+Tests for this rule use recorded responses that contain non-public items, so a regression fails the build.
+
+## Caching and load on EKI
+
+The Worker caches normalized entries, not raw Ekilex responses. Normalized entries are a fraction of the size, so a cache hit costs little CPU.
+
+- **Where:** the Workers Cache API. It is free and has no write limit. It is per data center, so the first request in each region misses. KV is the fallback if the hit rate is poor, but its free tier allows only 1,000 writes a day.
+- **Keys:** `et:lookup:<normalized query>` and `et:entry:<wordId>`, plus `et:forms:<wordId>`.
+- **Lifetime:** 7 days. EKI edits continuously, but a week-old definition is fine for this use, and `retrievedAt` shows the date.
+- **Rate limits:** the Workers rate-limiting binding caps each IP at 60 tool calls a minute. A global cap on Ekilex calls waits for EKI's answer about acceptable load.
+- **Identification:** every Ekilex request sends a `User-Agent` with the project name and a contact URL, so EKI can tell the traffic apart and reach the maintainers.
+
+## CPU budget on Workers
+
+**Plan on Workers Paid ($5 a month).** Word details for "maja" are 784 KB, even limited to dataset `eki`. Collocations make up 77% of that, and the API has no way to leave them out. Ekilex answers in about 0.25 s, which costs no CPU, but parsing 784 KB of JSON in a Worker will likely pass the free plan's 10 ms limit on every cache miss. The Paid plan allows 30 seconds. Measure the real parse time in slice 1 to confirm, and keep `get_word_forms` on the small `/api/paradigm/details` endpoint (10 KB for "maja").
+
+## Views
+
+Two views in v1, both in `packages/views`, both generic across dictionaries:
+
+- `ui://dict/word-card`: headword, part of speech, numbered senses with examples, translations, a "Forms" button, and the attribution footer.
+- `ui://dict/forms-table`: the paradigm as an accessible table, each form with a play button when audio exists.
+
+Each view is plain TypeScript and CSS with no framework, built with Vite and `vite-plugin-singlefile` into one HTML file. The Worker bundle includes the files as strings, and `registerAppResource` from `@modelcontextprotocol/ext-apps` serves them. A small bundle matters because the host loads the view on every render. If the views grow, revisit Preact.
+
+The views get their data from the tool result. They make no requests of their own, with two exceptions:
+
+1. Audio plays from the Worker at `/et/audio/{audioFile}`. The view declares the Worker's own host in `_meta.ui.csp`.
+2. The "Forms" button calls `get_word_forms` on this server through the MCP Apps bridge.
+
+The Worker proxies audio instead of linking to EKI directly. Sõnaveeb serves each recording at `https://sonaveeb.ee/files/audio/{audioFile}`, for example `h_10753.mp3` for "maja". The response is MP3 data but has the header `Content-Type: application/json`, which an `<audio>` element may refuse. The proxy sets `audio/mpeg`, caches each file for 30 days, and keeps EKI's server out of the view's allowlist.
+
+A "Save as flashcard" button is a candidate for v2. The view would send a message to the chat, and the model would call whatever flashcard connector the person has, such as Lymi. The dictionary server itself never talks to Lymi.
+
+Views follow the host's theme and styles, which MCP Apps passes to each view, and support light and dark. Check the exact fields in the ext-apps 2.x docs when building slice 4.
+
+## Hosting
+
+| Piece | Choice |
+|---|---|
+| Runtime | One Cloudflare Worker named `dict`, on a custom domain under Lymi's zone |
+| MCP transport | Streamable HTTP through `createMcpHandler` from `agents` 0.35, with an SDK v2 server factory (the stateless form). The package marks `McpAgent` as feature-frozen. |
+| SDKs | `@modelcontextprotocol/server` 2.x, `@modelcontextprotocol/ext-apps` 2.x, `zod` 4 |
+| Routes | `/` lists the dictionaries. `/et` is the Sõnaveeb page with setup steps and credits. `/et/mcp` is the MCP endpoint. `/et/audio/{file}` proxies recordings. `/health` is the health check. |
+| Plan | Workers Paid, for the CPU limit (see the CPU section). |
+| Secrets | `EKILEX_API_KEY` through `wrangler secret put`. It never leaves the Worker. Locally, the key is the 1Password item "Ekilex API key" (Personal vault, field `credential`), read with `op read`. |
+| Auth | None. The server is public and read-only. |
+| Logs | Tool name, latency, cache hit, and Ekilex status, through Workers Logs. Query text is not logged, because a model sometimes passes a whole sentence of the user's text. |
+
+The Worker is separate from Lymi's app: separate deploy, separate secrets, no shared cookies. If the dictionary gets a traffic spike, Lymi stays up.
+
+## Testing
+
+- **Normalizer.** Real Ekilex responses, recorded with `pnpm fixtures:record` and committed, with behaviour tests of the resulting `Entry`. The fixture set covers a homonym ("tee"), an inflected form ("majas"), a verb ("minema"), a word with non-public items, and a learner-level word. The fixtures are CC BY 4.0 data, so their folder carries the attribution.
+- **Ekilex contract.** `pnpm test:contract` calls the live API for maja, läksin and vist. CI runs it weekly and fails when a field the normalizer depends on disappears.
+- **MCP.** An in-process MCP client calls each tool and checks `content`, `structuredContent`, and `_meta.ui`. Run MCP Inspector by hand before each release.
+- **Views.** Check each view in Claude on the web, in ChatGPT, and as text in Claude Code before each release.
+
+## Delivery slices
+
+Each slice ends with something a person can use and a way to see that it works.
+
+| # | Slice | Proof |
+|---|---|---|
+| 1 | `lookup_word` in text only, local, against fixtures and the live API | MCP Inspector shows "majas" resolving to maja, with senses and the attribution line. CPU time on a cache miss is measured. |
+| 2 | Deploy to `dict.lymi.app/et/mcp` | Added as a custom connector in Claude, it answers "what does *majas* mean?" on desktop and phone. |
+| 3 | `get_word_forms` and `search_words` in text | Claude produces a correct paradigm for "minema" without guessing. |
+| 4 | Word card view | Renders in Claude and ChatGPT. Claude Code still gets the full text. |
+| 5 | Forms table with audio | Audio plays inside the view in Claude. |
+| 6 | Landing pages, README, registry listings (official MCP registry, Smithery, Glama) | Searching "Sõnaveeb MCP" in those registries finds it. |
+| 7 | JMdict adapter | Japanese lookups work with no change to the tools or views, or the `Entry` revision is done. |
+
+Email EKI between slices 2 and 6, before sharing the URL publicly.
+
+## Open questions
+
+1. **Audio license.** The recordings are at `sonaveeb.ee/files/audio/{audioFile}`. Whether they fall under the same CC BY 4.0 as the text is not stated. Ask EKI.
+2. **EKI's view on a shared key and load.** Neither the Sõnaveeb terms nor the Ekilex terms of use (last changed 2022-05-09) mention API limits or shared keys. Ask before the public launch.
+3. **`wwUnif` and `wwLite` meaning.** The flags behave as expected on "maja". Compare a few learner words with the learner Sõnaveeb before launch.
+4. **Lymi's domain.** `dict.lymi.app` is a placeholder.
+
+Resolved on 2026-12-06 with real API calls: the repository name is `open-dictionaries-mcp`, the dataset code is `eki` ("EKI ühendsõnastik 2026", one of 181 datasets), form search resolves inflected forms, and the CPU budget calls for Workers Paid.
+
+## Sources
+
+- Ekilex OpenAPI spec: `https://ekilex.ee/v3/api-docs`. The paths, schemas, and the `ekilex-api-key` header above come from it.
+- Sõnaveeb terms (CC BY 4.0, commercial use allowed, attribution and change notes required): https://sonaveeb.ee/regulations
+- Sõnaveeb citation format: https://sonaveeb.ee/about?lang=en
+- MCP Apps specification and SDK: https://github.com/modelcontextprotocol/ext-apps
+- Cloudflare remote MCP guide: https://developers.cloudflare.com/agents/model-context-protocol/guides/remote-mcp-server/
+- Workers limits: https://developers.cloudflare.com/workers/platform/limits/
