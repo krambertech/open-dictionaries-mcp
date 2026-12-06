@@ -42,6 +42,14 @@ function dictionaryRow(dictionary: SiteDictionary, origin: string): Html {
         <span>${dictionary.publisher.shortName}</span> · <span>${dictionary.license.name}</span>
       </p>
       ${live && html`<code class="url">${origin}${endpointPath(dictionary)}</code>`}
+      ${
+        dictionary.acknowledgement &&
+        html`<p class="note">
+          ${dictionary.acknowledgement.text}
+          <a href="${dictionary.acknowledgement.licenceUrl}">Licence</a> ·
+          <a href="${dictionary.acknowledgement.projectUrl}">Project</a>
+        </p>`
+      }
       <div class="end">
         ${statusChip(dictionary)}
         ${live && html`<a class="button" href="${pagePath(dictionary)}">Set up ${icon("arrow")}</a>`}

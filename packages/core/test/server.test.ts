@@ -111,12 +111,16 @@ const MAJA_TEXT = [
   "Source: EKI ühendsõnastik 2026, Eesti Keele Instituut, via Sõnaveeb and Ekilex. CC BY 4.0. https://sonaveeb.ee/search/unif/dlall/dsall/maja (retrieved 2026-12-06)",
 ].join("\n\n");
 
-function fakeDictionary(entries: Entry[]): Dictionary & { calls: [string, Level][] } {
+function fakeDictionary(
+  entries: Entry[],
+  matchesInflectedForms = true,
+): Dictionary & { calls: [string, Level][] } {
   const calls: [string, Level][] = [];
   return {
     slug: "test",
     name: "Test Dictionary",
     languageName: "Estonian",
+    matchesInflectedForms,
     calls,
     async lookup(query, level) {
       calls.push([query, level]);
@@ -206,5 +210,18 @@ describe("lookup_word", () => {
     const result = await client.callTool({ name: "lookup_word", arguments: { query: "qwerty" } });
     const [content] = result.content as [{ type: string; text: string }];
     expect(content.text).toBe('Test Dictionary has no Estonian entry for "qwerty".');
+  });
+
+  test("asks for the dictionary form when the dictionary does not match inflected forms", async () => {
+    const client = await connect(fakeDictionary([], false));
+    const { tools } = await client.listTools();
+    expect(tools[0]?.description).toContain("Pass the dictionary form of the word");
+    expect(tools[0]?.description).not.toContain("Accepts any form");
+
+    const result = await client.callTool({ name: "lookup_word", arguments: { query: "食べた" } });
+    const [content] = result.content as [{ type: string; text: string }];
+    expect(content.text).toBe(
+      'Test Dictionary has no Estonian entry for "食べた". If it is an inflected form, look up its dictionary form instead.',
+    );
   });
 });

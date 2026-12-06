@@ -144,14 +144,15 @@ const HOME = `
 .dict-list{list-style:none;margin:0;padding:0}
 .dict-list>li:first-child,.numbered>li:first-child{padding-top:4px}
 .dict-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:20px 0;border-bottom:1px solid var(--rule)}
-.dict-row .tile,.ghost-tile{width:56px;height:56px;grid-row:1/4;align-self:start}
+.dict-row .tile,.ghost-tile{width:56px;height:56px;grid-row:1/5;align-self:start}
 .ghost-tile{border-radius:22%;border:1.5px dashed var(--rule-strong);display:grid;place-items:center;color:var(--ink-3)}
 .dict-row h3{font:600 1.25rem/1.2 var(--serif);letter-spacing:-0.01em;align-self:end}
 .dict-row h3 a{text-decoration:none}
 .dict-row .meta{grid-column:2;font-size:.875rem;color:var(--ink-3);align-self:start}
 .dict-row .meta span{white-space:nowrap}
+.dict-row .note{grid-column:2;margin-top:4px;font-size:.8125rem;color:var(--ink-3);max-width:60ch}
 .dict-row .url{grid-column:2;justify-self:start;margin-top:2px;padding:0;border:0;background:none;font-size:.8125rem;color:var(--ink-2);overflow-wrap:anywhere}
-.dict-row .end{grid-column:3;grid-row:1/4;display:flex;align-items:center;gap:12px}
+.dict-row .end{grid-column:3;grid-row:1/5;display:flex;align-items:center;gap:12px}
 .numbered{list-style:none;counter-reset:n;margin:0;padding:0}
 .numbered>li{counter-increment:n;display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 0;padding:20px 0;border-bottom:1px solid var(--rule)}
 .numbered>li::before{content:counter(n);grid-row:1/3;font:600 1.5rem/1.1 var(--serif);color:var(--accent);font-variant-numeric:tabular-nums}

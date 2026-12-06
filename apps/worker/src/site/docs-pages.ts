@@ -309,10 +309,58 @@ function data(): Html {
 
     <h2 id="jmdict">JMdict (Japanese)</h2>
     <p>
-      In progress. JMdict is published by the
-      <a href="https://www.edrdg.org">Electronic Dictionary Research and Development Group</a> under
-      <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Its page and
-      credit line arrive with its endpoint.
+      Not live yet. The endpoint is built and its page arrives when it goes live. JMdict is the
+      property of the Electronic Dictionary Research and Development Group and is used in
+      conformance with the <a href="https://www.edrdg.org/edrdg/licence.html">Group's licence</a>.
+    </p>
+    <dl>
+      <dt>Publisher</dt>
+      <dd>
+        <a href="https://www.edrdg.org">Electronic Dictionary Research and Development Group</a>
+        (EDRDG)
+      </dd>
+      <dt>Dataset</dt>
+      <dd>JMdict_e, the Japanese–English part of JMdict</dd>
+      <dt>Access</dt>
+      <dd>
+        EDRDG's bulk download, loaded into a database and refreshed weekly, as the licence asks for
+        at least monthly
+      </dd>
+      <dt>License</dt>
+      <dd>
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, commercial use
+        allowed. Answers stay under the same license.
+      </dd>
+      <dt>Project</dt>
+      <dd>
+        <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project"
+          >JMdict-EDICT Dictionary Project</a
+        >
+      </dd>
+      <dt>Endpoint</dt>
+      <dd><code>/ja/mcp</code></dd>
+    </dl>
+    <h3>Credit line</h3>
+    <p>
+      Each answer ends with EDRDG's acknowledgement, the release date, the license and a link to the
+      word on WWWJDIC.
+    </p>
+    <h3>What this service changes</h3>
+    <ul>
+      <li>Leaves out search-only forms from answers, but still finds a word by them.</li>
+      <li>
+        Converts JMdict's entity codes, such as <code>v1</code>, into labels from its own DTD.
+      </li>
+      <li>Leaves out cross-references, antonyms and loanword sources for now.</li>
+      <li>Marks literal, figurative and trademark glosses in brackets after the gloss.</li>
+      <li>Reformats entries as plain text and structured JSON.</li>
+    </ul>
+    <h3>Not included</h3>
+    <p>
+      Glosses in languages other than English, which have their own copyright holders, and the
+      separate KANJIDIC and ENAMDICT files. Look words up in their dictionary form, such as
+      <span lang="ja">食べる</span>; inflected forms such as <span lang="ja">食べた</span> are not
+      matched yet.
     </p>
 
     <h2 id="site">This website</h2>

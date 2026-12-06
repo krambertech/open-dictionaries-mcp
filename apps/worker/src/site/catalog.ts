@@ -41,6 +41,13 @@ export interface SiteDictionary {
   tools: ToolRow[];
   changes: string[];
   questions: Question[];
+  acknowledgement?: Acknowledgement;
+}
+
+export interface Acknowledgement {
+  text: string;
+  licenceUrl: string;
+  projectUrl: string;
 }
 
 export const SONAVEEB: SiteDictionary = {
@@ -232,9 +239,9 @@ export const JMDICT: SiteDictionary = {
     shortName: "EDRDG",
     url: "https://www.edrdg.org",
   },
-  dataset: "JMdict (English glosses)",
-  access: "JMdict release files",
-  sourceUrl: "https://www.edrdg.org/jmdict/j_jmdict.html",
+  dataset: "JMdict_e, the Japanese–English part of JMdict",
+  access: "EDRDG bulk download, refreshed weekly",
+  sourceUrl: "https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project",
   license: { name: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
   status: "in-progress",
   icon: "/icons/ja.svg",
@@ -247,6 +254,11 @@ export const JMDICT: SiteDictionary = {
   tools: [],
   changes: [],
   questions: [],
+  acknowledgement: {
+    text: "JMdict is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the Group's licence.",
+    licenceUrl: "https://www.edrdg.org/edrdg/licence.html",
+    projectUrl: "https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project",
+  },
 };
 
 export const DICTIONARIES: SiteDictionary[] = [SONAVEEB, BOKMAL, NYNORSK, JMDICT];

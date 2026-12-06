@@ -1,6 +1,6 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { describe, expect, test } from "vitest";
-import { handle, SONAVEEB_ROUTE } from "../src/app";
+import { handle, JMDICT_ROUTE, SONAVEEB_ROUTE } from "../src/app";
 import { DICTIONARIES, isLive, pagePath } from "../src/site/catalog";
 import type { LookupCache } from "../src/cache";
 import type { LookupLimiter } from "../src/rate-limit";
@@ -19,6 +19,12 @@ const openLimiter: LookupLimiter = {
 
 const upstream = async () => new Response("unexpected", { status: 500 });
 
+const noDatabase = {
+  prepare: () => {
+    throw new Error("unexpected query");
+  },
+} as unknown as D1Database;
+
 function worker(input: string | URL | Request, init?: RequestInit) {
   const request = new Request(input, init);
   const ctx = {
@@ -26,7 +32,7 @@ function worker(input: string | URL | Request, init?: RequestInit) {
     passThroughOnException: () => {},
     props: {},
   } as unknown as ExecutionContext;
-  const env = { EKILEX_API_KEY: "test-key", LOOKUP_LIMITER: openLimiter };
+  const env = { EKILEX_API_KEY: "test-key", JMDICT: noDatabase, LOOKUP_LIMITER: openLimiter };
   return handle(request, env, ctx, { upstream, cache: noCache });
 }
 
@@ -166,6 +172,16 @@ describe("site pages", () => {
     expect(body).toContain(
       'href="https://github.com/krambertech/open-dictionaries-mcp/issues/new?title=Dictionary%20suggestion%3A%20"',
     );
+  });
+
+  test("the home page and the data page carry EDRDG's acknowledgement for JMdict", async () => {
+    for (const path of ["/", "/docs/data"]) {
+      const { body } = await page(path);
+      expect(body.replace(/\s+/g, " ")).toContain(
+        "JMdict is the property of the Electronic Dictionary Research and Development Group",
+      );
+      expect(body).toContain('href="https://www.edrdg.org/edrdg/licence.html"');
+    }
   });
 
   test("the Sõnaveeb page has a guide with a logo for each assistant", async () => {
@@ -379,6 +395,18 @@ describe("MCP server listing", () => {
     for (const icon of info?.icons ?? []) {
       expect((await worker(icon.src)).status).toBe(200);
     }
+  });
+
+  test("points a dictionary that is not live yet at the home page", async () => {
+    const client = new Client({ name: "test-client", version: "0.0.0" });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(`${SITE}${JMDICT_ROUTE}`), { fetch: worker }),
+    );
+    const info = client.getServerVersion();
+    await client.close();
+
+    expect(info).toMatchObject({ title: "JMdict (Japanese dictionary)", websiteUrl: `${SITE}/` });
+    expect((await page("/ja")).response.status).toBe(404);
   });
 
   test("names the server and points clients at its page and icons", async () => {

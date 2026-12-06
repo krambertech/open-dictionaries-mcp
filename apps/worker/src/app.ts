@@ -1,16 +1,25 @@
 import { createDictionaryServer, type Dictionary } from "@open-dictionaries/core";
+import { createJmdict } from "@open-dictionaries/jmdict";
 import { createOrdbokene, type DictionaryCode } from "@open-dictionaries/ordbokene";
 import { createSonaveeb, type Fetch } from "@open-dictionaries/sonaveeb";
 import { createMcpHandler } from "agents/mcp/server";
 import { cacheLookups, type LookupCache } from "./cache";
 import { limitLookups, type LookupLimiter } from "./rate-limit";
-import { BOKMAL, endpointPath, NYNORSK, type SiteDictionary, SONAVEEB } from "./site/catalog";
+import {
+  BOKMAL,
+  endpointPath,
+  JMDICT,
+  NYNORSK,
+  type SiteDictionary,
+  SONAVEEB,
+} from "./site/catalog";
 import { serverListing } from "./site/listing";
 import { notFound, siteResponse } from "./site/routes";
 
 export const SONAVEEB_ROUTE = "/et/mcp";
 export const BOKMAL_ROUTE = "/nb/mcp";
 export const NYNORSK_ROUTE = "/nn/mcp";
+export const JMDICT_ROUTE = "/ja/mcp";
 
 const ORDBOKENE_ROUTES = new Map<string, { code: DictionaryCode; site: SiteDictionary }>([
   [BOKMAL_ROUTE, { code: "bm", site: BOKMAL }],
@@ -19,12 +28,48 @@ const ORDBOKENE_ROUTES = new Map<string, { code: DictionaryCode; site: SiteDicti
 
 export interface Bindings {
   EKILEX_API_KEY: string;
+  JMDICT: D1Database;
   LOOKUP_LIMITER: LookupLimiter;
 }
 
 export interface Platform {
   upstream: Fetch;
   cache: LookupCache;
+}
+
+interface Route {
+  source: Dictionary;
+  site: SiteDictionary;
+}
+
+function routeFor(pathname: string, env: Bindings, upstream: Fetch): Route | undefined {
+  if (pathname === SONAVEEB_ROUTE) {
+    return {
+      source: createSonaveeb({ apiKey: env.EKILEX_API_KEY, fetch: upstream }),
+      site: SONAVEEB,
+    };
+  }
+  const ordbok = ORDBOKENE_ROUTES.get(pathname);
+  if (ordbok) {
+    return {
+      source: createOrdbokene({ dictionary: ordbok.code, fetch: upstream }),
+      site: ordbok.site,
+    };
+  }
+  if (pathname === JMDICT_ROUTE) {
+    return {
+      source: createJmdict({
+        query: async (sql, params) =>
+          (
+            await env.JMDICT.prepare(sql)
+              .bind(...params)
+              .all()
+          ).results,
+      }),
+      site: JMDICT,
+    };
+  }
+  return undefined;
 }
 
 export async function handle(
@@ -37,39 +82,21 @@ export async function handle(
 
   if (url.pathname === "/health") return Response.json({ ok: true });
 
-  if (url.pathname === SONAVEEB_ROUTE) {
-    const source = createSonaveeb({ apiKey: env.EKILEX_API_KEY, fetch: upstream });
-    return serve(source, SONAVEEB, request, env, ctx, cache);
-  }
-
-  const ordbok = ORDBOKENE_ROUTES.get(url.pathname);
-  if (ordbok) {
-    const source = createOrdbokene({ dictionary: ordbok.code, fetch: upstream });
-    return serve(source, ordbok.site, request, env, ctx, cache);
+  const route = routeFor(url.pathname, env, upstream);
+  if (route) {
+    const cached = cacheLookups(route.source, {
+      cache,
+      origin: url.origin,
+      waitUntil: (promise) => ctx.waitUntil(promise),
+    });
+    const clientAddress = request.headers.get("cf-connecting-ip") ?? "unknown";
+    const dictionary = limitLookups(cached, env.LOOKUP_LIMITER, clientAddress);
+    const handler = createMcpHandler(
+      () => createDictionaryServer(dictionary, serverListing(route.site, url.origin)),
+      { route: endpointPath(route.site) },
+    );
+    return handler(request, env, ctx);
   }
 
   return siteResponse(request) ?? notFound(request);
-}
-
-function serve(
-  source: Dictionary,
-  site: SiteDictionary,
-  request: Request,
-  env: Bindings,
-  ctx: ExecutionContext,
-  cache: LookupCache,
-): Promise<Response> {
-  const cached = cacheLookups(source, {
-    cache,
-    origin: new URL(request.url).origin,
-    waitUntil: (promise) => ctx.waitUntil(promise),
-  });
-  const clientAddress = request.headers.get("cf-connecting-ip") ?? "unknown";
-  const dictionary = limitLookups(cached, env.LOOKUP_LIMITER, clientAddress);
-  const origin = new URL(request.url).origin;
-  const handler = createMcpHandler(
-    () => createDictionaryServer(dictionary, serverListing(site, origin)),
-    { route: endpointPath(site) },
-  );
-  return handler(request, env, ctx);
 }

@@ -40,6 +40,7 @@ export function createOrdbokene({
     slug,
     name,
     languageName,
+    matchesInflectedForms: true,
     async lookup(query: string): Promise<Entry[]> {
       const retrievedAt = now().toISOString().slice(0, 10);
       const articleIds = (await ord.searchArticles(query)).slice(0, MAX_ARTICLES);
