@@ -1,4 +1,4 @@
-import type { Dictionary } from "./dictionary";
+import type { Dictionary, KanjiDictionary } from "./dictionary";
 import type {
   Attribution,
   Entry,
@@ -8,6 +8,7 @@ import type {
   Translation,
   Writing,
 } from "./entry";
+import type { Kanji, KanjiGrade, KanjiResult } from "./kanji";
 
 export function renderLookup(dictionary: Dictionary, result: LookupResult): string {
   if (result.entries.length === 0) {
@@ -95,4 +96,48 @@ export function renderSource(source: Attribution): string {
   const via = source.system === undefined ? source.name : `${source.name} and ${source.system}`;
   const notice = source.notice === undefined ? "" : ` ${source.notice}`;
   return `Source: ${source.dataset}, ${source.publisher}, via ${via}. ${source.license}. ${source.url} (retrieved ${source.retrievedAt})${notice}`;
+}
+
+const GRADES: Record<KanjiGrade, string> = {
+  1: "kyōiku kanji, taught in elementary school grade 1",
+  2: "kyōiku kanji, taught in elementary school grade 2",
+  3: "kyōiku kanji, taught in elementary school grade 3",
+  4: "kyōiku kanji, taught in elementary school grade 4",
+  5: "kyōiku kanji, taught in elementary school grade 5",
+  6: "kyōiku kanji, taught in elementary school grade 6",
+  8: "jōyō kanji, taught in secondary school",
+  9: "jinmeiyō kanji, approved for names",
+  10: "jinmeiyō kanji, a variant of a jōyō kanji",
+};
+
+export function renderKanjiLookup(kanjiDictionary: KanjiDictionary, result: KanjiResult): string {
+  if (result.kanji.length === 0) {
+    return `${kanjiDictionary.name} has no kanji in "${result.query}". It describes single kanji; look up words and kana with lookup_word.`;
+  }
+  const missing =
+    result.missing.length > 0
+      ? [`Not kanji in ${kanjiDictionary.name}: ${result.missing.join(", ")}`]
+      : [];
+  return [...result.kanji.map(renderKanji), ...missing].join("\n\n");
+}
+
+function renderKanji(kanji: Kanji): string {
+  const lines = [
+    `## ${kanji.character}`,
+    kanji.meanings.length > 0 ? `Meanings: ${kanji.meanings.join("; ")}` : undefined,
+    kanji.onReadings.length > 0 ? `On: ${kanji.onReadings.join(", ")}` : undefined,
+    kanji.kunReadings.length > 0 ? `Kun: ${kanji.kunReadings.join(", ")}` : undefined,
+    kanji.nameReadings.length > 0 ? `Names: ${kanji.nameReadings.join(", ")}` : undefined,
+    `Strokes: ${kanji.strokeCount}`,
+    kanji.grade === undefined ? undefined : `Grade: ${GRADES[kanji.grade]}`,
+    kanji.oldJlptLevel === undefined
+      ? undefined
+      : `JLPT: level ${kanji.oldJlptLevel} of the four-level test used before 2010`,
+    kanji.frequencyRank === undefined
+      ? undefined
+      : `Frequency: ${kanji.frequencyRank} of the 2,500 kanji most used in newspapers`,
+  ];
+  return [lines.filter((line) => line !== undefined).join("\n"), renderSource(kanji.source)].join(
+    "\n\n",
+  );
 }

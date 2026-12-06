@@ -1,4 +1,4 @@
-export { type Dictionary, DictionaryUnavailable } from "./dictionary";
+export { type Dictionary, DictionaryUnavailable, type KanjiDictionary } from "./dictionary";
 export {
   Attribution,
   Entry,
@@ -12,5 +12,6 @@ export {
   Translation,
   Writing,
 } from "./entry";
-export { renderLookup, renderSource } from "./render";
-export { createDictionaryServer, SERVER_VERSION } from "./server";
+export { Kanji, KanjiGrade, KanjiResult, OldJlptLevel } from "./kanji";
+export { renderKanjiLookup, renderLookup, renderSource } from "./render";
+export { createDictionaryServer, MAX_KANJI_QUERY, SERVER_VERSION } from "./server";
