@@ -217,6 +217,22 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(yaml@2.9.1))
 
+  adapters/lexin:
+    dependencies:
+      '@open-dictionaries/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: 24.19.4
+        version: 24.19.4
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(yaml@2.9.1))
+
   adapters/ordbokene:
     dependencies:
       '@open-dictionaries/core':
@@ -273,6 +289,9 @@ importers:
       '@open-dictionaries/jmdict':
         specifier: workspace:*
         version: link:../../adapters/jmdict
+      '@open-dictionaries/lexin':
+        specifier: workspace:*
+        version: link:../../adapters/lexin
       '@open-dictionaries/ordbokene':
         specifier: workspace:*
         version: link:../../adapters/ordbokene

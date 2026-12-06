@@ -21,7 +21,10 @@
     "jmdict:load": "node scripts/load-jmdict.mjs",
     "fixtures:record:wikislownik": "node scripts/record-wikislownik-fixture.mjs",
     "wikislownik:build": "node scripts/build-wikislownik.mjs",
-    "wikislownik:load": "node scripts/load-wikislownik.mjs"
+    "wikislownik:load": "node scripts/load-wikislownik.mjs",
+    "fixtures:record:lexin": "node scripts/record-lexin-fixture.mjs",
+    "lexin:build": "node scripts/build-lexin.mjs",
+    "lexin:load": "node scripts/load-lexin.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.4.0",

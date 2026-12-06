@@ -148,3 +148,36 @@ Wikisłownik's footer reads "Tekst udostępniany na licencji Creative Commons: u
 - *PoliMorf*: inflection only, 2-clause BSD ([zil.ipipan.waw.pl/PoliMorf](https://zil.ipipan.waw.pl/PoliMorf)).
 
 **Open with the publisher.** None. CC BY-SA 4.0 needs no permission.
+
+## Lexin (Swedish)
+
+| | |
+|---|---|
+| Publisher | Institutet för språk och folkminnen (Isof). Lexin is run by Isof and Kungliga tekniska högskolan. |
+| Dataset | Lexin: Svenska ord, Lexin's Swedish dictionary, 4th version, revised at Göteborgs universitet for Isof (Isof resource `ext0305`) |
+| Access | Bulk download, `https://sprakresurser.isof.se/lexin/svenska/swe_swe.xml` (28.5 MB), loaded into the D1 database `lexin` |
+| License | CC BY 4.0, commercial use allowed ([Isof download page](https://sprakresurser.isof.se/lexin/svenska/), [metadata.xml](https://sprakresurser.isof.se/lexin/svenska/metadata.xml), [license text](https://creativecommons.org/licenses/by/4.0/)) |
+| Endpoint | `/sv/mcp` |
+
+The Isof page and its `metadata.xml` read "Creative Commons Attribution 4.0 International (CC BY 4.0)". The file was published 2020-03-09; the copy read on 2026-12-06 has `Last-Modified: Thu, 01 Oct 2026`. `isof.se/lexin` redirects to Lexin's own site, [lexin.nada.kth.se/lexin](https://lexin.nada.kth.se/lexin/), which shows this edition.
+
+**Not the Språkbanken download.** Språkbanken also offers Lexin, as `LEXIN.zip` on [sprakbanken.se/resurser/lexin](https://sprakbanken.se/resurser/lexin), marked CC BY 4.0 there and in its DataCite record ([10.23695/zkzz-bm37](https://doi.org/10.23695/zkzz-bm37)). That file is the 2nd edition, exported in 2001, and the `lexin_licens.txt` inside the zip, dated 2002, forbids publishing or redistributing it. The text calls itself preliminary until August 2002 and defers to Språkbanken's site after that, so the web page probably governs, but the two conflict and the 2nd edition is not what Lexin shows today. This project uses only Isof's file.
+
+**Credit line.** Each tool answer ends with: `Source: Lexin: Svenska ord, 4th version, file of <date>, Institutet för språk och folkminnen (Isof), via Lexin. CC BY 4.0. <link to the word on lexin.nada.kth.se> (retrieved <date>)`, then the license link, a note that the revision was made at Göteborgs universitet for Isof, and a link to this section. The date is the file's `Last-Modified` date, not the day of the lookup.
+
+**What this project changes.**
+
+- reformats entries as plain text and structured JSON, with English names for parts of speech and form labels;
+- puts the pronunciation and the inflected forms at the top of the first sense's notes, and constructions, explanations, opposites, compounds and expressions in each sense's notes;
+- numbers each sub-sense (Lexin's `Cycle`, shown with `°`) under its sense, as 1.1, 2.1, and puts its qualifier, such as "även", in parentheses before the definition;
+- uses Lexin's description of the word as the definition when a sense has none, as for interjections;
+- drops the `<i>` tags Lexin puts around mentioned words, and the `|` marks at compound boundaries;
+- turns an article that only points to another word ("hr, se herr") into a form of that word, so "hr" returns herr, labelled "another form".
+
+**Not included.** Pronunciation audio, pictures, animations, theme links, word frequency ranks and Lexin's internal ids. Lexin is a dictionary for learners, so the learner level returns the same senses as the full level.
+
+**Matching.** A lookup matches the forms each article lists in its search index, the way Lexin's own search does: the headword, its inflected and genitive forms, spelling variants, abbreviations, and compounds listed under another word. "aktiebolag" returns aktiebolag, then bolag, which lists it as a compound.
+
+**Refresh.** [`.github/workflows/lexin.yml`](../.github/workflows/lexin.yml) rebuilds the database on the 5th of each month from Isof's file. Isof does not say how often it updates the file. The license sets no refresh rule.
+
+**Open with the publisher.** None. CC BY 4.0 needs no permission. Questions go to sprakteknologi@isof.se.
