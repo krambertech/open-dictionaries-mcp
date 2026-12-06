@@ -1,0 +1,103 @@
+@font-face {
+  font-family: "Source Serif 4";
+  font-weight: 400 700;
+  src: url(../fonts/source-serif-4-latin-wght-normal.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  font-weight: 400 700;
+  src: url(../fonts/source-serif-4-latin-ext-wght-normal.woff2) format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+A720-A7FF;
+}
+* {
+  margin: 0;
+  box-sizing: border-box;
+}
+html,
+body {
+  width: 1200px;
+  height: 630px;
+  overflow: hidden;
+}
+body {
+  font-family: system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  background: #f9fafb;
+  color: #16181d;
+  padding: 72px 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font:
+    600 32px/1 "Source Serif 4",
+    serif;
+  letter-spacing: -0.01em;
+}
+.top img {
+  width: 52px;
+  height: 52px;
+}
+.main {
+  display: flex;
+  gap: 48px;
+  align-items: center;
+}
+.main > img {
+  width: 176px;
+  height: 176px;
+  flex: none;
+}
+.tiles {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+}
+.tiles img {
+  width: 84px;
+  height: 84px;
+}
+.tiles .ghost {
+  width: 84px;
+  height: 84px;
+  border-radius: 19px;
+  border: 3px dashed #c5cad4;
+}
+h1 {
+  font:
+    600 76px/1.02 "Source Serif 4",
+    serif;
+  letter-spacing: -0.02em;
+}
+p {
+  font-size: 31px;
+  line-height: 1.35;
+  color: #4a5060;
+  margin-top: 20px;
+  max-width: 760px;
+}
+.url {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 25px;
+  color: #4a5060;
+  border-top: 2px solid #e3e6ec;
+  padding-top: 26px;
+}
+.url code {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 27px;
+  color: #16181d;
+  background: #fff;
+  border: 2px solid #d7dbe3;
+  border-radius: 10px;
+  padding: 10px 18px;
+}

@@ -13,4 +13,9 @@ export {
   Writing,
 } from "./entry";
 export { renderLookup, renderSource } from "./render";
-export { createDictionaryServer, SERVER_VERSION } from "./server";
+export {
+  createDictionaryServer,
+  SERVER_VERSION,
+  type ServerIcon,
+  type ServerListing,
+} from "./server";

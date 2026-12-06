@@ -6,8 +6,27 @@ import { renderLookup } from "./render";
 
 export const SERVER_VERSION = "0.1.0";
 
-export function createDictionaryServer(dictionary: Dictionary): McpServer {
-  const server = new McpServer({ name: `${dictionary.slug}-dictionary`, version: SERVER_VERSION });
+export interface ServerIcon {
+  src: string;
+  mimeType: string;
+  sizes: string[];
+}
+
+export interface ServerListing {
+  title?: string;
+  websiteUrl?: string;
+  icons?: ServerIcon[];
+}
+
+export function createDictionaryServer(
+  dictionary: Dictionary,
+  listing: ServerListing = {},
+): McpServer {
+  const server = new McpServer({
+    name: `${dictionary.slug}-dictionary`,
+    version: SERVER_VERSION,
+    ...listing,
+  });
 
   server.registerTool(
     "lookup_word",

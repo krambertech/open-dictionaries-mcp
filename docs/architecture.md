@@ -92,7 +92,8 @@ One repository, pnpm workspaces, TypeScript throughout.
 packages/core        Entry types (zod), tool definitions, text renderer, attribution
 packages/views       word-card and forms-table views, built to single HTML files (slice 4)
 adapters/sonaveeb    Ekilex client, normalizer, recorded fixtures
-apps/worker          router, landing pages, cache, rate limit, wrangler.jsonc
+apps/worker          router, website (src/site), cache, rate limit, wrangler.jsonc
+  site-assets        icon and share-card sources, fonts, rendered PNGs and ICO
 docs/                this document, dictionary notes, licensing notes
 ```
 
@@ -195,6 +196,30 @@ A "Save as flashcard" button is a candidate for v2. The view would send a messag
 
 Views follow the host's theme and styles, which MCP Apps passes to each view, and support light and dark. Check the exact fields in the ext-apps 2.x docs when building slice 4.
 
+## Website
+
+The Worker serves a small website next to the MCP endpoints. Its first reader is a language learner who uses an AI assistant and wants the dictionary in it. Developers come second. Each page answers three questions: what this is, how to add it to my assistant, and whose data it is.
+
+**Pages.** `/` lists the dictionaries with their status, language, publisher and license, plus a row to suggest one. Each live dictionary has a page at its slug, such as `/et`. It has two setup steps: copy the server URL, then choose an assistant (Claude, ChatGPT, VS Code, Grok Build or Claude Code) and follow its numbered steps. Then come things to ask, an example answer, the tools, the data credit and a FAQ. `/docs` has an overview, full setup steps, the tool reference, data and licenses, and the privacy notice. A dictionary that is still in progress, such as JMdict, appears in the list without a page. Its page arrives with its endpoint.
+
+**How it is built.** Pages are server-rendered strings from `apps/worker/src/site`, with no client framework. An `html` tagged template escapes every interpolated value, so dictionary text cannot inject markup. CSS is inline in each page. The only script is `/site.js`. It turns on the copy button and turns the setup guides into tabs, one per assistant. Without it the URL is still a selectable field and every guide shows in full. The content security policy allows only the site's own scripts, images and fonts. Pages set no cookies and load no analytics. Endpoints on pages use the host the request came to, so a preview shows its own URL. Canonical URLs, the sitemap and structured data always use `https://dict.lymi.app`.
+
+**Look.** The site has its own design system. It shares Lymi's calm and its plain voice but none of its tokens, fonts or colors: headings in Source Serif 4, body text in the system sans, cool ink on near-white, a 12-column grid. Pages are built from the dictionary catalog, so a new dictionary gets its row, its page and its sitemap entry from one record in `catalog.ts`. The hero shows the dictionary tiles, not a sample word. The example answer on a dictionary page is set like a dictionary entry. Light and dark follow the system setting. [DESIGN.md](../DESIGN.md) records the tokens and components. [PRODUCT.md](../PRODUCT.md) records who the site is for. The site uses no branding of EKI, Sõnaveeb or any other source, and says it is not affiliated.
+
+**Assets.** Icon sources are SVGs in `apps/worker/site-assets/icons`, drawn for this project. Share cards are HTML in `site-assets/og`. `pnpm site:assets` renders the PNGs and the ICO (it needs `rsvg-convert` and Chrome) and writes `apps/worker/src/site/assets.generated.ts`, which embeds every served file as base64. Embedding keeps the site inside the Worker bundle with no `assets` binding and no change to `wrangler.jsonc`. Assistant logos for the setup tabs are in `site-assets/clients`, taken from each vendor's own files. The heading font is Source Serif 4, self-hosted under the SIL Open Font License, which is served at `/fonts/OFL.txt`. The whole set is about 370 KB of files, 490 KB once embedded as base64.
+
+**Search.** Indexing is on from the first deploy (Kateryna, 2026-12-06). Every page has its own title, description, canonical URL, Open Graph and Twitter card with a 1200 by 630 PNG, and JSON-LD: `WebSite` on `/`, `SoftwareApplication` with an `isBasedOn` `Dataset`, `BreadcrumbList` and `FAQPage` on a dictionary page, and `TechArticle` on docs pages. The Sõnaveeb page carries Estonian text with `lang="et"`, such as "eesti keele sõnaraamat MCP", for people searching in Estonian. `robots.txt` allows the pages, disallows `/*/mcp` and names the sitemap. Any host other than `dict.lymi.app`, such as `workers.dev` or a local server, answers with `X-Robots-Tag: noindex`, so previews stay out of search results.
+
+**Icons.** There is a project mark and one tile per dictionary: a serif lowercase letter on the language's color (Kateryna chose this direction on 2026-12-06). Sõnaveeb is õ on blue and JMdict is あ on vermilion. The mark is an a on near-black with one dot per language color. Each is a 64 by 64 SVG and a 512 by 512 PNG. The MCP server sends them in `serverInfo` with its `title` and `websiteUrl` ([`apps/worker/src/site/listing.ts`](../apps/worker/src/site/listing.ts)). What each listing needs, as read on 2026-12-06:
+
+- MCP specification 2025-11-25: `icons` entries have `src`, `mimeType`, `sizes` and `theme`. Clients must support PNG and JPEG and should support SVG and WebP. Same-origin HTTPS is recommended.
+- Official MCP registry, `server.json` schema 2025-12-11: `icons` with an HTTPS `src` of at most 255 characters and a PNG, JPEG, SVG or WebP type. A remote server is listed under `remotes` with type `streamable-http`. The name needs a namespace the publisher can prove: `io.github.<user>/…`, or DNS proof on `lymi.app`. HTTP proof does not cover subdomains.
+- Claude connector directory: an icon is required, but its format is not documented. The submission also asks for a documentation URL, a privacy policy URL and a support contact; `/docs/setup`, `/docs/privacy` and GitHub issues cover them. Every tool needs a `title` and `readOnlyHint`.
+- Glama: listings are claimed through a `glama.json` file; icon handling is not documented.
+- Smithery: its documentation pages returned 404 on 2026-12-06, so its icon rules are unverified.
+
+The 512 PNG plus an SVG with `sizes: ["any"]`, both on the server's own origin, meets every documented rule.
+
 ## Hosting
 
 | Piece | Choice |
@@ -202,7 +227,7 @@ Views follow the host's theme and styles, which MCP Apps passes to each view, an
 | Runtime | One Cloudflare Worker named `open-dictionaries-mcp`, on the custom domain `dict.lymi.app` in Lymi's Cloudflare zone. Its only link to Lymi is the zone: no shared code, secrets, cookies or deploys. Wrangler turns off the `workers.dev` URL once a custom domain is set, so `dict.lymi.app` is the only address. |
 | MCP transport | Streamable HTTP through `createMcpHandler` from `agents` 0.35, with an SDK v2 server factory (the stateless form). The package marks `McpAgent` as feature-frozen. |
 | SDKs | `@modelcontextprotocol/server` 2.x, `@modelcontextprotocol/ext-apps` 2.x, `zod` 4 |
-| Routes | `/` lists the dictionaries. `/et` is the Sõnaveeb page with setup steps and credits. `/et/mcp` is the MCP endpoint. `/et/audio/{file}` proxies recordings. `/health` is the health check. |
+| Routes | `/` lists the dictionaries. `/et` is the Sõnaveeb page with setup steps and credits. `/docs`, `/docs/setup`, `/docs/tools`, `/docs/data` and `/docs/privacy` are the documentation. `/et/mcp` is the MCP endpoint. `/et/audio/{file}` will proxy recordings. `/health` is the health check. `/robots.txt`, `/sitemap.xml`, `/site.webmanifest`, `/favicon.ico`, `/icons/*`, `/og/*` and `/fonts/*` serve the website's files. The [Website](#website) section has the details. |
 | Plan | Workers Paid, for the CPU limit (see the CPU section). |
 | Secrets | `EKILEX_API_KEY` through `wrangler secret put`. It never leaves the Worker. Locally, the key is the 1Password item "Ekilex API key" (Personal vault, field `credential`), read with `op read`. |
 | Auth | None. The server is public and read-only. |
@@ -210,6 +235,13 @@ Views follow the host's theme and styles, which MCP Apps passes to each view, an
 | Logs | Tool name, latency, cache hit, and Ekilex status, through Workers Logs. Query text is not logged, because a model sometimes passes a whole sentence of the user's text. |
 
 The Worker is separate from Lymi's app: separate deploy, separate secrets, no shared cookies. If the dictionary gets a traffic spike, Lymi stays up.
+
+Decisions about the website on this host (Kateryna, 2026-12-06):
+
+- **Code location.** The website lives in this repository, in `apps/worker/src/site`, and ships with the Worker.
+- **Look.** A similar calm feel to Lymi, but its own design system, so it does not read as a Lymi page. No Lymi tokens or fonts are copied. Kateryna replaced the earlier plan to copy a slice of Lymi's tokens on 2026-12-06. [DESIGN.md](../DESIGN.md) records the system.
+- **Branding.** No full Lymi branding. Every page's footer says "Made by Lymi" and links to https://lymi.app, and the structured data names Lymi as the parent organization.
+- **Copy.** Plain language for people who use AI assistants comes first. Pages also use the terms developers search for: MCP server, Model Context Protocol, remote MCP endpoint, Streamable HTTP, Ekilex API and open source.
 
 ## Testing
 
@@ -229,7 +261,7 @@ Each slice ends with something a person can use and a way to see that it works.
 | 3 | `get_word_forms` and `search_words` in text | Claude produces a correct paradigm for "minema" without guessing. |
 | 4 | Word card view | Renders in Claude and ChatGPT. Claude Code still gets the full text. |
 | 5 | Forms table with audio | Audio plays inside the view in Claude. |
-| 6 | Landing pages, README, registry listings (official MCP registry, Smithery, Glama) | Searching "Sõnaveeb MCP" in those registries finds it. |
+| 6 | Website and docs (built), README, registry listings (official MCP registry, Smithery, Glama) | Searching "Sõnaveeb MCP" in those registries finds it. |
 | 7 | JMdict adapter | Japanese lookups work with no change to the tools or views, or the `Entry` revision is done. |
 
 Email EKI between slices 2 and 6, before sharing the URL publicly.
@@ -250,3 +282,7 @@ Resolved on 2026-12-06 with real API calls: the repository name is `open-diction
 - MCP Apps specification and SDK: https://github.com/modelcontextprotocol/ext-apps
 - Cloudflare remote MCP guide: https://developers.cloudflare.com/agents/model-context-protocol/guides/remote-mcp-server/
 - Workers limits: https://developers.cloudflare.com/workers/platform/limits/
+- MCP specification, `Icon` and `Implementation`: https://modelcontextprotocol.io/specification/2025-11-25/schema
+- MCP registry `server.json` schema: https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json
+- Claude connector directory submission: https://claude.com/docs/connectors/building/submission and https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy
+- Glama `glama.json`: https://glama.ai/blog/2025-07-08-what-is-glamajson

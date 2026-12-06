@@ -15,7 +15,8 @@
     "verify": "pnpm check && pnpm typecheck && pnpm test && pnpm deploy:check",
     "fixtures:record": "node scripts/record-fixtures.mjs",
     "pr:check": "node scripts/check-pr.mjs",
-    "try": "node scripts/try.mjs"
+    "try": "node scripts/try.mjs",
+    "site:assets": "node scripts/build-site-assets.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.4.0",

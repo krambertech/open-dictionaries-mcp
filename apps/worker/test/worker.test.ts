@@ -99,9 +99,9 @@ describe("worker", () => {
     expect(await response.json()).toEqual({ ok: true });
   });
 
-  test("shows the Sõnaveeb endpoint on the landing page", async () => {
-    const response = await worker(`${ORIGIN}/`);
-    expect(await response.text()).toContain(`${ORIGIN}${SONAVEEB_ROUTE}`);
+  test("shows the Sõnaveeb endpoint on its page, linked from the landing page", async () => {
+    expect(await (await worker(`${ORIGIN}/`)).text()).toContain('href="/et"');
+    expect(await (await worker(`${ORIGIN}/et`)).text()).toContain(`${ORIGIN}${SONAVEEB_ROUTE}`);
   });
 
   test("returns 404 for unknown paths", async () => {

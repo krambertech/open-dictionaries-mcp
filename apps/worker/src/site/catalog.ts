@@ -1,0 +1,154 @@
+export const SITE_ORIGIN = "https://dict.lymi.app";
+export const SITE_NAME = "Open Dictionaries";
+export const REPOSITORY_URL = "https://github.com/krambertech/open-dictionaries-mcp";
+export const ISSUES_URL = `${REPOSITORY_URL}/issues`;
+export const SUGGEST_URL = `${REPOSITORY_URL}/issues/new?title=Dictionary%20suggestion%3A%20`;
+export const MAKER = { name: "Lymi", url: "https://lymi.app" };
+
+export type DictionaryStatus = "early-access" | "in-progress";
+
+export interface ToolRow {
+  name: string;
+  does: string;
+  input: string[];
+  available: boolean;
+}
+
+export interface Question {
+  question: string;
+  answer: string;
+}
+
+export interface SiteDictionary {
+  slug: string;
+  name: string;
+  serverName: string;
+  language: { code: string; english: string; native: string };
+  publisher: { name: string; shortName: string; url: string };
+  dataset: string;
+  access: string;
+  sourceUrl: string;
+  license: { name: string; url: string };
+  status: DictionaryStatus;
+  icon: string;
+  creditLine: string;
+  summary: string;
+  nativeSummary?: string;
+  searchTitle: string;
+  searchDescription: string;
+  shareImage: string;
+  prompts: string[];
+  tools: ToolRow[];
+  changes: string[];
+  questions: Question[];
+}
+
+export const SONAVEEB: SiteDictionary = {
+  slug: "et",
+  name: "Sõnaveeb",
+  serverName: "sonaveeb",
+  language: { code: "et", english: "Estonian", native: "eesti keel" },
+  publisher: { name: "Eesti Keele Instituut (EKI)", shortName: "EKI", url: "https://eki.ee" },
+  dataset: "EKI ühendsõnastik 2026",
+  access: "Ekilex API",
+  sourceUrl: "https://sonaveeb.ee",
+  license: { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
+  status: "early-access",
+  icon: "/icons/et.svg",
+  creditLine:
+    "Source: EKI ühendsõnastik 2026, Eesti Keele Instituut, via Sõnaveeb and Ekilex. CC BY 4.0.",
+  summary:
+    "The Estonian dictionary of the Institute of the Estonian Language. Your assistant gets each word's senses, examples, synonyms and translations, from any form of the word.",
+  nativeSummary: "Eesti keele sõnaraamat MCP-serverina: Sõnaveebi andmed sinu AI-assistendis.",
+  searchTitle:
+    "Sõnaveeb MCP server: Estonian dictionary for Claude and ChatGPT · eesti keele sõnaraamat",
+  searchDescription:
+    "Add Sõnaveeb, the Estonian dictionary of the Institute of the Estonian Language (EKI), to Claude, ChatGPT, VS Code or Grok Build as a remote MCP server. Eesti keele sõnaraamat MCP: meanings, examples, synonyms and translations from the Ekilex API. Free and open source.",
+  shareImage: "/og/et.png",
+  prompts: [
+    "What does “majas” mean?",
+    "Give me example sentences with “minema”.",
+    "What are the senses of “tee”?",
+    "How do you say “maja” in English and Ukrainian?",
+    "Is “vist” one word or two homonyms?",
+  ],
+  tools: [
+    {
+      name: "lookup_word",
+      does: "Finds every published sense of a word from any of its forms.",
+      input: ["query", 'level: "learner"'],
+      available: true,
+    },
+    {
+      name: "get_word_forms",
+      does: "The full paradigm, with Estonian and English case names.",
+      input: ["word"],
+      available: false,
+    },
+    {
+      name: "search_words",
+      does: "Headwords that match a pattern such as maja*.",
+      input: ["pattern"],
+      available: false,
+    },
+  ],
+  changes: [
+    "Keeps only what Sõnaveeb publishes, and only the EKI combined dictionary.",
+    "Leaves out collocations, etymology, notes and images.",
+    "Reformats entries as plain text and structured JSON.",
+    "Adds English names for parts of speech and grammatical cases.",
+  ],
+  questions: [
+    {
+      question: "Is this the official Sõnaveeb?",
+      answer:
+        "No. It is an independent project that serves EKI's published data under CC BY 4.0. It is not affiliated with Eesti Keele Instituut. The dictionary itself is at sonaveeb.ee.",
+    },
+    {
+      question: "Does it understand inflected forms?",
+      answer:
+        "Yes. Ask about any form of a word. “majas” finds maja, and the answer says that majas is its singular inessive.",
+    },
+  ],
+};
+
+export const JMDICT: SiteDictionary = {
+  slug: "ja",
+  name: "JMdict",
+  serverName: "jmdict",
+  language: { code: "ja", english: "Japanese", native: "日本語" },
+  publisher: {
+    name: "Electronic Dictionary Research and Development Group (EDRDG)",
+    shortName: "EDRDG",
+    url: "https://www.edrdg.org",
+  },
+  dataset: "JMdict (English glosses)",
+  access: "JMdict release files",
+  sourceUrl: "https://www.edrdg.org/jmdict/j_jmdict.html",
+  license: { name: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
+  status: "in-progress",
+  icon: "/icons/ja.svg",
+  creditLine: "",
+  summary: "The Japanese–English dictionary of the EDRDG, with readings and English glosses.",
+  searchTitle: "",
+  searchDescription: "",
+  shareImage: "/og/home.png",
+  prompts: [],
+  tools: [],
+  changes: [],
+  questions: [],
+};
+
+export const DICTIONARIES: SiteDictionary[] = [SONAVEEB, JMDICT];
+
+export function isLive(dictionary: SiteDictionary): boolean {
+  return dictionary.status !== "in-progress";
+}
+
+export function endpointPath(dictionary: SiteDictionary): string {
+  return `/${dictionary.slug}/mcp`;
+}
+
+export function pagePath(dictionary: SiteDictionary): string {
+  return `/${dictionary.slug}`;
+}

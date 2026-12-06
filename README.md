@@ -28,7 +28,9 @@ echo "EKILEX_API_KEY=<your key>" > apps/worker/.dev.vars
 pnpm dev
 ```
 
-Then add `http://localhost:8787/et/mcp` to your MCP client.
+Then add `http://localhost:8787/et/mcp` to your MCP client. The same server shows the website at `http://localhost:8787`, with setup steps for each client and the documentation.
+
+The website's icons, share images and fonts are embedded in the Worker. After you change a source in `apps/worker/site-assets`, run `pnpm site:assets`. It needs `rsvg-convert` (from librsvg) and Google Chrome.
 
 ## Data and licenses
 

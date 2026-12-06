@@ -2,8 +2,10 @@ import { createDictionaryServer } from "@open-dictionaries/core";
 import { createSonaveeb, type Fetch } from "@open-dictionaries/sonaveeb";
 import { createMcpHandler } from "agents/mcp/server";
 import { cacheLookups, type LookupCache } from "./cache";
-import { landingPage } from "./landing";
 import { limitLookups, type LookupLimiter } from "./rate-limit";
+import { SONAVEEB } from "./site/catalog";
+import { serverListing } from "./site/listing";
+import { notFound, siteResponse } from "./site/routes";
 
 export const SONAVEEB_ROUTE = "/et/mcp";
 
@@ -36,13 +38,14 @@ export async function handle(
     });
     const clientAddress = request.headers.get("cf-connecting-ip") ?? "unknown";
     const dictionary = limitLookups(cached, env.LOOKUP_LIMITER, clientAddress);
-    const handler = createMcpHandler(() => createDictionaryServer(dictionary), {
-      route: SONAVEEB_ROUTE,
-    });
+    const handler = createMcpHandler(
+      () => createDictionaryServer(dictionary, serverListing(SONAVEEB, url.origin)),
+      {
+        route: SONAVEEB_ROUTE,
+      },
+    );
     return handler(request, env, ctx);
   }
 
-  if (url.pathname === "/") return landingPage(new URL(SONAVEEB_ROUTE, request.url));
-
-  return new Response("Not found", { status: 404 });
+  return siteResponse(request) ?? notFound(request);
 }
