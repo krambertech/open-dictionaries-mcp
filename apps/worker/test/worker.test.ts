@@ -11,6 +11,8 @@ import bmHuse from "../../../adapters/ordbokene/fixtures/bm/article_24650_huse.j
 import bmSearchHuset from "../../../adapters/ordbokene/fixtures/bm/search_huset.json" with { type: "json" };
 import nnSearchMiss from "../../../adapters/ordbokene/fixtures/nn/search_xyzzyq.json" with { type: "json" };
 import formMajas from "../../../adapters/sonaveeb/fixtures/form_majas.json" with { type: "json" };
+import paradigmMaja from "../../../adapters/sonaveeb/fixtures/paradigm_maja.json" with { type: "json" };
+import wordSearchMaja from "../../../adapters/sonaveeb/fixtures/word_search_maja_eki.json" with { type: "json" };
 import { fixtureQuery as cedictFixtureQuery } from "../../../adapters/cedict/test/fixtures.ts";
 import { fixtureQuery as lexinFixtureQuery } from "../../../adapters/lexin/test/fixtures.ts";
 import { fixtureQuery } from "../../../adapters/wikislownik/test/fixtures.ts";
@@ -72,7 +74,10 @@ const ekilexRoutes: Record<string, unknown> = {
   "/api/form/search/jää": [],
   "/api/word/search/jää/eki": { totalCount: 0, words: [] },
   "/api/form/search/majas": formMajas,
+  "/api/form/search/maja": formMajas,
+  "/api/word/search/maja/eki": wordSearchMaja,
   "/api/word/details/199880/eki": detailsMaja,
+  "/api/paradigm/details/199880": paradigmMaja,
 };
 
 const ordRoutes: Record<string, unknown> = {
@@ -166,13 +171,22 @@ async function lookup(query: string, clientAddress?: string, level = "full") {
 }
 
 async function lookupAt(route: string, query: string, clientAddress?: string, level = "full") {
+  return callAt(route, "lookup_word", { query, level }, clientAddress);
+}
+
+async function callAt(
+  route: string,
+  name: string,
+  args: Record<string, unknown>,
+  clientAddress?: string,
+) {
   const client = new Client({ name: "test-client", version: "0.0.0" });
   await client.connect(
     new StreamableHTTPClientTransport(new URL(`${ORIGIN}${route}`), {
       fetch: (input, init) => worker(input, init, clientAddress),
     }),
   );
-  const result = await client.callTool({ name: "lookup_word", arguments: { query, level } });
+  const result = await client.callTool({ name, arguments: args });
   await client.close();
   await Promise.all(pending);
   return result;
@@ -251,8 +265,28 @@ describe("worker", () => {
     const { tools } = await client.listTools();
     await client.close();
 
-    expect(tools.map((tool) => tool.name)).toEqual(["lookup_word"]);
+    expect(tools.map((tool) => tool.name)).toEqual([
+      "lookup_word",
+      "get_word_forms",
+      "get_collocations",
+      "get_related_words",
+    ]);
     expect(textOf(await lookup("tere"))).toBe('Sõnaveeb has no Estonian entry for "tere".');
+  });
+
+  test("answers each Sõnaveeb tool over HTTP and caches each one under its own key", async () => {
+    const forms = await callAt(SONAVEEB_ROUTE, "get_word_forms", { query: "maja" });
+    const collocations = await callAt(SONAVEEB_ROUTE, "get_collocations", { query: "maja" });
+    const related = await callAt(SONAVEEB_ROUTE, "get_related_words", { query: "maja" });
+
+    expect(textOf(forms)).toContain("| partitive | maja | maju ~ majasid |");
+    expect(textOf(collocations)).toContain("uus maja");
+    expect(textOf(related)).toContain("Compounds ending in this word: agulimaja");
+    expect([...cache.stored.keys()].map((key) => new URL(key).pathname)).toEqual([
+      "/cache/v2/sonaveeb/get_word_forms",
+      "/cache/v2/sonaveeb/get_collocations",
+      "/cache/v2/sonaveeb/get_related_words",
+    ]);
   });
 
   test("serves JMdict from D1 over streamable HTTP", async () => {
@@ -267,7 +301,7 @@ describe("worker", () => {
 describe("KANJIDIC2 on the Japanese endpoint", () => {
   test("lists lookup_kanji next to lookup_word only at /ja/mcp", async () => {
     expect(await toolsAt(JMDICT_ROUTE)).toEqual(["lookup_word", "lookup_kanji"]);
-    for (const route of [SONAVEEB_ROUTE, BOKMAL_ROUTE, WIKISLOWNIK_ROUTE]) {
+    for (const route of [BOKMAL_ROUTE, WIKISLOWNIK_ROUTE]) {
       expect(await toolsAt(route)).toEqual(["lookup_word"]);
     }
   });
@@ -510,8 +544,8 @@ describe("lookup cache", () => {
     const composed = await lookup("jää".normalize("NFC"));
 
     expect(decomposed.isError).toBeFalsy();
-    expect(decomposed.structuredContent).toMatchObject({ entries: [] });
-    expect(composed.structuredContent).toMatchObject({ entries: [] });
+    expect(decomposed.structuredContent).toMatchObject({ query: "jää", words: [] });
+    expect(composed.structuredContent).toMatchObject({ query: "jää", words: [] });
     expect(cache.stored.size).toBe(1);
   });
 

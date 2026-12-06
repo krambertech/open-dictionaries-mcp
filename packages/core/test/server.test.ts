@@ -1,6 +1,12 @@
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { describe, expect, test } from "vitest";
-import { createDictionaryServer, type Dictionary, type Entry, type Level } from "../src";
+import {
+  createDictionaryServer,
+  type Dictionary,
+  type Entry,
+  entryEndpoint,
+  type Level,
+} from "../src";
 
 const maja: Entry = {
   id: "test:1",
@@ -131,7 +137,7 @@ function fakeDictionary(
 
 async function connect(dictionary: Dictionary): Promise<Client> {
   const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
-  await createDictionaryServer(dictionary).connect(serverSide);
+  await createDictionaryServer(entryEndpoint(dictionary)).connect(serverSide);
   const client = new Client({ name: "test-client", version: "0.0.0" });
   await client.connect(clientSide);
   return client;

@@ -10,8 +10,8 @@ Hosted MCP servers for open dictionaries: one Cloudflare Worker, one endpoint pe
 
 | Path | Holds | Imports |
 |---|---|---|
-| `packages/core` | `Entry` schemas, the `Dictionary` interface, the MCP server and its tools, text rendering | zod, the MCP server SDK |
-| `adapters/<slug>` | One source mapped to `Entry`. `fetch` is passed in. | core, zod |
+| `packages/core` | `defineTool`, the MCP server, card primitives, `Attribution`, `Level`, the shared `Entry` | zod, the MCP server SDK |
+| `adapters/<slug>` | One source: its answer schemas, rendering and tools, or a mapping to `Entry`. `fetch` is passed in. | core, zod |
 | `apps/worker` | Routes, secrets, hosting | anything |
 
 Lint enforces the import column. When a rule blocks you, the code belongs in another layer.
@@ -22,7 +22,7 @@ Lint rejects every comment except tool directives that state a reason. Put the r
 
 ## Show only what the source publishes
 
-Every adapter returns only what the dictionary's own website shows. For Sõnaveeb that means `public` plus `wwUnif` at the full level and `public` plus `wwLite` at the learner level, checked on each lexeme, definition and example, and `lexemePublic` on each translation. Every `Entry` carries its `Attribution`. [docs/data-sources.md](docs/data-sources.md) has each source's license and credit line.
+Every adapter returns only what the dictionary's own website shows. For Sõnaveeb that means `public` plus `wwUnif` at the full level and `public` plus `wwLite` at the learner level, checked on each lexeme, definition and example, and `lexemePublic` on each translation; [docs/architecture.md](docs/architecture.md#show-only-what-sõnaveeb-shows) lists the items that carry the flags differently. Every answer carries its `Attribution`. [docs/data-sources.md](docs/data-sources.md) has each source's license and credit line.
 
 ## Add a dictionary
 
@@ -30,7 +30,7 @@ Follow [the add-dictionary skill](.agents/skills/add-dictionary/SKILL.md). It st
 
 ## Prove it works
 
-Tests call the public seam: the MCP client for core and the Worker, `Dictionary.lookup` for adapters. They use recorded fixtures and an injected `fetch`, never the network. `pnpm test:contract` checks the live Ekilex API and needs `EKILEX_API_KEY`; it skips without one. With `pnpm dev` running, `pnpm try <word>` calls the real tool and prints what a client sees.
+Tests call the public seam: the MCP client for core and the Worker, each tool's `call` or `Dictionary.lookup` for adapters. They use recorded fixtures and an injected `fetch`, never the network. `pnpm test:contract` checks the live Ekilex API and needs `EKILEX_API_KEY`; it skips without one. With `pnpm dev` running, `pnpm try <word> [--tool <name>]` calls the real tool and prints what a client sees.
 
 ## Open a pull request
 

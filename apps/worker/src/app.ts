@@ -1,4 +1,9 @@
-import { createDictionaryServer, type Dictionary } from "@open-dictionaries/core";
+import {
+  createDictionaryServer,
+  type Dictionary,
+  type DictionaryEndpoint,
+  entryEndpoint,
+} from "@open-dictionaries/core";
 import { createCedict } from "@open-dictionaries/cedict";
 import { createJmdict } from "@open-dictionaries/jmdict";
 import { createLexin } from "@open-dictionaries/lexin";
@@ -7,9 +12,9 @@ import { createSonaveeb, type Fetch } from "@open-dictionaries/sonaveeb";
 import { createWikislownik } from "@open-dictionaries/wikislownik";
 import { createWiktionary, type EditionCode } from "@open-dictionaries/wiktionary";
 import { createMcpHandler } from "agents/mcp/server";
-import { cacheLookups, type LookupCache } from "./cache";
+import { cacheTools, type LookupCache } from "./cache";
 import { landingPage } from "./landing";
-import { limitLookups, type LookupLimiter } from "./rate-limit";
+import { limitTools, type LookupLimiter } from "./rate-limit";
 
 export const SONAVEEB_ROUTE = "/et/mcp";
 export const BOKMAL_ROUTE = "/nb/mcp";
@@ -66,10 +71,23 @@ export interface Platform {
   cache: LookupCache;
 }
 
-function dictionaryFor(pathname: string, env: Bindings, upstream: Fetch): Dictionary | undefined {
+function endpointFor(
+  pathname: string,
+  env: Bindings,
+  upstream: Fetch,
+): DictionaryEndpoint | undefined {
   if (pathname === SONAVEEB_ROUTE) {
     return createSonaveeb({ apiKey: env.EKILEX_API_KEY, fetch: upstream });
   }
+  const dictionary = sharedEntryDictionaryFor(pathname, env, upstream);
+  return dictionary && entryEndpoint(dictionary);
+}
+
+function sharedEntryDictionaryFor(
+  pathname: string,
+  env: Bindings,
+  upstream: Fetch,
+): Dictionary | undefined {
   const ordbok = ORDBOKENE_ROUTES.get(pathname);
   if (ordbok) return createOrdbokene({ dictionary: ordbok, fetch: upstream });
   if (pathname === JMDICT_ROUTE) return createJmdict({ query: queryD1(env.JMDICT) });
@@ -93,16 +111,16 @@ export async function handle(
 
   if (url.pathname === "/health") return Response.json({ ok: true });
 
-  const source = dictionaryFor(url.pathname, env, upstream);
+  const source = endpointFor(url.pathname, env, upstream);
   if (source) {
-    const cached = cacheLookups(source, {
+    const cached = cacheTools(source, {
       cache,
       origin: url.origin,
       waitUntil: (promise) => ctx.waitUntil(promise),
     });
     const clientAddress = request.headers.get("cf-connecting-ip") ?? "unknown";
-    const dictionary = limitLookups(cached, env.LOOKUP_LIMITER, clientAddress);
-    const handler = createMcpHandler(() => createDictionaryServer(dictionary), {
+    const endpoint = limitTools(cached, env.LOOKUP_LIMITER, clientAddress);
+    const handler = createMcpHandler(() => createDictionaryServer(endpoint), {
       route: url.pathname,
     });
     return handler(request, env, ctx);

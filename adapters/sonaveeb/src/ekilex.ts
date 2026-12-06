@@ -1,6 +1,6 @@
 import { DictionaryUnavailable } from "@open-dictionaries/core";
 import type { z } from "zod";
-import { FormSearch, WordDetails, WordSearch, type WordRef } from "./schemas";
+import { FormSearch, ParadigmDetails, WordDetails, WordSearch, type WordRef } from "./schemas";
 
 export const EKILEX_ORIGIN = "https://ekilex.ee";
 export const DATASET = "eki";
@@ -11,6 +11,7 @@ export interface EkilexClient {
   searchForm(form: string): Promise<WordRef[]>;
   searchWord(word: string): Promise<WordRef[]>;
   wordDetails(wordId: number): Promise<WordDetails>;
+  paradigms(wordId: number): Promise<ParadigmDetails>;
 }
 
 export function createEkilexClient(apiKey: string, fetch: Fetch): EkilexClient {
@@ -27,5 +28,6 @@ export function createEkilexClient(apiKey: string, fetch: Fetch): EkilexClient {
     searchWord: async (word) =>
       (await get(`/api/word/search/${encodeURIComponent(word)}/${DATASET}`, WordSearch)).words,
     wordDetails: (wordId) => get(`/api/word/details/${wordId}/${DATASET}`, WordDetails),
+    paradigms: (wordId) => get(`/api/paradigm/details/${wordId}`, ParadigmDetails),
   };
 }

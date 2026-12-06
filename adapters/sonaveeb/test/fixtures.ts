@@ -25,5 +25,16 @@ export function recordedEkilex(routes: Record<string, unknown>): Recorded {
 export const majaRoutes = {
   "/api/form/search/maja": fixture("form_majas.json"),
   "/api/form/search/majas": fixture("form_majas.json"),
+  "/api/word/search/maja/eki": fixture("word_search_maja_eki.json"),
   "/api/word/details/199880/eki": fixture("details_maja_eki.json"),
+  "/api/paradigm/details/199880": fixture("paradigm_maja.json"),
+};
+
+export const minemaRoutes = {
+  "/api/form/search/minema": fixture("form_minema.json"),
+  "/api/form/search/läksin": fixture("form_laksin.json"),
+  "/api/word/search/minema/eki": fixture("word_search_minema_eki.json"),
+  "/api/word/details/202944/eki": fixture("details_minema_eki.json"),
+  "/api/word/details/202945/eki": fixture("details_minema_2_eki.json"),
+  "/api/paradigm/details/202944": fixture("paradigm_minema.json"),
 };
