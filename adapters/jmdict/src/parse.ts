@@ -13,7 +13,7 @@ const XML_ESCAPES: Record<string, string> = {
   "&apos;": "'",
 };
 
-function decode(text: string): string {
+export function decode(text: string): string {
   return text.replace(/&(?:amp|lt|gt|quot|apos);/g, (escape) => XML_ESCAPES[escape] ?? escape);
 }
 
@@ -22,8 +22,8 @@ function entityCode(text: string): string {
   return match?.[1] ?? decode(text);
 }
 
-const ELEMENT = /^<(\w+)((?:\s+[\w:]+="[^"]*")*)\s*(?:\/>|>(.*)<\/\1>)$/;
-const ATTRIBUTE = /([\w:]+)="([^"]*)"/g;
+export const ELEMENT = /^<(\w+)((?:\s+[\w:]+="[^"]*")*)\s*(?:\/>|>(.*)<\/\1>)$/;
+export const ATTRIBUTE = /([\w:]+)="([^"]*)"/g;
 const ENTITY = /^<!ENTITY\s+([\w.-]+)\s+"([^"]*)">$/;
 const RELEASE = /^<!-- JMdict created: (\d{4}-\d{2}-\d{2}) -->$/;
 

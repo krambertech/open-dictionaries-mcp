@@ -53,9 +53,36 @@ Every dictionary served here has a license that allows hosted, commercial reuse 
 - marks literal, figurative and trademark glosses in brackets after the gloss;
 - reformats entries as plain text and structured JSON.
 
-**Not included.** Glosses in German, French, Russian and the other languages of the full JMdict file, which have separate copyright. KANJIDIC and ENAMDICT, which are separate files.
+**Not included.** Glosses in German, French, Russian and the other languages of the full JMdict file, which have separate copyright. ENAMDICT, which is a separate file. KANJIDIC2 has its own section below.
 
 **Open with EDRDG.** Nothing blocks hosted use. The licence suggests a donation when use brings a financial return; this project brings none today.
+
+## KANJIDIC2 (Japanese kanji)
+
+| | |
+|---|---|
+| Publisher | Electronic Dictionary Research and Development Group (EDRDG) |
+| Dataset | KANJIDIC2, 13,108 kanji from JIS X 0208, JIS X 0212 and JIS X 0213 |
+| Access | Bulk download, `https://www.edrdg.org/kanjidic/kanjidic2.xml.gz`, 1.5 MB, rebuilt daily by EDRDG |
+| License | CC BY-SA 4.0, commercial use allowed ([EDRDG licence statement](https://www.edrdg.org/edrdg/licence.html), read 2026-12-06), with the special conditions in its section 8 |
+| Endpoint | `/ja/mcp`, tool `lookup_kanji` |
+
+**What the licence asks.** KANJIDIC2 is one of the files the EDRDG licence statement covers, so everything under JMdict above applies: credit on every answer with links to the licence and the project page, answers under CC BY-SA 4.0, and an update at least once a month. The project page the licence names is `https://www.edrdg.org/wiki/index.php/KANJIDIC_Project`. KANJIDIC2 loads into the same D1 database in the same weekly refresh as JMdict, so it is never older than JMdict.
+
+Section 8 of the licence adds that several people keep the copyright of material in the file: Jack Halpern for the SKIP codes, Christian Wittern and Koichi Yasuoka for the pinyin, Urs App for the Four Corner codes and the Morohashi data, Mark Spahn and Wolfgang Hadamitzky for their descriptors, Charles Muller for the Korean readings, and Joseph De Roo for the De Roo codes. The [KANJIDIC project page](https://www.edrdg.org/wiki/KANJIDIC_Project.html) says the SKIP codes are now under CC BY-NC-SA 4.0, which does not allow commercial use. None of that material is served, and the test fixture leaves the SKIP codes out.
+
+**Credit line.** Each kanji in an answer ends with `Source: KANJIDIC2 <date of creation>, Electronic Dictionary Research and Development Group, via KANJIDIC2. CC BY-SA 4.0. <link to the kanji on WWWJDIC> (retrieved <date of creation>) KANJIDIC2 is the property of the EDRDG and is used in conformance with the Group's licence: <licence link>. Project: <project link>. License: https://creativecommons.org/licenses/by-sa/4.0/. Adapted: Japanese readings, English meanings, stroke count, grade, JLPT level and frequency only; changes listed at <this section>`. `KANJIDIC_SOURCE` in [adapters/jmdict/src/kanji.ts](../adapters/jmdict/src/kanji.ts) holds the wording. The WWWJDIC link is the one WWWJDIC gives as a kanji's direct URL, such as `wwwjdic?1MKU65e5` for 日.
+
+**What this project changes.** This project:
+
+- serves the on readings, kun readings, nanori, English meanings, the first stroke count, the grade, the JLPT level and the frequency rank, and nothing else;
+- keeps the first stroke count only, which KANJIDIC2 marks as the accepted one, and leaves out the common miscounts that follow it;
+- names each grade in words, such as "jōyō kanji, taught in secondary school" for grade 8, and states that the JLPT level is from the four-level test used before 2010;
+- reformats each kanji as plain text and structured JSON.
+
+**Not included.** Meanings in French, Spanish and Portuguese, which other people compiled. Pinyin, Korean and Vietnamese readings. Codepoints, radicals, variants, radical names, dictionary index numbers and query codes, SKIP codes among them. The current N1 to N5 JLPT levels, which KANJIDIC2 does not have: no official kanji list exists for them.
+
+**Open with EDRDG.** Nothing blocks hosted use.
 
 ## Ordbøkene (Norwegian Bokmål and Nynorsk)
 
