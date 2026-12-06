@@ -2,11 +2,14 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { describe, expect, test } from "vitest";
 import {
   CEDICT_ROUTE,
+  GERMAN_WIKTIONARY_ROUTE,
   handle,
   JMDICT_ROUTE,
   LEXIN_ROUTE,
   SONAVEEB_ROUTE,
+  WIKCIONARIO_ROUTE,
   WIKISLOWNIK_ROUTE,
+  WIKTIONNAIRE_ROUTE,
 } from "../src/app";
 import { DICTIONARIES, isLive, pagePath } from "../src/site/catalog";
 import type { LookupCache } from "../src/cache";
@@ -46,6 +49,9 @@ function worker(input: string | URL | Request, init?: RequestInit) {
     LEXIN: noDatabase,
     LOOKUP_LIMITER: openLimiter,
     WIKISLOWNIK: noDatabase,
+    WIKTIONARY_DE: noDatabase,
+    WIKTIONARY_ES: noDatabase,
+    WIKTIONARY_FR: noDatabase,
   };
   return handle(request, env, ctx, { upstream, cache: noCache });
 }
@@ -189,6 +195,10 @@ describe("site pages", () => {
     expect(body).not.toContain('href="/sv"');
     expect(body).toContain("CC-CEDICT");
     expect(body).not.toContain('href="/zh"');
+    for (const name of ["Wiktionnaire", "German Wiktionary", "Wikcionario"]) {
+      expect(body).toContain(name);
+    }
+    for (const path of ["/fr", "/de", "/es"]) expect(body).not.toContain(`href="${path}"`);
     expect(body).toContain(
       'href="https://github.com/krambertech/open-dictionaries-mcp/issues/new?title=Dictionary%20suggestion%3A%20"',
     );
@@ -423,6 +433,9 @@ describe("MCP server listing", () => {
     [WIKISLOWNIK_ROUTE, "Wikisłownik (Polish dictionary)", "/pl"],
     [LEXIN_ROUTE, "Lexin (Swedish dictionary)", "/sv"],
     [CEDICT_ROUTE, "CC-CEDICT (Chinese dictionary)", "/zh"],
+    [WIKTIONNAIRE_ROUTE, "Wiktionnaire (French dictionary)", "/fr"],
+    [GERMAN_WIKTIONARY_ROUTE, "German Wiktionary (German dictionary)", "/de"],
+    [WIKCIONARIO_ROUTE, "Wikcionario (Spanish dictionary)", "/es"],
   ])("%s is not live yet, so it points at the home page", async (route, title, path) => {
     const client = new Client({ name: "test-client", version: "0.0.0" });
     await client.connect(

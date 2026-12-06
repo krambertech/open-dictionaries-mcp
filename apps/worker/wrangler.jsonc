@@ -31,5 +31,17 @@
       "binding": "CEDICT",
       "database_name": "cedict",
     },
+    {
+      "binding": "WIKTIONARY_FR",
+      "database_name": "wiktionary-fr",
+    },
+    {
+      "binding": "WIKTIONARY_DE",
+      "database_name": "wiktionary-de",
+    },
+    {
+      "binding": "WIKTIONARY_ES",
+      "database_name": "wiktionary-es",
+    },
   ],
 }

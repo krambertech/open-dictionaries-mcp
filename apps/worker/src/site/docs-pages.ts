@@ -506,6 +506,62 @@ function data(): Html {
       Look words up in simplified or traditional characters, or in pinyin with or without tones.
     </p>
 
+    <h2 id="wiktionary">Wiktionnaire, German Wiktionary and Wikcionario</h2>
+    <p>
+      Not live yet. The endpoints are built and their pages arrive when they go live. Each is the
+      native-language edition of Wiktionary for its language, served by one shared adapter.
+    </p>
+    <dl>
+      <dt>Publisher</dt>
+      <dd>
+        The contributors to <a href="https://fr.wiktionary.org">Wiktionnaire</a>,
+        <a href="https://de.wiktionary.org">German Wiktionary</a> and
+        <a href="https://es.wiktionary.org">Wikcionario</a>, hosted by the Wikimedia Foundation
+      </dd>
+      <dt>Dataset</dt>
+      <dd>
+        Each edition's entries in its own language, from the
+        <a href="https://kaikki.org">Kaikki.org</a> wiktextract extraction
+      </dd>
+      <dt>Access</dt>
+      <dd>
+        Kaikki.org's bulk download, loaded into one database per edition and refreshed monthly
+      </dd>
+      <dt>License</dt>
+      <dd>
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, commercial use
+        allowed. Answers stay under the same license.
+      </dd>
+      <dt>Endpoints</dt>
+      <dd><code>/fr/mcp</code>, <code>/de/mcp</code> and <code>/es/mcp</code></dd>
+    </dl>
+    <h3>Credit line</h3>
+    <p>
+      Each answer ends with the edition, the dump date, its contributors, the license, a link to the
+      word on the edition's website and a pointer to the page history for its authors.
+    </p>
+    <h3>What this service changes</h3>
+    <ul>
+      <li>Keeps only the words in the edition's own language.</li>
+      <li>Serves each section of a page, such as one part of speech, as its own entry.</li>
+      <li>
+        Finds a headword from its inflected forms, so <span lang="fr">mangeons</span> finds
+        <span lang="fr">manger</span> and <span lang="de">ging</span> finds
+        <span lang="de">gehen</span>.
+      </li>
+      <li>Assigns each synonym and translation to the senses it belongs to.</li>
+      <li>
+        Reformats entries as plain text and structured JSON, with English names for parts of speech
+        and grammatical tags.
+      </li>
+    </ul>
+    <h3>Not included</h3>
+    <p>
+      Pronunciation, audio, etymology, related words, idioms, images and inflection tables, and
+      translations other than English, German, French, Spanish, Italian, Ukrainian, Russian and
+      Czech.
+    </p>
+
     <h2 id="site">This website</h2>
     <p>
       Headings are set in Source Serif 4 by Adobe, under the

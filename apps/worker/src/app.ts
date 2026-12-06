@@ -5,6 +5,7 @@ import { createLexin } from "@open-dictionaries/lexin";
 import { createOrdbokene, type DictionaryCode } from "@open-dictionaries/ordbokene";
 import { createSonaveeb, type Fetch } from "@open-dictionaries/sonaveeb";
 import { createWikislownik } from "@open-dictionaries/wikislownik";
+import { createWiktionary, type EditionCode } from "@open-dictionaries/wiktionary";
 import { createMcpHandler } from "agents/mcp/server";
 import { cacheLookups, type LookupCache } from "./cache";
 import { limitLookups, type LookupLimiter } from "./rate-limit";
@@ -12,12 +13,15 @@ import {
   BOKMAL,
   CEDICT,
   endpointPath,
+  GERMAN_WIKTIONARY,
   JMDICT,
   LEXIN,
   NYNORSK,
   type SiteDictionary,
   SONAVEEB,
+  WIKCIONARIO,
   WIKISLOWNIK,
+  WIKTIONNAIRE,
 } from "./site/catalog";
 import { serverListing } from "./site/listing";
 import { notFound, siteResponse } from "./site/routes";
@@ -29,10 +33,19 @@ export const JMDICT_ROUTE = "/ja/mcp";
 export const WIKISLOWNIK_ROUTE = "/pl/mcp";
 export const LEXIN_ROUTE = "/sv/mcp";
 export const CEDICT_ROUTE = "/zh/mcp";
+export const WIKTIONNAIRE_ROUTE = "/fr/mcp";
+export const GERMAN_WIKTIONARY_ROUTE = "/de/mcp";
+export const WIKCIONARIO_ROUTE = "/es/mcp";
 
 const ORDBOKENE_ROUTES = new Map<string, { code: DictionaryCode; site: SiteDictionary }>([
   [BOKMAL_ROUTE, { code: "bm", site: BOKMAL }],
   [NYNORSK_ROUTE, { code: "nn", site: NYNORSK }],
+]);
+
+const WIKTIONARY_ROUTES = new Map<string, { edition: EditionCode; site: SiteDictionary }>([
+  [WIKTIONNAIRE_ROUTE, { edition: "fr", site: WIKTIONNAIRE }],
+  [GERMAN_WIKTIONARY_ROUTE, { edition: "de", site: GERMAN_WIKTIONARY }],
+  [WIKCIONARIO_ROUTE, { edition: "es", site: WIKCIONARIO }],
 ]);
 
 export interface Bindings {
@@ -42,6 +55,15 @@ export interface Bindings {
   LEXIN: D1Database;
   LOOKUP_LIMITER: LookupLimiter;
   WIKISLOWNIK: D1Database;
+  WIKTIONARY_DE: D1Database;
+  WIKTIONARY_ES: D1Database;
+  WIKTIONARY_FR: D1Database;
+}
+
+function wiktionaryDatabase(edition: EditionCode, env: Bindings): D1Database {
+  if (edition === "fr") return env.WIKTIONARY_FR;
+  if (edition === "de") return env.WIKTIONARY_DE;
+  return env.WIKTIONARY_ES;
 }
 
 export interface Platform {
@@ -79,6 +101,23 @@ function routeFor(pathname: string, env: Bindings, upstream: Fetch): Route | und
           ).results,
       }),
       site: JMDICT,
+    };
+  }
+  const wiktionary = WIKTIONARY_ROUTES.get(pathname);
+  if (wiktionary) {
+    const database = wiktionaryDatabase(wiktionary.edition, env);
+    return {
+      source: createWiktionary({
+        edition: wiktionary.edition,
+        query: async (sql, params) =>
+          (
+            await database
+              .prepare(sql)
+              .bind(...params)
+              .all()
+          ).results,
+      }),
+      site: wiktionary.site,
     };
   }
   if (pathname === WIKISLOWNIK_ROUTE) {

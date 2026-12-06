@@ -19,7 +19,7 @@ const { values } = parseArgs({
   },
 });
 
-const ICONS = ["open-dictionaries", "et", "nb", "nn", "ja", "pl", "sv", "zh"];
+const ICONS = ["open-dictionaries", "et", "nb", "nn", "ja", "pl", "sv", "zh", "fr", "de", "es"];
 const SHARE_CARDS = ["home", "et", "nb", "nn", "docs"];
 
 function rasterize(svg, size, out) {
@@ -94,6 +94,12 @@ const SERVED = {
   "/icons/sv-512.png": ["rendered/sv-512.png", "image/png"],
   "/icons/zh.svg": ["icons/zh.svg", "image/svg+xml"],
   "/icons/zh-512.png": ["rendered/zh-512.png", "image/png"],
+  "/icons/fr.svg": ["icons/fr.svg", "image/svg+xml"],
+  "/icons/fr-512.png": ["rendered/fr-512.png", "image/png"],
+  "/icons/de.svg": ["icons/de.svg", "image/svg+xml"],
+  "/icons/de-512.png": ["rendered/de-512.png", "image/png"],
+  "/icons/es.svg": ["icons/es.svg", "image/svg+xml"],
+  "/icons/es-512.png": ["rendered/es-512.png", "image/png"],
   "/og/home.png": ["rendered/og-home.png", "image/png"],
   "/og/et.png": ["rendered/og-et.png", "image/png"],
   "/og/nb.png": ["rendered/og-nb.png", "image/png"],

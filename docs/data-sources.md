@@ -211,3 +211,61 @@ The Isof page and its `metadata.xml` read "Creative Commons Attribution 4.0 Inte
 **Refresh.** [`.github/workflows/lexin.yml`](../.github/workflows/lexin.yml) rebuilds the database on the 5th of each month from Isof's file. Isof does not say how often it updates the file. The license sets no refresh rule.
 
 **Open with the publisher.** None. CC BY 4.0 needs no permission. Questions go to sprakteknologi@isof.se.
+
+## Wiktionary editions
+
+Three native-language editions of Wiktionary, read from the Kaikki.org extraction and served by one shared adapter, `adapters/wiktionary`. Each edition is its own dictionary with its own endpoint and D1 database.
+
+| Edition | Language | Dataset | Endpoint | Database |
+|---|---|---|---|---|
+| [Wiktionnaire](https://fr.wiktionary.org) | French | `lang_code` `fr` records of `https://kaikki.org/frwiktionary/raw-wiktextract-data.jsonl.gz` | `/fr/mcp` | `wiktionary-fr` |
+| [German Wiktionary](https://de.wiktionary.org) | German | `lang_code` `de` records of `https://kaikki.org/dewiktionary/raw-wiktextract-data.jsonl.gz` | `/de/mcp` | `wiktionary-de` |
+| [Wikcionario](https://es.wiktionary.org) | Spanish | `lang_code` `es` records of `https://kaikki.org/eswiktionary/raw-wiktextract-data.jsonl.gz` | `/es/mcp` | `wiktionary-es` |
+
+| | |
+|---|---|
+| Publisher | Each edition's contributors, hosted by the Wikimedia Foundation |
+| Access | Bulk download, rebuilt monthly into D1 |
+| License | CC BY-SA 4.0, commercial use allowed ([Wikimedia terms of use](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use), [Kaikki.org French](https://kaikki.org/frwiktionary/), [German](https://kaikki.org/dewiktionary/), [Spanish](https://kaikki.org/eswiktionary/)) |
+
+Read on 2026-12-06:
+
+- Wiktionnaire's footer: "Les définitions et autres textes sont disponibles sous licence Creative Commons attribution partage à l'identique", linking CC BY-SA 4.0 ([fr.wiktionary.org/wiki/chat](https://fr.wiktionary.org/wiki/chat)).
+- German Wiktionary's footer: "Der Text ist unter der Lizenz Creative Commons Namensnennung – Weitergabe unter gleichen Bedingungen 4.0 Unported verfügbar" ([de.wiktionary.org/wiki/Haus](https://de.wiktionary.org/wiki/Haus)).
+- Wikcionario's footer: "El texto está disponible bajo la Licencia Creative Commons Atribución-CompartirIgual 4.0" ([es.wiktionary.org/wiki/casa](https://es.wiktionary.org/wiki/casa)).
+- Each Kaikki.org edition page: "This data is made available under the same licenses as Wiktionary - both CC-BY-SA and GFDL."
+- The Wikimedia terms of use let reusers comply with CC BY-SA 4.0 or GFDL, and allow attribution "through hyperlink (where possible) or URL to the article". This project uses CC BY-SA 4.0.
+
+**Credit line.** Each tool answer ends with: `Source: <edition> dump of <date>, <edition> contributors, via Kaikki.org and wiktextract. CC BY-SA 4.0. <link to the word on <code>.wiktionary.org> (retrieved <date>)`, then the license link, a pointer to the page history for authors, and a link to this section. The date is the dump date Kaikki.org names.
+
+**Share-alike.** Answers are adapted material under CC BY-SA 4.0, and so are the recorded fixtures in `adapters/wiktionary/fixtures`.
+
+**What this project changes.**
+
+- keeps only the records in the edition's own language: the French edition's French words, not its English or German ones;
+- serves each section of a page (one part of speech or one etymology) as its own entry, numbered in page order as homonyms;
+- folds form-of pages ("Pluriel de chat", "Genitiv Singular des Substantivs Haus", "Primera persona del singular … de comer") into the headword they point to: the form finds that headword and is named as the matched form, and the form-of page's own examples are left out;
+- reads forms from each headword's inflection or conjugation table to find the headword and name the matched form, keeping single-word forms only: it strips the subject pronoun from French and German conjugations ("nous mangeons", "ich gehe") and the reflexive pronoun from Spanish ones ("se lavó"), and leaves out compound tenses;
+- takes person and number in French conjugations from the subject pronoun, because the extraction does not tag them;
+- names the Spanish simple past ("comí") as the preterite, because the extraction tags it as the present perfect;
+- reformats entries as plain text and structured JSON, with English names for parts of speech, grammatical tags and form labels;
+- assigns each synonym and translation to the senses its number names, and numbers Wiktionnaire's senses in page order, because that edition does not number them: a sub-sense takes its parent's number and a letter ("3a"), and a sense with no definition still counts;
+- shows a sub-sense with its own definition only, where the extraction repeats the parent's definition before it;
+- appends the citation to each quoted example;
+- matches a typewriter apostrophe to a typographic one and back ("aujourd'hui" finds aujourd’hui, the spelling Wiktionnaire uses in titles), and tries a capital first letter, so "haus" finds Haus.
+
+**Not included.** Pronunciation, audio, etymology, related words, antonyms, hypernyms, idioms, images and inflection tables. Synonyms and translations not tied to a sense number. Translations other than English, German, French, Spanish, Italian, Ukrainian, Russian and Czech.
+
+**Size.** Measured on 2026-12-06 by loading each build into SQLite:
+
+| Edition | Dump | Entries | Forms | Database |
+|---|---|---|---|---|
+| Wiktionnaire | 2026-10-01 | 564,053 | 2,484,880 | 566 MB |
+| German Wiktionary | 2026-11-01 | 191,554 | 981,044 | 397 MB |
+| Wikcionario | 2026-11-01 | 147,694 | 988,713 | 134 MB |
+
+D1 allows 10 GB per database on Workers Paid and 500 MB on the free plan, so Wiktionnaire needs Workers Paid even on its own.
+
+**Refresh.** [`.github/workflows/wiktionary.yml`](../.github/workflows/wiktionary.yml) rebuilds each database on the 6th of each month from the newest extraction. The license sets no refresh rule.
+
+**Open with the publisher.** None. CC BY-SA 4.0 needs no permission.

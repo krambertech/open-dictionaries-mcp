@@ -357,6 +357,61 @@ export const CEDICT: SiteDictionary = {
   },
 };
 
+function wiktionaryEdition(
+  slug: string,
+  name: string,
+  language: SiteDictionary["language"],
+  icon: string,
+): SiteDictionary {
+  return {
+    slug,
+    name,
+    serverName: `wiktionary-${slug}`,
+    language,
+    publisher: {
+      name: `${name} contributors`,
+      shortName: `${name} contributors`,
+      url: `https://${slug}.wiktionary.org`,
+    },
+    dataset: `The ${language.english} entries of the Kaikki.org wiktextract extraction of ${name}`,
+    access: "Kaikki.org bulk download, refreshed monthly",
+    sourceUrl: `https://${slug}.wiktionary.org`,
+    license: { name: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    status: "in-progress",
+    icon,
+    creditLine: "",
+    summary: `The ${language.english} Wiktionary, written by its contributors, with senses, examples, synonyms and translations.`,
+    searchTitle: "",
+    searchDescription: "",
+    shareImage: "/og/home.png",
+    prompts: [],
+    tools: [],
+    changes: [],
+    questions: [],
+  };
+}
+
+export const WIKTIONNAIRE = wiktionaryEdition(
+  "fr",
+  "Wiktionnaire",
+  { code: "fr", english: "French", native: "français" },
+  "/icons/fr.svg",
+);
+
+export const GERMAN_WIKTIONARY = wiktionaryEdition(
+  "de",
+  "German Wiktionary",
+  { code: "de", english: "German", native: "Deutsch" },
+  "/icons/de.svg",
+);
+
+export const WIKCIONARIO = wiktionaryEdition(
+  "es",
+  "Wikcionario",
+  { code: "es", english: "Spanish", native: "español" },
+  "/icons/es.svg",
+);
+
 export const DICTIONARIES: SiteDictionary[] = [
   SONAVEEB,
   BOKMAL,
@@ -365,6 +420,9 @@ export const DICTIONARIES: SiteDictionary[] = [
   WIKISLOWNIK,
   LEXIN,
   CEDICT,
+  WIKTIONNAIRE,
+  GERMAN_WIKTIONARY,
+  WIKCIONARIO,
 ];
 
 export function isLive(dictionary: SiteDictionary): boolean {

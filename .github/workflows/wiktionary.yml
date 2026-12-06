@@ -1,0 +1,43 @@
+name: Wiktionary refresh
+
+on:
+  schedule:
+    - cron: "17 6 6 * *"
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: "Edition to refresh: fr, de, es, or all"
+        required: true
+        default: all
+        type: choice
+        options: [all, fr, de, es]
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        edition: ${{ fromJSON(inputs.edition && inputs.edition != 'all' && format('["{0}"]', inputs.edition) || '["fr","de","es"]') }}
+    concurrency:
+      group: wiktionary-refresh-${{ matrix.edition }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm wiktionary:build --edition ${{ matrix.edition }}
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+      - run: pnpm wiktionary:load --edition ${{ matrix.edition }} --remote
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
