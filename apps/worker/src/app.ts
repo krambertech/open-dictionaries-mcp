@@ -1,4 +1,5 @@
 import { createDictionaryServer, type Dictionary } from "@open-dictionaries/core";
+import { createCedict } from "@open-dictionaries/cedict";
 import { createJmdict } from "@open-dictionaries/jmdict";
 import { createLexin } from "@open-dictionaries/lexin";
 import { createOrdbokene, type DictionaryCode } from "@open-dictionaries/ordbokene";
@@ -15,6 +16,7 @@ export const NYNORSK_ROUTE = "/nn/mcp";
 export const JMDICT_ROUTE = "/ja/mcp";
 export const WIKISLOWNIK_ROUTE = "/pl/mcp";
 export const LEXIN_ROUTE = "/sv/mcp";
+export const CEDICT_ROUTE = "/zh/mcp";
 
 const ORDBOKENE_ROUTES = new Map<string, DictionaryCode>([
   [BOKMAL_ROUTE, "bm"],
@@ -22,6 +24,7 @@ const ORDBOKENE_ROUTES = new Map<string, DictionaryCode>([
 ]);
 
 export interface Bindings {
+  CEDICT: D1Database;
   EKILEX_API_KEY: string;
   JMDICT: D1Database;
   LEXIN: D1Database;
@@ -70,6 +73,16 @@ function dictionaryFor(pathname: string, env: Bindings, upstream: Fetch): Dictio
         ).results,
     });
   }
+  if (pathname === CEDICT_ROUTE) {
+    return createCedict({
+      query: async (sql, params) =>
+        (
+          await env.CEDICT.prepare(sql)
+            .bind(...params)
+            .all()
+        ).results,
+    });
+  }
   return undefined;
 }
 
@@ -106,6 +119,7 @@ export async function handle(
       jmdict: new URL(JMDICT_ROUTE, url),
       wikislownik: new URL(WIKISLOWNIK_ROUTE, url),
       lexin: new URL(LEXIN_ROUTE, url),
+      cedict: new URL(CEDICT_ROUTE, url),
     });
   }
 

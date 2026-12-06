@@ -93,6 +93,7 @@ packages/core        Entry types (zod), tool definitions, text renderer, attribu
 packages/views       word-card and forms-table views, built to single HTML files (slice 4)
 adapters/sonaveeb    Ekilex client, normalizer, recorded fixtures
 adapters/wikislownik Kaikki.org build to SQL, D1 lookup, normalizer, recorded fixtures
+adapters/cedict      CC-CEDICT build to SQL, D1 lookup, pinyin keys, recorded fixtures
 adapters/lexin       Isof XML build to SQL, D1 lookup, normalizer, recorded fixtures
 apps/worker          router, landing pages, cache, rate limit, wrangler.jsonc
 docs/                this document, dictionary notes, licensing notes
@@ -106,7 +107,7 @@ Tools and views read only this format. The adapter is the only code that sees Ek
 
 - An `Entry` is one headword and homonym number, with one or more senses and an `Attribution`.
 - A `Sense` carries its number ("1", "1.2"), definitions, part of speech, register labels, CEFR level, examples, synonyms and translations. Definitions are a list because Sõnaveeb keeps a separate learner definition next to the full one.
-- `writings` and `readings` list every spelling, the headword included. JMdict fills them with kanji forms and kana readings; Sõnaveeb leaves them empty. Each has its labels, such as "ateji", and `common`, which the adapter derives from the source's frequency tags. `priority` keeps those tags as published, such as `ichi1` and `nf25`, for clients that rank or filter by frequency.
+- `writings` and `readings` list every spelling, the headword included. JMdict fills them with kanji forms and kana readings, CC-CEDICT with simplified and traditional forms and pinyin; Sõnaveeb leaves them empty. Each has its labels, such as "ateji", and `common`, which the adapter derives from the source's frequency tags. `priority` keeps those tags as published, such as `ichi1` and `nf25`, for clients that rank or filter by frequency.
 - A reading's `readsWritings` is false when it is not a true reading of the kanji, such as a katakana loanword spelling. Its `appliesTo` names the written forms it belongs to, and is missing when it belongs to all of them.
 - A sense's `restrictedTo` limits it to some writings or readings, kept apart because a kanji form and a reading can share their text. `notes` carries the source's remarks on usage. `domains` holds subject labels such as "food, cooking", apart from `register` labels such as "colloquial".
 - `matchedForm` is set when the query was an inflected form: "majas" is the singular inessive of maja.
@@ -251,6 +252,19 @@ The binding has no `database_id` yet. Create the database with `wrangler d1 crea
 
 Locally, `pnpm jmdict:build` followed by `pnpm jmdict:load` fills the local D1 that `pnpm dev` uses. `pnpm jmdict:build --file <path> --kanjidic-file <path>` builds from files already downloaded.
 
+## CC-CEDICT: a bulk download served from D1
+
+CC-CEDICT has no API. MDBG publishes the whole dictionary as one text file, one line per entry: `學習 学习 [xue2 xi2] /to learn; to study/`. The release of 2026-12-06 has 125,552 entries, 4 MB gzipped. It is loaded into the D1 database `cedict`, bound to the Worker as `CEDICT`, the same way as JMdict and Wikisłownik.
+
+- **Tables.** `entry (id, homonym, length, senses, line)` keeps each line unchanged, with its homonym number, the length of the simplified form and the number of senses. The adapter parses the line at request time, so the fixture tests cover the parsing. `form (text, id, rank)` maps four keys to each entry: the simplified form (rank 0), the traditional form when it differs (rank 1), the pinyin with tones (rank 2) and the pinyin without tones (rank 3), for the main reading and any Taiwan reading. `meta` holds the release date from the file's `#! date=` line. The 2026-12-06 release gives 455,479 forms and a 31 MB SQLite file; the build takes 0.6 seconds.
+- **Pinyin keys.** The adapter turns any pinyin into the same key, whether it has tone marks (xué xí), tone numbers (xue2 xi2) or no tones (xuexi), with or without spaces, in any case. Letters become lower case, ü, v and u: become `v`, numerals that stand for themselves are dropped, and the tones are kept in order, without the neutral tone, because tone marks leave it unmarked. A breve (hăo), a common slip for the caron, counts as the third tone. A query with tones, tone 5 included, matches only the pinyin key with tones, so hǎo does not find hào and en5 does not find en4. A query without tones matches every tone. A query with Chinese characters has no pinyin key and matches only the written forms.
+- **Order.** Up to 10 entries: simplified matches, then traditional, then pinyin; within those, shorter words first, then the entry with more senses. CC-CEDICT has no frequency data, so the sense count stands in for it: for 行 it puts xíng before háng. It is a weak stand-in for pinyin: "xuexi" lists 血洗 (two senses) before 学习 (one), and "shi4" matches 58 characters, so a common one such as 是 can fall outside the 10. Characters find a word exactly.
+- **Homonyms and ids.** A character with several readings has one line per reading. `homonym` is the line's position among lines with the same simplified form, in file order. The entry id is `cedict:<traditional>:<simplified>:<pinyin>`, which is unique in the file and survives a rebuild.
+- **Matched form.** A traditional or pinyin match sets `matchedForm`: "學習" is the traditional form of 学习, "xuexi" is the pinyin, without tones, of 学习.
+- **Build and load.** `pnpm cedict:build --file <path>` reads `cedict_1_0_ts_utf-8_mdbg.txt.gz`, downloaded from MDBG in a browser, and writes `load.sql` and `swap.sql` to `.wrangler/cedict`. It has no download step, because mdbg.net forbids scripted access. A line it cannot read is skipped and named in the build output. `pnpm cedict:load [--remote]` refuses a build under 100,000 entries or more than 5% smaller than the one served, fills `*_next` tables, then swaps them in and indexes `form`. The index is built after the swap, as for JMdict, so a reload of the same release never drops the index on the served table.
+- **Refresh.** By hand: download the file in a browser, then run `pnpm cedict:build --file <path>` and `pnpm cedict:load --remote`. The licence sets no refresh rule. A scheduled job waits on MDBG's answer about scripted downloads; see [docs/data-sources.md](data-sources.md#cc-cedict-chinese).
+- **Before the first load** the tables do not exist, the query fails, and the tool reports CC-CEDICT as unavailable. The binding has no `database_id`; create the database or let the first deploy create it, as for JMdict.
+
 ## Views
 
 Two views in v1, both in `packages/views`, both generic across dictionaries:
@@ -278,7 +292,7 @@ Views follow the host's theme and styles, which MCP Apps passes to each view, an
 | Runtime | One Cloudflare Worker named `open-dictionaries-mcp`, on the custom domain `dict.lymi.app` in Lymi's Cloudflare zone. Its only link to Lymi is the zone: no shared code, secrets, cookies or deploys. Wrangler turns off the `workers.dev` URL once a custom domain is set, so `dict.lymi.app` is the only address. |
 | MCP transport | Streamable HTTP through `createMcpHandler` from `agents` 0.35, with an SDK v2 server factory (the stateless form). The package marks `McpAgent` as feature-frozen. |
 | SDKs | `@modelcontextprotocol/server` 2.x, `@modelcontextprotocol/ext-apps` 2.x, `zod` 4 |
-| Routes | `/` lists the dictionaries. `/et` is the Sõnaveeb page with setup steps and credits. `/et/mcp`, `/nb/mcp`, `/nn/mcp`, `/ja/mcp`, `/pl/mcp` and `/sv/mcp` are the MCP endpoints, one per dictionary. `/et/audio/{file}` proxies recordings. `/health` is the health check. |
+| Routes | `/` lists the dictionaries. `/et` is the Sõnaveeb page with setup steps and credits. `/et/mcp`, `/nb/mcp`, `/nn/mcp`, `/ja/mcp`, `/pl/mcp`, `/sv/mcp` and `/zh/mcp` are the MCP endpoints, one per dictionary. `/et/audio/{file}` proxies recordings. `/health` is the health check. |
 | Plan | Workers Paid, for the CPU limit (see the CPU section). |
 | Secrets | `EKILEX_API_KEY` through `wrangler secret put`. It never leaves the Worker. Locally, the key is the 1Password item "Ekilex API key" (Personal vault, field `credential`), read with `op read`. |
 | Auth | None. The server is public and read-only. |

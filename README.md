@@ -11,6 +11,7 @@ Open dictionaries as hosted MCP servers. Paste one URL into Claude, ChatGPT or a
 | [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) | Japanese kanji | `https://dict.lymi.app/ja/mcp`, tool `lookup_kanji` | Not live yet |
 | [Wikisłownik](https://pl.wiktionary.org) | Polish | `https://dict.lymi.app/pl/mcp` | Early access |
 | [Lexin](https://lexin.nada.kth.se/lexin/) | Swedish | `https://dict.lymi.app/sv/mcp` | Not live yet |
+| [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) | Chinese–English | `https://dict.lymi.app/zh/mcp` | Not live yet |
 
 To add Sõnaveeb to Claude, open Settings, then Connectors, choose "Add custom connector" and paste `https://dict.lymi.app/et/mcp`. Other MCP clients take the same URL as a remote server over Streamable HTTP.
 
@@ -45,9 +46,18 @@ pnpm jmdict:load
 
 Then add `http://localhost:8787/ja/mcp`. Look words up in their dictionary form, such as 食べる; inflected forms such as 食べた are not matched yet. Ask about a single kanji, such as 日, and the client calls `lookup_kanji`; `pnpm try --kanji 日 --url http://localhost:8787/ja/mcp` shows its answer.
 
+For Chinese, download `cedict_1_0_ts_utf-8_mdbg.txt.gz` from [MDBG's CC-CEDICT page](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) in a browser, because mdbg.net forbids scripted access. Then load it:
+
+```bash
+pnpm cedict:build --file ~/Downloads/cedict_1_0_ts_utf-8_mdbg.txt.gz
+pnpm cedict:load
+```
+
+Then add `http://localhost:8787/zh/mcp`. Look words up in simplified or traditional characters, or in pinyin with tone marks, tone numbers or no tones: 学习, 學習, xué xí, xue2xi2 and xuexi all find 学习.
+
 ## Data and licenses
 
-The code is MIT. The dictionary data is not: each source keeps its own license, and this project shows only what the source publishes, with credit. Sõnaveeb data is © Eesti Keele Instituut, CC BY 4.0. Bokmålsordboka and Nynorskordboka data is © Universitetet i Bergen and Språkrådet, CC BY 4.0. JMdict data is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the [Group's licence](https://www.edrdg.org/edrdg/licence.html), CC BY-SA 4.0; so is KANJIDIC2 data, and answers from `/ja/mcp` are under the same license. Wikisłownik data is by Wikisłownik contributors, CC BY-SA 4.0, and answers from `/pl/mcp` stay under that license. Lexin data (Svenska ord) is published by Institutet för språk och folkminnen, CC BY 4.0. [docs/data-sources.md](docs/data-sources.md) has the details for each source.
+The code is MIT. The dictionary data is not: each source keeps its own license, and this project shows only what the source publishes, with credit. Sõnaveeb data is © Eesti Keele Instituut, CC BY 4.0. Bokmålsordboka and Nynorskordboka data is © Universitetet i Bergen and Språkrådet, CC BY 4.0. JMdict data is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the [Group's licence](https://www.edrdg.org/edrdg/licence.html), CC BY-SA 4.0; so is KANJIDIC2 data, and answers from `/ja/mcp` are under the same license. Wikisłownik data is by Wikisłownik contributors, CC BY-SA 4.0, and answers from `/pl/mcp` stay under that license. Lexin data (Svenska ord) is published by Institutet för språk och folkminnen, CC BY 4.0. CC-CEDICT data is published by MDBG and continues CEDICT by Paul Andrew Denisowski, CC BY-SA 4.0; answers from `/zh/mcp` stay under that license. [docs/data-sources.md](docs/data-sources.md) has the details for each source.
 
 ## Contributing
 

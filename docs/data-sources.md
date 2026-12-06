@@ -84,6 +84,36 @@ Section 8 of the licence adds that several people keep the copyright of material
 
 **Open with EDRDG.** Nothing blocks hosted use.
 
+## CC-CEDICT (Chinese)
+
+| | |
+|---|---|
+| Publisher | MDBG, with the CC-CEDICT editors; a continuation of CEDICT by Paul Andrew Denisowski |
+| Dataset | CC-CEDICT, Chinese–English, simplified and traditional forms with Mandarin pinyin |
+| Access | Bulk download, `https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz`, loaded into the D1 database `cedict` |
+| License | CC BY-SA 4.0, commercial use allowed ([MDBG CC-CEDICT page](https://www.mdbg.net/chinese/dictionary?page=cc-cedict), [CC-CEDICT wiki](https://cc-cedict.org/wiki/), read 2026-12-06) |
+| Endpoint | `/zh/mcp` |
+
+MDBG's download page, read on 2026-12-06, says: "This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License", and that it means "you are allowed to use this data for both non-commercial and commercial purposes provided that you: mention where you got the data from (attribution) and that in case you improve / add to the data you will share these changes under the same license". The file's own header names the same license and MDBG as publisher, and credits CEDICT, © 1997, 1998 Paul Andrew Denisowski.
+
+**Credit line.** Each tool answer ends with: `Source: CC-CEDICT <release date>, MDBG and the CC-CEDICT editors, via CC-CEDICT. CC BY-SA 4.0. <link to the word on mdbg.net> (retrieved <release date>) CC-CEDICT continues CEDICT by Paul Andrew Denisowski and is published by MDBG: <download page>. License: https://creativecommons.org/licenses/by-sa/4.0/; this answer is shared under the same license. Adapted: …; changes listed at <this section>`. The date is the release date in the file's header. `SOURCE` in [adapters/cedict/src/normalize.ts](../adapters/cedict/src/normalize.ts) holds the wording. The landing page and the README carry the credit too.
+
+**Share-alike.** Answers are adapted material under CC BY-SA 4.0, and so is the fixture excerpt in `adapters/cedict/fixtures`. Anyone who reuses an answer must keep that license.
+
+**What this project changes.**
+
+- shows the pinyin with tone marks (xué xí) and keeps the file's numbered pinyin (xue2 xi2) as a label on the reading; an erhua `r5` joins the syllable before it, as mdbg.net shows it (huār);
+- makes each slash-separated definition a numbered sense, in the file's order;
+- moves a `CL:` classifier list out of the senses into the notes of the sense before it, or of the first sense when it comes first;
+- shows a definition that is only "Taiwan pr. [...]" as a second reading labelled Taiwan, which also finds the word, and leaves Taiwan pronunciations inside a longer definition as written;
+- reformats entries as plain text and structured JSON, with the simplified form as the headword.
+
+**Not included.** Nothing in the file is left out. CC-CEDICT has no frequency data, examples or parts of speech. HanDeDict, CFDICT and other CEDICT-format dictionaries are separate projects and are not served.
+
+**Refresh.** By hand, from a file downloaded in a browser: `pnpm cedict:build --file <path>`, then `pnpm cedict:load --remote`. MDBG publishes a new release most days. The license sets no refresh rule.
+
+**Open with MDBG.** The footer of every mdbg.net page says "Automated or scripted access is prohibited". The license allows hosting the data; the footer governs how the site is used. So the build has no download step, and nothing fetches from mdbg.net on a schedule. Asked MDBG (https://www.mdbg.net/chinese/dictionary?page=contact) whether a weekly download of the export file, with a `User-Agent` that names this project, is acceptable. Until they answer, the data is refreshed by hand.
+
 ## Ordbøkene (Norwegian Bokmål and Nynorsk)
 
 | | |

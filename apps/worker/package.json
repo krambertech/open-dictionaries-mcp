@@ -9,6 +9,7 @@
     "deploy:check": "wrangler deploy --dry-run --outdir dist"
   },
   "dependencies": {
+    "@open-dictionaries/cedict": "workspace:*",
     "@open-dictionaries/core": "workspace:*",
     "@open-dictionaries/jmdict": "workspace:*",
     "@open-dictionaries/lexin": "workspace:*",
