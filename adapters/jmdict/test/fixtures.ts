@@ -3,9 +3,14 @@ import { DatabaseSync } from "node:sqlite";
 import { buildSql, createJmdict, type Query } from "../src";
 
 const XML = readFileSync(new URL("../fixtures/JMdict_e.xml", import.meta.url), "utf8");
+const KANJIDIC = readFileSync(new URL("../fixtures/kanjidic2.xml", import.meta.url), "utf8");
+
+export function fixtureSources() {
+  return { jmdict: XML.split("\n"), kanjidic2: KANJIDIC.split("\n") };
+}
 
 export function fixtureBuild(statementBytes?: number) {
-  return buildSql(XML.split("\n"), statementBytes);
+  return buildSql(fixtureSources(), statementBytes);
 }
 
 export function fixtureQuery(builds = [fixtureBuild()]): Query {

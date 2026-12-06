@@ -47,7 +47,7 @@ export interface SiteDictionary {
 export interface Acknowledgement {
   text: string;
   licenceUrl: string;
-  projectUrl: string;
+  projects: { name: string; url: string }[];
 }
 
 export const SONAVEEB: SiteDictionary = {
@@ -246,7 +246,8 @@ export const JMDICT: SiteDictionary = {
   status: "in-progress",
   icon: "/icons/ja.svg",
   creditLine: "",
-  summary: "The Japanese–English dictionary of the EDRDG, with readings and English glosses.",
+  summary:
+    "The Japanese–English dictionary of the EDRDG, with readings and English glosses, plus KANJIDIC2 for single kanji.",
   searchTitle: "",
   searchDescription: "",
   shareImage: "/og/home.png",
@@ -255,9 +256,15 @@ export const JMDICT: SiteDictionary = {
   changes: [],
   questions: [],
   acknowledgement: {
-    text: "JMdict is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the Group's licence.",
+    text: "JMdict and KANJIDIC2 are the property of the Electronic Dictionary Research and Development Group and are used in conformance with the Group's licence.",
     licenceUrl: "https://www.edrdg.org/edrdg/licence.html",
-    projectUrl: "https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project",
+    projects: [
+      {
+        name: "JMdict project",
+        url: "https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project",
+      },
+      { name: "KANJIDIC2 project", url: "https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" },
+    ],
   },
 };
 
@@ -289,7 +296,42 @@ export const WIKISLOWNIK: SiteDictionary = {
   questions: [],
 };
 
-export const DICTIONARIES: SiteDictionary[] = [SONAVEEB, BOKMAL, NYNORSK, JMDICT, WIKISLOWNIK];
+export const LEXIN: SiteDictionary = {
+  slug: "sv",
+  name: "Lexin",
+  serverName: "lexin",
+  language: { code: "sv", english: "Swedish", native: "svenska" },
+  publisher: {
+    name: "Institutet för språk och folkminnen (Isof)",
+    shortName: "Isof",
+    url: "https://www.isof.se",
+  },
+  dataset: "Lexin: Svenska ord, 4th version, revised at Göteborgs universitet for Isof",
+  access: "Isof bulk download",
+  sourceUrl: "https://lexin.nada.kth.se/lexin/",
+  license: { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
+  status: "in-progress",
+  icon: "/icons/sv.svg",
+  creditLine: "",
+  summary:
+    "Lexin's Swedish dictionary for learners, with definitions, inflected forms, examples and compounds.",
+  searchTitle: "",
+  searchDescription: "",
+  shareImage: "/og/home.png",
+  prompts: [],
+  tools: [],
+  changes: [],
+  questions: [],
+};
+
+export const DICTIONARIES: SiteDictionary[] = [
+  SONAVEEB,
+  BOKMAL,
+  NYNORSK,
+  JMDICT,
+  WIKISLOWNIK,
+  LEXIN,
+];
 
 export function isLive(dictionary: SiteDictionary): boolean {
   return dictionary.status !== "in-progress";

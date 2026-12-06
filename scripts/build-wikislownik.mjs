@@ -41,7 +41,9 @@ export async function rawLines(file) {
     stream = Readable.fromWeb(response.body);
   }
   const text = file && !file.endsWith(".gz") ? stream : stream.pipe(createGunzip());
-  return createInterface({ input: text, crlfDelay: Number.POSITIVE_INFINITY });
+  return createInterface({ input: text, crlfDelay: Number.POSITIVE_INFINITY })[
+    Symbol.asyncIterator
+  ]();
 }
 
 function writeStatements(path, statements) {

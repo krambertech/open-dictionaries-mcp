@@ -1,6 +1,6 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { describe, expect, test } from "vitest";
-import { handle, JMDICT_ROUTE, SONAVEEB_ROUTE, WIKISLOWNIK_ROUTE } from "../src/app";
+import { handle, JMDICT_ROUTE, LEXIN_ROUTE, SONAVEEB_ROUTE, WIKISLOWNIK_ROUTE } from "../src/app";
 import { DICTIONARIES, isLive, pagePath } from "../src/site/catalog";
 import type { LookupCache } from "../src/cache";
 import type { LookupLimiter } from "../src/rate-limit";
@@ -35,6 +35,7 @@ function worker(input: string | URL | Request, init?: RequestInit) {
   const env = {
     EKILEX_API_KEY: "test-key",
     JMDICT: noDatabase,
+    LEXIN: noDatabase,
     LOOKUP_LIMITER: openLimiter,
     WIKISLOWNIK: noDatabase,
   };
@@ -173,21 +174,24 @@ describe("site pages", () => {
     expect(body).toContain('href="/et"');
     expect(body).toContain("JMdict");
     expect(body).toContain("Wikisłownik");
+    expect(body).toContain("Lexin");
     expect(body).toContain("In progress");
     expect(body).not.toContain('href="/ja"');
     expect(body).not.toContain('href="/pl"');
+    expect(body).not.toContain('href="/sv"');
     expect(body).toContain(
       'href="https://github.com/krambertech/open-dictionaries-mcp/issues/new?title=Dictionary%20suggestion%3A%20"',
     );
   });
 
-  test("the home page and the data page carry EDRDG's acknowledgement for JMdict", async () => {
+  test("the home page and the data page carry EDRDG's acknowledgement for JMdict and KANJIDIC2", async () => {
     for (const path of ["/", "/docs/data"]) {
       const { body } = await page(path);
       expect(body.replace(/\s+/g, " ")).toContain(
-        "JMdict is the property of the Electronic Dictionary Research and Development Group",
+        "JMdict and KANJIDIC2 are the property of the Electronic Dictionary Research and Development Group",
       );
       expect(body).toContain('href="https://www.edrdg.org/edrdg/licence.html"');
+      expect(body).toContain('href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project"');
     }
   });
 
@@ -407,6 +411,7 @@ describe("MCP server listing", () => {
   test.each([
     [JMDICT_ROUTE, "JMdict (Japanese dictionary)", "/ja"],
     [WIKISLOWNIK_ROUTE, "Wikisłownik (Polish dictionary)", "/pl"],
+    [LEXIN_ROUTE, "Lexin (Swedish dictionary)", "/sv"],
   ])("%s is not live yet, so it points at the home page", async (route, title, path) => {
     const client = new Client({ name: "test-client", version: "0.0.0" });
     await client.connect(

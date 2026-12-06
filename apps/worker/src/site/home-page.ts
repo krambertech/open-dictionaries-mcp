@@ -46,8 +46,11 @@ function dictionaryRow(dictionary: SiteDictionary, origin: string): Html {
         dictionary.acknowledgement &&
         html`<p class="note">
           ${dictionary.acknowledgement.text}
-          <a href="${dictionary.acknowledgement.licenceUrl}">Licence</a> ·
-          <a href="${dictionary.acknowledgement.projectUrl}">Project</a>
+          <a href="${dictionary.acknowledgement.licenceUrl}">Licence</a>
+          ${dictionary.acknowledgement.projects.map(
+            (project) =>
+              html`<span aria-hidden="true"> · </span><a href="${project.url}">${project.name}</a>`,
+          )}
         </p>`
       }
       <div class="end">

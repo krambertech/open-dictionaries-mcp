@@ -7,8 +7,10 @@ Open dictionaries as hosted MCP servers. Paste one URL into Claude, ChatGPT or a
 | [Sõnaveeb](https://sonaveeb.ee) | Estonian | `https://dict.lymi.app/et/mcp` | Early access |
 | [Bokmålsordboka](https://ordbokene.no) | Norwegian Bokmål | `https://dict.lymi.app/nb/mcp` | Early access |
 | [Nynorskordboka](https://ordbokene.no) | Norwegian Nynorsk | `https://dict.lymi.app/nn/mcp` | Early access |
-| [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) | Japanese–English | `https://dict.lymi.app/ja/mcp` | Not live yet |
-| [Wikisłownik](https://pl.wiktionary.org) | Polish | `https://dict.lymi.app/pl/mcp` | Not live yet |
+| [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) | Japanese–English | `https://dict.lymi.app/ja/mcp` | Early access |
+| [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) | Japanese kanji | `https://dict.lymi.app/ja/mcp`, tool `lookup_kanji` | Not live yet |
+| [Wikisłownik](https://pl.wiktionary.org) | Polish | `https://dict.lymi.app/pl/mcp` | Early access |
+| [Lexin](https://lexin.nada.kth.se/lexin/) | Swedish | `https://dict.lymi.app/sv/mcp` | Not live yet |
 
 To add Sõnaveeb to Claude, open Settings, then Connectors, choose "Add custom connector" and paste `https://dict.lymi.app/et/mcp`. Other MCP clients take the same URL as a remote server over Streamable HTTP.
 
@@ -36,18 +38,18 @@ Then add `http://localhost:8787/et/mcp` to your MCP client. The same server show
 
 The website's icons, share images and fonts are embedded in the Worker. After you change a source in `apps/worker/site-assets`, run `pnpm site:assets`. It needs `rsvg-convert` (from librsvg) and Google Chrome.
 
-For Japanese, load JMdict into the local database once, and again after each EDRDG release you want. It downloads about 11 MB:
+For Japanese, load JMdict and KANJIDIC2 into the local database once, and again after each EDRDG release you want. It downloads about 12 MB:
 
 ```bash
 pnpm jmdict:build
 pnpm jmdict:load
 ```
 
-Then add `http://localhost:8787/ja/mcp`. Look words up in their dictionary form, such as 食べる; inflected forms such as 食べた are not matched yet.
+Then add `http://localhost:8787/ja/mcp`. Look words up in their dictionary form, such as 食べる; inflected forms such as 食べた are not matched yet. Ask about a single kanji, such as 日, and the client calls `lookup_kanji`; `pnpm try --kanji 日 --url http://localhost:8787/ja/mcp` shows its answer.
 
 ## Data and licenses
 
-The code is MIT. The dictionary data is not: each source keeps its own license, and this project shows only what the source publishes, with credit. Sõnaveeb data is © Eesti Keele Instituut, CC BY 4.0. Bokmålsordboka and Nynorskordboka data is © Universitetet i Bergen and Språkrådet, CC BY 4.0. JMdict data is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the [Group's licence](https://www.edrdg.org/edrdg/licence.html), CC BY-SA 4.0; answers from `/ja/mcp` are under the same license. Wikisłownik data is by Wikisłownik contributors, CC BY-SA 4.0, and answers from `/pl/mcp` stay under that license. [docs/data-sources.md](docs/data-sources.md) has the details for each source.
+The code is MIT. The dictionary data is not: each source keeps its own license, and this project shows only what the source publishes, with credit. Sõnaveeb data is © Eesti Keele Instituut, CC BY 4.0. Bokmålsordboka and Nynorskordboka data is © Universitetet i Bergen and Språkrådet, CC BY 4.0. JMdict data is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the [Group's licence](https://www.edrdg.org/edrdg/licence.html), CC BY-SA 4.0; so is KANJIDIC2 data, and answers from `/ja/mcp` are under the same license. Wikisłownik data is by Wikisłownik contributors, CC BY-SA 4.0, and answers from `/pl/mcp` stay under that license. Lexin data (Svenska ord) is published by Institutet för språk och folkminnen, CC BY 4.0. [docs/data-sources.md](docs/data-sources.md) has the details for each source.
 
 ## Contributing
 

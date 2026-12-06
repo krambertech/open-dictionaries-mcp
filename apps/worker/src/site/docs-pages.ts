@@ -309,9 +309,10 @@ function data(): Html {
 
     <h2 id="jmdict">JMdict (Japanese)</h2>
     <p>
-      Not live yet. The endpoint is built and its page arrives when it goes live. JMdict is the
-      property of the Electronic Dictionary Research and Development Group and is used in
-      conformance with the <a href="https://www.edrdg.org/edrdg/licence.html">Group's licence</a>.
+      Not live yet. The endpoint is built and its page arrives when it goes live. JMdict and
+      KANJIDIC2 are the property of the Electronic Dictionary Research and Development Group and are
+      used in conformance with the
+      <a href="https://www.edrdg.org/edrdg/licence.html">Group's licence</a>.
     </p>
     <dl>
       <dt>Publisher</dt>
@@ -358,9 +359,20 @@ function data(): Html {
     <h3>Not included</h3>
     <p>
       Glosses in languages other than English, which have their own copyright holders, and the
-      separate KANJIDIC and ENAMDICT files. Look words up in their dictionary form, such as
+      separate ENAMDICT file. Look words up in their dictionary form, such as
       <span lang="ja">食べる</span>; inflected forms such as <span lang="ja">食べた</span> are not
       matched yet.
+    </p>
+    <h3>KANJIDIC2</h3>
+    <p>
+      The same endpoint answers questions about a single kanji with the
+      <code>lookup_kanji</code> tool, from
+      <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project">KANJIDIC2</a>. It is under the
+      same licence, loaded into the same database and refreshed with JMdict. Each kanji ends with
+      its own credit line and a link to it on WWWJDIC. Answers give Japanese readings, English
+      meanings, stroke count, school grade, the JLPT level from the test used before 2010 and
+      frequency. They leave out SKIP codes and other material whose authors keep their own
+      copyright, meanings in other languages, and readings in Chinese, Korean and Vietnamese.
     </p>
 
     <h2 id="wikislownik">Wikisłownik (Polish)</h2>
@@ -407,6 +419,46 @@ function data(): Html {
       Pronunciation, audio, etymology, related words, proverbs, images and inflection tables, and
       translations other than English, German, French, Spanish, Italian, Ukrainian, Russian and
       Czech.
+    </p>
+
+    <h2 id="lexin">Lexin (Swedish)</h2>
+    <p>Not live yet. The endpoint is built and its page arrives when it goes live.</p>
+    <dl>
+      <dt>Publisher</dt>
+      <dd>
+        <a href="https://www.isof.se">Institutet för språk och folkminnen</a> (Isof). Lexin is run
+        by Isof and KTH.
+      </dd>
+      <dt>Dataset</dt>
+      <dd>
+        <a href="https://lexin.nada.kth.se/lexin/">Lexin</a>: Svenska ord, 4th version, revised at
+        Göteborgs universitet for Isof
+      </dd>
+      <dt>Access</dt>
+      <dd>Isof's bulk download, loaded into a database</dd>
+      <dt>License</dt>
+      <dd>
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, commercial use allowed
+      </dd>
+      <dt>Endpoint</dt>
+      <dd><code>/sv/mcp</code></dd>
+    </dl>
+    <h3>Credit line</h3>
+    <p>
+      Each answer ends with the file's date, Isof, the license and a link to the word on Lexin's
+      website.
+    </p>
+    <h3>What this service changes</h3>
+    <ul>
+      <li>Numbers each sub-sense under its sense, as 1.1 and 2.1.</li>
+      <li>Uses Lexin's description of a word as its definition when a sense has none.</li>
+      <li>Turns an entry that only points to another word into a form of that word.</li>
+      <li>Reformats entries as plain text and structured JSON.</li>
+    </ul>
+    <h3>Not included</h3>
+    <p>
+      Pronunciation audio, pictures, animations, theme links and frequency ranks. Lexin is written
+      for learners, so the learner level returns the same senses as the full level.
     </p>
 
     <h2 id="site">This website</h2>
