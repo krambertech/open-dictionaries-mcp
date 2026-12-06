@@ -10,7 +10,7 @@
     "fix": "oxfmt . && oxlint --fix .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test && node --test 'scripts/*.test.mjs' 'tools/oxlint-plugin/rules/*.test.mjs'",
-    "test:contract": "pnpm --filter @open-dictionaries/sonaveeb test:contract",
+    "test:contract": "pnpm -r test:contract",
     "deploy:check": "pnpm --filter @open-dictionaries/worker deploy:check",
     "verify": "pnpm check && pnpm typecheck && pnpm test && pnpm deploy:check",
     "fixtures:record": "node scripts/record-fixtures.mjs",
