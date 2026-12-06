@@ -11,6 +11,7 @@ import bmHuse from "../../../adapters/ordbokene/fixtures/bm/article_24650_huse.j
 import bmSearchHuset from "../../../adapters/ordbokene/fixtures/bm/search_huset.json" with { type: "json" };
 import nnSearchMiss from "../../../adapters/ordbokene/fixtures/nn/search_xyzzyq.json" with { type: "json" };
 import formMajas from "../../../adapters/sonaveeb/fixtures/form_majas.json" with { type: "json" };
+import { fixtureQuery as cedictFixtureQuery } from "../../../adapters/cedict/test/fixtures.ts";
 import { fixtureQuery as lexinFixtureQuery } from "../../../adapters/lexin/test/fixtures.ts";
 import { fixtureQuery } from "../../../adapters/wikislownik/test/fixtures.ts";
 import {
@@ -18,6 +19,7 @@ import {
   handle,
   JMDICT_ROUTE,
   LEXIN_ROUTE,
+  CEDICT_ROUTE,
   NYNORSK_ROUTE,
   SONAVEEB_ROUTE,
   WIKISLOWNIK_ROUTE,
@@ -101,6 +103,7 @@ class CountingLimiter implements LookupLimiter {
 
 const wikislownik = d1Over(await fixtureQuery());
 const lexin = d1Over(lexinFixtureQuery());
+const cedict = d1Over(cedictFixtureQuery());
 
 let ekilexRequests: string[];
 let cache: MemoryCache;
@@ -141,6 +144,7 @@ function worker(input: string | URL | Request, init?: RequestInit, clientAddress
     EKILEX_API_KEY: "test-key",
     JMDICT: jmdict,
     LEXIN: lexin,
+    CEDICT: cedict,
     LOOKUP_LIMITER: limiter,
     WIKISLOWNIK: wikislownik,
   };
@@ -211,6 +215,7 @@ describe("worker", () => {
       JMDICT_ROUTE,
       WIKISLOWNIK_ROUTE,
       LEXIN_ROUTE,
+      CEDICT_ROUTE,
     ]) {
       expect(text).toContain(`${ORIGIN}${route}`);
     }
@@ -385,6 +390,38 @@ describe("Lexin", () => {
   test("says when Lexin has no Swedish entry", async () => {
     expect(textOf(await lookupAt(LEXIN_ROUTE, "xyzzy"))).toBe(
       'Lexin has no Swedish entry for "xyzzy".',
+    );
+  });
+});
+
+describe("CC-CEDICT", () => {
+  test("serves the Chinese MCP server at /zh/mcp", async () => {
+    const client = new Client({ name: "test-client", version: "0.0.0" });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(`${ORIGIN}${CEDICT_ROUTE}`), { fetch: worker }),
+    );
+    const { tools } = await client.listTools();
+    await client.close();
+
+    expect(tools.map((tool) => tool.name)).toEqual(["lookup_word"]);
+    expect(tools[0]?.description).toContain("Chinese");
+  });
+
+  test("answers a pinyin lookup with both writings, the reading and the CC-CEDICT credit", async () => {
+    const text = textOf(await lookupAt(CEDICT_ROUTE, "xue2xi2"));
+
+    expect(text).toContain("## 学习");
+    expect(text).toContain('"xue2xi2" is the pinyin of 学习.');
+    expect(text).toContain("Written: 学习 (simplified), 學習 (traditional)");
+    expect(text).toContain("Readings: xué xí (xue2 xi2)");
+    expect(text).toContain(
+      "Source: CC-CEDICT 2026-12-06, MDBG and the CC-CEDICT editors, via CC-CEDICT. CC BY-SA 4.0.",
+    );
+  });
+
+  test("says when CC-CEDICT has no entry", async () => {
+    expect(textOf(await lookupAt(CEDICT_ROUTE, "电脑"))).toContain(
+      'CC-CEDICT has no Chinese entry for "电脑".',
     );
   });
 });

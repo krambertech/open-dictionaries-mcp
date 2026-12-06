@@ -461,13 +461,58 @@ function data(): Html {
       for learners, so the learner level returns the same senses as the full level.
     </p>
 
+    <h2 id="cedict">CC-CEDICT (Chinese)</h2>
+    <p>
+      Not live yet. The endpoint is built and its page arrives when it goes live. CC-CEDICT is
+      published by MDBG and continues CEDICT by Paul Andrew Denisowski.
+    </p>
+    <dl>
+      <dt>Publisher</dt>
+      <dd>
+        <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict">MDBG</a> and the CC-CEDICT
+        editors
+      </dd>
+      <dt>Dataset</dt>
+      <dd>CC-CEDICT, Chinese–English, simplified and traditional forms with Mandarin pinyin</dd>
+      <dt>Access</dt>
+      <dd>
+        MDBG's export, downloaded in a browser and loaded by hand, because mdbg.net does not allow
+        scripted access
+      </dd>
+      <dt>License</dt>
+      <dd>
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, commercial use
+        allowed. Answers stay under the same license.
+      </dd>
+      <dt>Endpoint</dt>
+      <dd><code>/zh/mcp</code></dd>
+    </dl>
+    <h3>Credit line</h3>
+    <p>
+      Each answer ends with the release date, MDBG and the CC-CEDICT editors, the license, a link to
+      the word on mdbg.net and the CEDICT credit.
+    </p>
+    <h3>What this service changes</h3>
+    <ul>
+      <li>Shows pinyin with tone marks and keeps the numbered pinyin as a label.</li>
+      <li>Makes each definition a numbered sense, in the file's order.</li>
+      <li>Moves classifier lists into the notes of the sense they belong to.</li>
+      <li>Shows a Taiwan pronunciation as a second reading.</li>
+      <li>Reformats entries as plain text and structured JSON, with the simplified form first.</li>
+    </ul>
+    <h3>Not included</h3>
+    <p>
+      Nothing in the file is left out. CC-CEDICT has no frequency data, examples or parts of speech.
+      Look words up in simplified or traditional characters, or in pinyin with or without tones.
+    </p>
+
     <h2 id="site">This website</h2>
     <p>
       Headings are set in Source Serif 4 by Adobe, under the
       <a href="/fonts/OFL.txt">SIL Open Font License 1.1</a>. Body text uses your system's font. The
-      dictionary icons are drawn for this project from Source Serif 4 and Noto Serif JP letters.
-      They are not the publishers' logos. Assistant logos belong to their owners and only show which
-      app a setup guide is for.
+      dictionary icons are drawn for this project from Source Serif 4 and Noto Serif JP letters and
+      characters. They are not the publishers' logos. Assistant logos belong to their owners and
+      only show which app a setup guide is for.
     </p>
   `;
 }

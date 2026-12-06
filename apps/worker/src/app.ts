@@ -1,4 +1,5 @@
 import { createDictionaryServer, type Dictionary } from "@open-dictionaries/core";
+import { createCedict } from "@open-dictionaries/cedict";
 import { createJmdict } from "@open-dictionaries/jmdict";
 import { createLexin } from "@open-dictionaries/lexin";
 import { createOrdbokene, type DictionaryCode } from "@open-dictionaries/ordbokene";
@@ -9,6 +10,7 @@ import { cacheLookups, type LookupCache } from "./cache";
 import { limitLookups, type LookupLimiter } from "./rate-limit";
 import {
   BOKMAL,
+  CEDICT,
   endpointPath,
   JMDICT,
   LEXIN,
@@ -26,6 +28,7 @@ export const NYNORSK_ROUTE = "/nn/mcp";
 export const JMDICT_ROUTE = "/ja/mcp";
 export const WIKISLOWNIK_ROUTE = "/pl/mcp";
 export const LEXIN_ROUTE = "/sv/mcp";
+export const CEDICT_ROUTE = "/zh/mcp";
 
 const ORDBOKENE_ROUTES = new Map<string, { code: DictionaryCode; site: SiteDictionary }>([
   [BOKMAL_ROUTE, { code: "bm", site: BOKMAL }],
@@ -33,6 +36,7 @@ const ORDBOKENE_ROUTES = new Map<string, { code: DictionaryCode; site: SiteDicti
 ]);
 
 export interface Bindings {
+  CEDICT: D1Database;
   EKILEX_API_KEY: string;
   JMDICT: D1Database;
   LEXIN: D1Database;
@@ -101,6 +105,19 @@ function routeFor(pathname: string, env: Bindings, upstream: Fetch): Route | und
           ).results,
       }),
       site: LEXIN,
+    };
+  }
+  if (pathname === CEDICT_ROUTE) {
+    return {
+      source: createCedict({
+        query: async (sql, params) =>
+          (
+            await env.CEDICT.prepare(sql)
+              .bind(...params)
+              .all()
+          ).results,
+      }),
+      site: CEDICT,
     };
   }
   return undefined;

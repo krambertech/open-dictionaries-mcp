@@ -91,7 +91,7 @@ Only state changes move: hover fills (150ms), the shelf tile lifting 4px on hove
 
 ## Icons, logos and share images
 
-- **Dictionary tiles:** a serif lowercase letter typical of the language, white on one solid color. Sõnaveeb is õ in Source Serif 4 on blue `#2457C5`. Bokmålsordboka is å on ochre `#8F5A0B` and Nynorskordboka is ø on teal `#0E7064`. JMdict is あ in Noto Serif JP on vermilion `#C8412B`. Wikisłownik is ł on plum `#6B3FA0`. Lexin is ä on forest green `#3B7A1E`. A new dictionary gets a new color and its own letter. Never use the source's logo or colors.
+- **Dictionary tiles:** a serif lowercase letter typical of the language, white on one solid color. Sõnaveeb is õ in Source Serif 4 on blue `#2457C5`. Bokmålsordboka is å on ochre `#8F5A0B` and Nynorskordboka is ø on teal `#0E7064`. JMdict is あ in Noto Serif JP on vermilion `#C8412B`. Wikisłownik is ł on plum `#6B3FA0`. Lexin is ä on forest green `#3B7A1E`. CC-CEDICT is 字 in Noto Serif JP on raspberry `#A3245C`. A new dictionary gets a new color and its own letter. Never use the source's logo or colors.
 - **Project mark:** an `a` on near-black `#16181D` with four dots in language colors. The dots are a motif, not a count of dictionaries. A version without dots is used at 16 and 32 pixels.
 - Letters are converted to outlines, so the SVGs need no font. Sources are 64 by 64 SVGs in `apps/worker/site-assets/icons` with a 14.67 unit corner radius.
 - **Assistant logos** in `site-assets/clients` come from each vendor's own files: Claude and Claude Code in Anthropic's clay, ChatGPT's mark, the VS Code icon and the Grok Build mark. They appear only on a white plate next to the app's name, to show which app a guide is for, and are never combined into a lockup.

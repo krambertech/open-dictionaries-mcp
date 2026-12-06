@@ -19,7 +19,7 @@ const { values } = parseArgs({
   },
 });
 
-const ICONS = ["open-dictionaries", "et", "nb", "nn", "ja", "pl", "sv"];
+const ICONS = ["open-dictionaries", "et", "nb", "nn", "ja", "pl", "sv", "zh"];
 const SHARE_CARDS = ["home", "et", "nb", "nn", "docs"];
 
 function rasterize(svg, size, out) {
@@ -92,6 +92,8 @@ const SERVED = {
   "/icons/pl-512.png": ["rendered/pl-512.png", "image/png"],
   "/icons/sv.svg": ["icons/sv.svg", "image/svg+xml"],
   "/icons/sv-512.png": ["rendered/sv-512.png", "image/png"],
+  "/icons/zh.svg": ["icons/zh.svg", "image/svg+xml"],
+  "/icons/zh-512.png": ["rendered/zh-512.png", "image/png"],
   "/og/home.png": ["rendered/og-home.png", "image/png"],
   "/og/et.png": ["rendered/og-et.png", "image/png"],
   "/og/nb.png": ["rendered/og-nb.png", "image/png"],

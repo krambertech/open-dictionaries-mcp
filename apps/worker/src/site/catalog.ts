@@ -46,8 +46,7 @@ export interface SiteDictionary {
 
 export interface Acknowledgement {
   text: string;
-  licenceUrl: string;
-  projects: { name: string; url: string }[];
+  links: { name: string; url: string }[];
 }
 
 export const SONAVEEB: SiteDictionary = {
@@ -257,8 +256,8 @@ export const JMDICT: SiteDictionary = {
   questions: [],
   acknowledgement: {
     text: "JMdict and KANJIDIC2 are the property of the Electronic Dictionary Research and Development Group and are used in conformance with the Group's licence.",
-    licenceUrl: "https://www.edrdg.org/edrdg/licence.html",
-    projects: [
+    links: [
+      { name: "Licence", url: "https://www.edrdg.org/edrdg/licence.html" },
       {
         name: "JMdict project",
         url: "https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project",
@@ -324,6 +323,40 @@ export const LEXIN: SiteDictionary = {
   questions: [],
 };
 
+export const CEDICT: SiteDictionary = {
+  slug: "zh",
+  name: "CC-CEDICT",
+  serverName: "cedict",
+  language: { code: "zh", english: "Chinese", native: "中文" },
+  publisher: {
+    name: "MDBG and the CC-CEDICT editors",
+    shortName: "MDBG",
+    url: "https://www.mdbg.net/chinese/dictionary?page=cc-cedict",
+  },
+  dataset: "CC-CEDICT, Chinese–English, simplified and traditional forms with Mandarin pinyin",
+  access: "MDBG export, downloaded and loaded by hand",
+  sourceUrl: "https://www.mdbg.net/chinese/dictionary?page=cc-cedict",
+  license: { name: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
+  status: "in-progress",
+  icon: "/icons/zh.svg",
+  creditLine: "",
+  summary:
+    "The community Chinese–English dictionary, with simplified and traditional forms and pinyin.",
+  searchTitle: "",
+  searchDescription: "",
+  shareImage: "/og/home.png",
+  prompts: [],
+  tools: [],
+  changes: [],
+  questions: [],
+  acknowledgement: {
+    text: "CC-CEDICT is published by MDBG and continues CEDICT by Paul Andrew Denisowski.",
+    links: [
+      { name: "Download page", url: "https://www.mdbg.net/chinese/dictionary?page=cc-cedict" },
+    ],
+  },
+};
+
 export const DICTIONARIES: SiteDictionary[] = [
   SONAVEEB,
   BOKMAL,
@@ -331,6 +364,7 @@ export const DICTIONARIES: SiteDictionary[] = [
   JMDICT,
   WIKISLOWNIK,
   LEXIN,
+  CEDICT,
 ];
 
 export function isLive(dictionary: SiteDictionary): boolean {

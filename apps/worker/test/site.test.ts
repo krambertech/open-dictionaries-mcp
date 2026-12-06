@@ -1,6 +1,13 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { describe, expect, test } from "vitest";
-import { handle, JMDICT_ROUTE, LEXIN_ROUTE, SONAVEEB_ROUTE, WIKISLOWNIK_ROUTE } from "../src/app";
+import {
+  CEDICT_ROUTE,
+  handle,
+  JMDICT_ROUTE,
+  LEXIN_ROUTE,
+  SONAVEEB_ROUTE,
+  WIKISLOWNIK_ROUTE,
+} from "../src/app";
 import { DICTIONARIES, isLive, pagePath } from "../src/site/catalog";
 import type { LookupCache } from "../src/cache";
 import type { LookupLimiter } from "../src/rate-limit";
@@ -33,6 +40,7 @@ function worker(input: string | URL | Request, init?: RequestInit) {
     props: {},
   } as unknown as ExecutionContext;
   const env = {
+    CEDICT: noDatabase,
     EKILEX_API_KEY: "test-key",
     JMDICT: noDatabase,
     LEXIN: noDatabase,
@@ -179,6 +187,8 @@ describe("site pages", () => {
     expect(body).not.toContain('href="/ja"');
     expect(body).not.toContain('href="/pl"');
     expect(body).not.toContain('href="/sv"');
+    expect(body).toContain("CC-CEDICT");
+    expect(body).not.toContain('href="/zh"');
     expect(body).toContain(
       'href="https://github.com/krambertech/open-dictionaries-mcp/issues/new?title=Dictionary%20suggestion%3A%20"',
     );
@@ -412,6 +422,7 @@ describe("MCP server listing", () => {
     [JMDICT_ROUTE, "JMdict (Japanese dictionary)", "/ja"],
     [WIKISLOWNIK_ROUTE, "Wikisłownik (Polish dictionary)", "/pl"],
     [LEXIN_ROUTE, "Lexin (Swedish dictionary)", "/sv"],
+    [CEDICT_ROUTE, "CC-CEDICT (Chinese dictionary)", "/zh"],
   ])("%s is not live yet, so it points at the home page", async (route, title, path) => {
     const client = new Client({ name: "test-client", version: "0.0.0" });
     await client.connect(
