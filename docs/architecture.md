@@ -104,13 +104,15 @@ Tools and views read only this format. The adapter is the only code that sees Ek
 
 - An `Entry` is one headword and homonym number, with one or more senses and an `Attribution`.
 - A `Sense` carries its number ("1", "1.2"), definitions, part of speech, register labels, CEFR level, examples, synonyms and translations. Definitions are a list because Sõnaveeb keeps a separate learner definition next to the full one.
+- `writings` and `readings` list the other ways the headword is spelled. JMdict fills them with kanji forms and kana readings; Sõnaveeb leaves them empty. Each has its labels, such as "ateji", the source's raw priority tags, such as `ichi1` and `nf25`, and `common`, which the adapter derives from those tags. A reading's `appliesTo` names the written forms it belongs to: missing means all of them, empty means none.
+- A sense's `appliesTo` limits it to some writings or readings, and `notes` carries the source's remarks on usage. `domains` holds subject labels such as "medicine", apart from register labels such as "colloquial".
 - `matchedForm` is set when the query was an inflected form: "majas" is the singular inessive of maja.
-- `Attribution` names the dictionary, publisher, dataset and system ("Ekilex"), the license, a link to the word on sonaveeb.ee, and the retrieval date, as EKI's citation format asks.
+- `Attribution` names the dictionary, publisher, dataset and system ("Ekilex"), the license, a link to the word on the source's own site, and the retrieval date, as EKI's citation format asks. `system` is optional for sources read from a file, and `notice` carries wording a licence requires word for word, such as EDRDG's.
 - Collocations are left out of v1. They are 77% of the details payload and would crowd the text answer.
 
 A `FormTable` type for `get_word_forms` arrives with slice 3.
 
-The awkward part is the mapping. Ekilex models a word as lexemes, each linked to a meaning, across many datasets. In v1 a `Sense` is one lexeme from dataset `eki`, with its meaning's definitions attached. The JMdict adapter will test whether this format holds for a language with readings, kanji, and no paradigms. Expect one revision of `Entry` at that point, and keep it cheap by keeping the views simple.
+The awkward part is the mapping. Ekilex models a word as lexemes, each linked to a meaning, across many datasets. In v1 a `Sense` is one lexeme from dataset `eki`, with its meaning's definitions attached. The JMdict adapter tested whether this format holds for a language with readings, kanji, and no paradigms. It needed one revision, on 2026-12-06: `writings`, `readings`, sense `appliesTo`, `notes` and `domains`, and a share-alike license. JMdict's English glosses go in `definitions`, because they are the meaning a reader looks for, not translations of a definition.
 
 ## Tools
 
