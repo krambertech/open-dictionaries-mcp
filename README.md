@@ -4,9 +4,11 @@ Open dictionaries as hosted MCP servers. Paste one URL into Claude, ChatGPT or a
 
 | Dictionary | Language | Endpoint | Status |
 |---|---|---|---|
-| [Sõnaveeb](https://sonaveeb.ee) | Estonian | `/et/mcp` | In development |
+| [Sõnaveeb](https://sonaveeb.ee) | Estonian | `https://dict.lymi.app/et/mcp` | Early access |
 
-The public host is not live yet. Until it is, run the server locally.
+To add Sõnaveeb to Claude, open Settings, then Connectors, choose "Add custom connector" and paste `https://dict.lymi.app/et/mcp`. Other MCP clients take the same URL as a remote server over Streamable HTTP.
+
+The server is in early access: it works, but caching and rate limits are still landing, so please do not share it widely yet.
 
 ## What it does
 
