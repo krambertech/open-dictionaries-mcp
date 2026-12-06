@@ -1,6 +1,6 @@
 # Architecture: open dictionary MCP server, starting with Sõnaveeb
 
-Status: slice 1 built, 2026-12-06. The repository is `open-dictionaries-mcp`. `dict.lymi.app` is a placeholder host until hosting is set up.
+Status: slice 1 built and deployed to `https://dict.lymi.app/et/mcp`, 2026-12-06. The repository is `open-dictionaries-mcp`.
 
 ## Summary
 
@@ -191,7 +191,7 @@ Views follow the host's theme and styles, which MCP Apps passes to each view, an
 
 | Piece | Choice |
 |---|---|
-| Runtime | One Cloudflare Worker named `dict`, on a custom domain under Lymi's zone |
+| Runtime | One Cloudflare Worker named `open-dictionaries-mcp`, on the custom domain `dict.lymi.app` in Lymi's Cloudflare zone. Its only link to Lymi is the zone: no shared code, secrets, cookies or deploys. Wrangler turns off the `workers.dev` URL once a custom domain is set, so `dict.lymi.app` is the only address. |
 | MCP transport | Streamable HTTP through `createMcpHandler` from `agents` 0.35, with an SDK v2 server factory (the stateless form). The package marks `McpAgent` as feature-frozen. |
 | SDKs | `@modelcontextprotocol/server` 2.x, `@modelcontextprotocol/ext-apps` 2.x, `zod` 4 |
 | Routes | `/` lists the dictionaries. `/et` is the Sõnaveeb page with setup steps and credits. `/et/mcp` is the MCP endpoint. `/et/audio/{file}` proxies recordings. `/health` is the health check. |
@@ -216,7 +216,7 @@ Each slice ends with something a person can use and a way to see that it works.
 | # | Slice | Proof |
 |---|---|---|
 | 1 | `lookup_word` in text only, local, against fixtures and the live API | MCP Inspector shows "majas" resolving to maja, with senses and the attribution line. CPU time on a cache miss is measured. |
-| 2 | Deploy to `dict.lymi.app/et/mcp` | Added as a custom connector in Claude, it answers "what does *majas* mean?" on desktop and phone. |
+| 2 | Deploy to `https://dict.lymi.app/et/mcp` | Added as a custom connector in Claude, it answers "what does *majas* mean?" on desktop and phone. |
 | 3 | `get_word_forms` and `search_words` in text | Claude produces a correct paradigm for "minema" without guessing. |
 | 4 | Word card view | Renders in Claude and ChatGPT. Claude Code still gets the full text. |
 | 5 | Forms table with audio | Audio plays inside the view in Claude. |
@@ -230,9 +230,8 @@ Email EKI between slices 2 and 6, before sharing the URL publicly.
 1. **Audio license.** The recordings are at `sonaveeb.ee/files/audio/{audioFile}`. Whether they fall under the same CC BY 4.0 as the text is not stated. Ask EKI.
 2. **EKI's view on a shared key and load.** Neither the Sõnaveeb terms nor the Ekilex terms of use (last changed 2022-05-09) mention API limits or shared keys. Ask before the public launch.
 3. **`wwUnif` and `wwLite` meaning.** The flags behave as expected on "maja". Compare a few learner words with the learner Sõnaveeb before launch.
-4. **Lymi's domain.** `dict.lymi.app` is a placeholder.
 
-Resolved on 2026-12-06 with real API calls: the repository name is `open-dictionaries-mcp`, the dataset code is `eki` ("EKI ühendsõnastik 2026", one of 181 datasets), form search resolves inflected forms, and the CPU budget calls for Workers Paid.
+Resolved on 2026-12-06 with real API calls: the repository name is `open-dictionaries-mcp`, the dataset code is `eki` ("EKI ühendsõnastik 2026", one of 181 datasets), form search resolves inflected forms, the CPU budget calls for Workers Paid, and the host is `dict.lymi.app`.
 
 ## Sources
 
