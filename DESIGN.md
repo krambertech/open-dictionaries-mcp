@@ -73,7 +73,7 @@ Rules:
 | Plate | `.plate` | Any raised surface. |
 | Section | `.section`, `.section-head`, `.section-body` | The 12-column head and body layout. |
 | Tile shelf | `.shelf` | Dictionary tiles with name and language, plus a dashed "Yours next?" tile that links to a suggestion issue. |
-| Dictionary row | `.dict-row` | Tile, name, "language · native name · publisher · license", status chip, "Set up". The last row suggests a dictionary. |
+| Dictionary row | `.dict-row` | Tile, name, "language · native name · publisher · license", the endpoint URL, any acknowledgement the license asks for, status chip, and "Set up" when the dictionary is live. The last row suggests a dictionary. |
 | Server URL field | `.endpoint` | Read-only input with the full URL and a "Copy URL" button. The button is hidden until `/site.js` runs. |
 | Setup step | `.setup-step`, `.step-label` | An ink circle with the step number, then the step. |
 | Assistant picker | `.picker`, `.picker-tabs`, `.guide` | A tab per assistant with its logo on a white plate. The selected tab gets an ink border and a check badge. Arrow keys, Home and End move between tabs. Without JavaScript the tabs stay hidden and every guide shows with its heading. |
@@ -91,8 +91,8 @@ Only state changes move: hover fills (150ms), the shelf tile lifting 4px on hove
 
 ## Icons, logos and share images
 
-- **Dictionary tiles:** a serif lowercase letter typical of the language, white on one solid color. Sõnaveeb is õ in Source Serif 4 on blue `#2457C5`. Bokmålsordboka is å on ochre `#8F5A0B` and Nynorskordboka is ø on teal `#0E7064`. JMdict is あ in Noto Serif JP on vermilion `#C8412B`. A new dictionary gets a new color and its own letter. Never use the source's logo or colors.
-- **Project mark:** an `a` on near-black `#16181D` with four dots in the language colors. A version without dots is used at 16 and 32 pixels.
+- **Dictionary tiles:** a serif lowercase letter typical of the language, white on one solid color. Sõnaveeb is õ in Source Serif 4 on blue `#2457C5`. Bokmålsordboka is å on ochre `#8F5A0B` and Nynorskordboka is ø on teal `#0E7064`. JMdict is あ in Noto Serif JP on vermilion `#C8412B`. Wikisłownik is ł on plum `#6B3FA0`. A new dictionary gets a new color and its own letter. Never use the source's logo or colors.
+- **Project mark:** an `a` on near-black `#16181D` with four dots in language colors. The dots are a motif, not a count of dictionaries. A version without dots is used at 16 and 32 pixels.
 - Letters are converted to outlines, so the SVGs need no font. Sources are 64 by 64 SVGs in `apps/worker/site-assets/icons` with a 14.67 unit corner radius.
 - **Assistant logos** in `site-assets/clients` come from each vendor's own files: Claude and Claude Code in Anthropic's clay, ChatGPT's mark, the VS Code icon and the Grok Build mark. They appear only on a white plate next to the app's name, to show which app a guide is for, and are never combined into a lockup.
 - Share cards are 1200 by 630 PNGs rendered from HTML in `apps/worker/site-assets/og`, in the same type and colors.

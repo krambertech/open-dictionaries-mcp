@@ -1,6 +1,6 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { describe, expect, test } from "vitest";
-import { handle, JMDICT_ROUTE, SONAVEEB_ROUTE } from "../src/app";
+import { handle, JMDICT_ROUTE, SONAVEEB_ROUTE, WIKISLOWNIK_ROUTE } from "../src/app";
 import { DICTIONARIES, isLive, pagePath } from "../src/site/catalog";
 import type { LookupCache } from "../src/cache";
 import type { LookupLimiter } from "../src/rate-limit";
@@ -32,7 +32,12 @@ function worker(input: string | URL | Request, init?: RequestInit) {
     passThroughOnException: () => {},
     props: {},
   } as unknown as ExecutionContext;
-  const env = { EKILEX_API_KEY: "test-key", JMDICT: noDatabase, LOOKUP_LIMITER: openLimiter };
+  const env = {
+    EKILEX_API_KEY: "test-key",
+    JMDICT: noDatabase,
+    LOOKUP_LIMITER: openLimiter,
+    WIKISLOWNIK: noDatabase,
+  };
   return handle(request, env, ctx, { upstream, cache: noCache });
 }
 
@@ -167,8 +172,10 @@ describe("site pages", () => {
     const { body } = await page("/");
     expect(body).toContain('href="/et"');
     expect(body).toContain("JMdict");
+    expect(body).toContain("Wikisłownik");
     expect(body).toContain("In progress");
     expect(body).not.toContain('href="/ja"');
+    expect(body).not.toContain('href="/pl"');
     expect(body).toContain(
       'href="https://github.com/krambertech/open-dictionaries-mcp/issues/new?title=Dictionary%20suggestion%3A%20"',
     );
@@ -397,16 +404,22 @@ describe("MCP server listing", () => {
     }
   });
 
-  test("points a dictionary that is not live yet at the home page", async () => {
+  test.each([
+    [JMDICT_ROUTE, "JMdict (Japanese dictionary)", "/ja"],
+    [WIKISLOWNIK_ROUTE, "Wikisłownik (Polish dictionary)", "/pl"],
+  ])("%s is not live yet, so it points at the home page", async (route, title, path) => {
     const client = new Client({ name: "test-client", version: "0.0.0" });
     await client.connect(
-      new StreamableHTTPClientTransport(new URL(`${SITE}${JMDICT_ROUTE}`), { fetch: worker }),
+      new StreamableHTTPClientTransport(new URL(`${SITE}${route}`), { fetch: worker }),
     );
     const info = client.getServerVersion();
     await client.close();
 
-    expect(info).toMatchObject({ title: "JMdict (Japanese dictionary)", websiteUrl: `${SITE}/` });
-    expect((await page("/ja")).response.status).toBe(404);
+    expect(info).toMatchObject({ title, websiteUrl: `${SITE}/` });
+    expect((await page(path)).response.status).toBe(404);
+    for (const icon of info?.icons ?? []) {
+      expect((await worker(icon.src)).status).toBe(200);
+    }
   });
 
   test("names the server and points clients at its page and icons", async () => {

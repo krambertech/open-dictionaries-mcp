@@ -41,7 +41,7 @@ function dictionaryRow(dictionary: SiteDictionary, origin: string): Html {
         <span lang="${dictionary.language.code}">${dictionary.language.native}</span> ·
         <span>${dictionary.publisher.shortName}</span> · <span>${dictionary.license.name}</span>
       </p>
-      ${live && html`<code class="url">${origin}${endpointPath(dictionary)}</code>`}
+      <code class="url">${origin}${endpointPath(dictionary)}</code>
       ${
         dictionary.acknowledgement &&
         html`<p class="note">

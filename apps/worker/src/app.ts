@@ -2,6 +2,7 @@ import { createDictionaryServer, type Dictionary } from "@open-dictionaries/core
 import { createJmdict } from "@open-dictionaries/jmdict";
 import { createOrdbokene, type DictionaryCode } from "@open-dictionaries/ordbokene";
 import { createSonaveeb, type Fetch } from "@open-dictionaries/sonaveeb";
+import { createWikislownik } from "@open-dictionaries/wikislownik";
 import { createMcpHandler } from "agents/mcp/server";
 import { cacheLookups, type LookupCache } from "./cache";
 import { limitLookups, type LookupLimiter } from "./rate-limit";
@@ -12,6 +13,7 @@ import {
   NYNORSK,
   type SiteDictionary,
   SONAVEEB,
+  WIKISLOWNIK,
 } from "./site/catalog";
 import { serverListing } from "./site/listing";
 import { notFound, siteResponse } from "./site/routes";
@@ -20,6 +22,7 @@ export const SONAVEEB_ROUTE = "/et/mcp";
 export const BOKMAL_ROUTE = "/nb/mcp";
 export const NYNORSK_ROUTE = "/nn/mcp";
 export const JMDICT_ROUTE = "/ja/mcp";
+export const WIKISLOWNIK_ROUTE = "/pl/mcp";
 
 const ORDBOKENE_ROUTES = new Map<string, { code: DictionaryCode; site: SiteDictionary }>([
   [BOKMAL_ROUTE, { code: "bm", site: BOKMAL }],
@@ -30,6 +33,7 @@ export interface Bindings {
   EKILEX_API_KEY: string;
   JMDICT: D1Database;
   LOOKUP_LIMITER: LookupLimiter;
+  WIKISLOWNIK: D1Database;
 }
 
 export interface Platform {
@@ -67,6 +71,19 @@ function routeFor(pathname: string, env: Bindings, upstream: Fetch): Route | und
           ).results,
       }),
       site: JMDICT,
+    };
+  }
+  if (pathname === WIKISLOWNIK_ROUTE) {
+    return {
+      source: createWikislownik({
+        query: async (sql, params) =>
+          (
+            await env.WIKISLOWNIK.prepare(sql)
+              .bind(...params)
+              .all()
+          ).results,
+      }),
+      site: WIKISLOWNIK,
     };
   }
   return undefined;

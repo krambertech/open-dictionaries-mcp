@@ -261,7 +261,35 @@ export const JMDICT: SiteDictionary = {
   },
 };
 
-export const DICTIONARIES: SiteDictionary[] = [SONAVEEB, BOKMAL, NYNORSK, JMDICT];
+export const WIKISLOWNIK: SiteDictionary = {
+  slug: "pl",
+  name: "Wikisłownik",
+  serverName: "wikislownik",
+  language: { code: "pl", english: "Polish", native: "polski" },
+  publisher: {
+    name: "Wikisłownik contributors",
+    shortName: "Wikisłownik contributors",
+    url: "https://pl.wiktionary.org",
+  },
+  dataset: "Polish entries of the Kaikki.org wiktextract extraction of Wikisłownik",
+  access: "Kaikki.org bulk download, refreshed monthly",
+  sourceUrl: "https://pl.wiktionary.org",
+  license: { name: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
+  status: "in-progress",
+  icon: "/icons/pl.svg",
+  creditLine: "",
+  summary:
+    "The Polish Wiktionary, written by its contributors, with senses, examples, synonyms and translations.",
+  searchTitle: "",
+  searchDescription: "",
+  shareImage: "/og/home.png",
+  prompts: [],
+  tools: [],
+  changes: [],
+  questions: [],
+};
+
+export const DICTIONARIES: SiteDictionary[] = [SONAVEEB, BOKMAL, NYNORSK, JMDICT, WIKISLOWNIK];
 
 export function isLive(dictionary: SiteDictionary): boolean {
   return dictionary.status !== "in-progress";

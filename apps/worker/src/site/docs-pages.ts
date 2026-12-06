@@ -363,6 +363,52 @@ function data(): Html {
       matched yet.
     </p>
 
+    <h2 id="wikislownik">Wikisłownik (Polish)</h2>
+    <p>Not live yet. The endpoint is built and its page arrives when it goes live.</p>
+    <dl>
+      <dt>Publisher</dt>
+      <dd>
+        <a href="https://pl.wiktionary.org">Wikisłownik</a> contributors, hosted by the Wikimedia
+        Foundation
+      </dd>
+      <dt>Dataset</dt>
+      <dd>
+        The Polish entries of the
+        <a href="https://kaikki.org/plwiktionary/">Kaikki.org</a> wiktextract extraction of
+        Wikisłownik
+      </dd>
+      <dt>Access</dt>
+      <dd>Kaikki.org's bulk download, loaded into a database and refreshed monthly</dd>
+      <dt>License</dt>
+      <dd>
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, commercial use
+        allowed. Answers stay under the same license.
+      </dd>
+      <dt>Endpoint</dt>
+      <dd><code>/pl/mcp</code></dd>
+    </dl>
+    <h3>Credit line</h3>
+    <p>
+      Each answer ends with the dump date, the Wikisłownik contributors, the license, a link to the
+      word on pl.wiktionary.org and a pointer to the page history for its authors.
+    </p>
+    <h3>What this service changes</h3>
+    <ul>
+      <li>Keeps only the Polish section of each page.</li>
+      <li>
+        Reformats entries as plain text and structured JSON, with English names for parts of speech
+        and grammatical tags.
+      </li>
+      <li>Assigns each synonym and translation to the senses it belongs to.</li>
+      <li>Shows each usage note once per entry and appends the citation to quoted examples.</li>
+    </ul>
+    <h3>Not included</h3>
+    <p>
+      Pronunciation, audio, etymology, related words, proverbs, images and inflection tables, and
+      translations other than English, German, French, Spanish, Italian, Ukrainian, Russian and
+      Czech.
+    </p>
+
     <h2 id="site">This website</h2>
     <p>
       Headings are set in Source Serif 4 by Adobe, under the
