@@ -10,7 +10,7 @@ Open dictionaries as hosted MCP servers. Paste one URL into Claude, ChatGPT or a
 | [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) | Japanese–English | `https://dict.lymi.app/ja/mcp` | Early access |
 | [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) | Japanese kanji | `https://dict.lymi.app/ja/mcp`, tool `lookup_kanji` | Not live yet |
 | [Wikisłownik](https://pl.wiktionary.org) | Polish | `https://dict.lymi.app/pl/mcp` | Early access |
-| [Lexin](https://lexin.nada.kth.se/lexin/) | Swedish | `https://dict.lymi.app/sv/mcp` | Not live yet |
+| [Lexin](https://lexin.nada.kth.se/lexin/) | Swedish | `https://dict.lymi.app/sv/mcp` | Early access |
 | [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) | Chinese–English | `https://dict.lymi.app/zh/mcp` | Not live yet |
 
 To add Sõnaveeb to Claude, open Settings, then Connectors, choose "Add custom connector" and paste `https://dict.lymi.app/et/mcp`. Other MCP clients take the same URL as a remote server over Streamable HTTP.
