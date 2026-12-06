@@ -7,4 +7,11 @@
   "observability": { "enabled": true },
   "secrets": { "required": ["EKILEX_API_KEY"] },
   "routes": [{ "pattern": "dict.lymi.app", "custom_domain": true }],
+  "ratelimits": [
+    {
+      "name": "LOOKUP_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 60, "period": 60 },
+    },
+  ],
 }

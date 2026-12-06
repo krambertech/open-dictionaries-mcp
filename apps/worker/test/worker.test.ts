@@ -1,30 +1,97 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
+import detailsMaja from "../../../adapters/sonaveeb/fixtures/details_maja_eki.json" with { type: "json" };
+import formMajas from "../../../adapters/sonaveeb/fixtures/form_majas.json" with { type: "json" };
 import { handle, SONAVEEB_ROUTE } from "../src/app";
+import { ENTRY_TTL_SECONDS, type LookupCache, NO_ENTRY_TTL_SECONDS } from "../src/cache";
+import { LOOKUPS_PER_MINUTE, type LookupLimiter } from "../src/rate-limit";
 
 const ORIGIN = "http://localhost:8787";
-const env = { EKILEX_API_KEY: "test-key" };
-const ctx = {
-  waitUntil: () => {},
-  passThroughOnException: () => {},
-  props: {},
-} as unknown as ExecutionContext;
+
+const ekilexRoutes: Record<string, unknown> = {
+  "/api/form/search/tere": [],
+  "/api/word/search/tere/eki": { totalCount: 0, words: [] },
+  "/api/form/search/jää": [],
+  "/api/word/search/jää/eki": { totalCount: 0, words: [] },
+  "/api/form/search/majas": formMajas,
+  "/api/word/details/199880/eki": detailsMaja,
+};
+
+class MemoryCache implements LookupCache {
+  readonly stored = new Map<string, Response>();
+
+  async match(request: RequestInfo | URL): Promise<Response | undefined> {
+    return this.stored.get(new Request(request).url)?.clone();
+  }
+
+  async put(request: RequestInfo | URL, response: Response): Promise<void> {
+    this.stored.set(new Request(request).url, response);
+  }
+}
+
+class CountingLimiter implements LookupLimiter {
+  readonly calls = new Map<string, number>();
+
+  async limit({ key }: RateLimitOptions): Promise<RateLimitOutcome> {
+    const count = (this.calls.get(key) ?? 0) + 1;
+    this.calls.set(key, count);
+    return { success: count <= LOOKUPS_PER_MINUTE };
+  }
+}
+
+let ekilexRequests: string[];
+let cache: MemoryCache;
+let limiter: CountingLimiter;
+let pending: Promise<unknown>[];
+
+beforeEach(() => {
+  ekilexRequests = [];
+  cache = new MemoryCache();
+  limiter = new CountingLimiter();
+  pending = [];
+});
 
 const ekilex = async (input: string) => {
   const path = decodeURIComponent(new URL(input).pathname);
-  if (path === "/api/form/search/tere") return Response.json([]);
-  if (path === "/api/word/search/tere/eki") return Response.json({ totalCount: 0, words: [] });
+  ekilexRequests.push(path);
+  if (path in ekilexRoutes) return Response.json(ekilexRoutes[path]);
   return new Response("unexpected", { status: 500 });
 };
 
-function asCloudflareRequest(input: string | URL | Request, init?: RequestInit): Request {
+function worker(input: string | URL | Request, init?: RequestInit, clientAddress = "192.0.2.1") {
   const request = new Request(input, init);
   request.headers.set("host", new URL(request.url).host);
-  return request;
+  request.headers.set("cf-connecting-ip", clientAddress);
+  const ctx = {
+    waitUntil: (promise: Promise<unknown>) => pending.push(promise),
+    passThroughOnException: () => {},
+    props: {},
+  } as unknown as ExecutionContext;
+  const env = { EKILEX_API_KEY: "test-key", LOOKUP_LIMITER: limiter };
+  return handle(request, env, ctx, { upstream: ekilex, cache });
 }
 
-const worker = (input: string | URL | Request, init?: RequestInit) =>
-  handle(asCloudflareRequest(input, init), env, ctx, ekilex);
+async function lookup(query: string, clientAddress?: string, level = "full") {
+  const client = new Client({ name: "test-client", version: "0.0.0" });
+  await client.connect(
+    new StreamableHTTPClientTransport(new URL(`${ORIGIN}${SONAVEEB_ROUTE}`), {
+      fetch: (input, init) => worker(input, init, clientAddress),
+    }),
+  );
+  const result = await client.callTool({ name: "lookup_word", arguments: { query, level } });
+  await client.close();
+  await Promise.all(pending);
+  return result;
+}
+
+function textOf(result: Awaited<ReturnType<typeof lookup>>): string {
+  const [first] = result.content as { type: string; text: string }[];
+  return first?.text ?? "";
+}
+
+function cachedMaxAges(): string[] {
+  return [...cache.stored.values()].map((response) => response.headers.get("cache-control") ?? "");
+}
 
 describe("worker", () => {
   test("answers health checks", async () => {
@@ -46,14 +113,87 @@ describe("worker", () => {
     await client.connect(
       new StreamableHTTPClientTransport(new URL(`${ORIGIN}${SONAVEEB_ROUTE}`), { fetch: worker }),
     );
-
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name)).toEqual(["lookup_word"]);
-
-    const result = await client.callTool({ name: "lookup_word", arguments: { query: "tere" } });
-    expect(result.content).toEqual([
-      { type: "text", text: 'Sõnaveeb has no Estonian entry for "tere".' },
-    ]);
     await client.close();
+
+    expect(tools.map((tool) => tool.name)).toEqual(["lookup_word"]);
+    expect(textOf(await lookup("tere"))).toBe('Sõnaveeb has no Estonian entry for "tere".');
+  });
+});
+
+describe("lookup cache", () => {
+  test("answers a repeated lookup from the cache without calling Ekilex", async () => {
+    const first = await lookup("majas");
+    const callsAfterFirst = ekilexRequests.length;
+    const second = await lookup("majas");
+
+    expect(callsAfterFirst).toBeGreaterThan(0);
+    expect(ekilexRequests).toHaveLength(callsAfterFirst);
+    expect(second.structuredContent).toEqual(first.structuredContent);
+    expect(textOf(second)).toContain('"majas" is singular inessive');
+  });
+
+  test("keeps found entries for 7 days and a missing word for 1 day", async () => {
+    await lookup("majas");
+    await lookup("tere");
+
+    expect(cachedMaxAges()).toEqual([
+      `public, max-age=${ENTRY_TTL_SECONDS}`,
+      `public, max-age=${NO_ENTRY_TTL_SECONDS}`,
+    ]);
+  });
+
+  test("caches the full and learner levels separately", async () => {
+    await lookup("majas");
+    const callsAfterFull = ekilexRequests.length;
+    await lookup("majas", undefined, "learner");
+
+    expect(ekilexRequests.length).toBeGreaterThan(callsAfterFull);
+    expect(cache.stored.size).toBe(2);
+  });
+
+  test("looks up a decomposed query as its composed form and shares its cache entry", async () => {
+    const decomposed = await lookup("jää".normalize("NFD"));
+    const composed = await lookup("jää".normalize("NFC"));
+
+    expect(decomposed.isError).toBeFalsy();
+    expect(decomposed.structuredContent).toMatchObject({ entries: [] });
+    expect(composed.structuredContent).toMatchObject({ entries: [] });
+    expect(cache.stored.size).toBe(1);
+  });
+
+  test("treats a cached answer it cannot read as a miss", async () => {
+    await lookup("majas");
+    for (const key of cache.stored.keys()) cache.stored.set(key, Response.json([{ id: 1 }]));
+    const callsBefore = ekilexRequests.length;
+
+    const result = await lookup("majas");
+
+    expect(result.isError).toBeFalsy();
+    expect(ekilexRequests.length).toBeGreaterThan(callsBefore);
+  });
+
+  test("does not cache a lookup that Ekilex failed to answer", async () => {
+    const result = await lookup("viga");
+
+    expect(result.isError).toBe(true);
+    expect(cache.stored.size).toBe(0);
+  });
+});
+
+describe("rate limit", () => {
+  test(`refuses lookup ${LOOKUPS_PER_MINUTE + 1} from one address and tells the client to wait`, async () => {
+    for (let i = 0; i < LOOKUPS_PER_MINUTE; i++) await lookup("tere");
+    const refused = await lookup("tere");
+
+    expect(refused.isError).toBe(true);
+    expect(textOf(refused)).toContain("Too many lookups from this address");
+  });
+
+  test("counts each client address separately", async () => {
+    for (let i = 0; i < LOOKUPS_PER_MINUTE; i++) await lookup("tere", "192.0.2.1");
+    const other = await lookup("tere", "192.0.2.2");
+
+    expect(other.isError).toBeFalsy();
   });
 });
