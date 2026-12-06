@@ -135,7 +135,7 @@ function renderKanji(kanji: Kanji): string {
       : `JLPT: level ${kanji.oldJlptLevel} of the four-level test used before 2010 (1 hardest, 4 easiest)`,
     kanji.frequencyRank === undefined
       ? undefined
-      : `Frequency: rank ${kanji.frequencyRank} of the 2,500 kanji most used in newspapers (1 is the most used)`,
+      : `Frequency: rank ${kanji.frequencyRank} in newspapers, of about 2,500 ranked kanji (1 is the most used)`,
   ];
   return [lines.filter((line) => line !== undefined).join("\n"), renderSource(kanji.source)].join(
     "\n\n",

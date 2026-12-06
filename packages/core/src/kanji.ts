@@ -31,7 +31,9 @@ export const Kanji = z.object({
     .int()
     .positive()
     .optional()
-    .describe("Rank among the 2,500 kanji most used in newspapers; 1 is the most frequent."),
+    .describe(
+      "Rank by use in newspapers, where about 2,500 kanji are ranked; 1 is the most frequent.",
+    ),
   source: Attribution,
 });
 export type Kanji = z.infer<typeof Kanji>;

@@ -51,7 +51,7 @@ const HI_TEXT = [
   "Strokes: 4",
   "Grade: kyōiku kanji, taught in elementary school grade 1",
   "JLPT: level 4 of the four-level test used before 2010 (1 hardest, 4 easiest)",
-  "Frequency: rank 1 of the 2,500 kanji most used in newspapers (1 is the most used)",
+  "Frequency: rank 1 in newspapers, of about 2,500 ranked kanji (1 is the most used)",
 ].join("\n");
 
 function withKanjiSource(lookup: (characters: readonly string[]) => Promise<Kanji[]>): Dictionary {
@@ -151,16 +151,27 @@ describe("lookup_kanji", () => {
     expect(second).toContain("wwwjdic?1MKU9b31");
   });
 
-  test("ignores variation selectors and invisible characters, and composes the query", async () => {
+  test("ignores variation selectors and invisible characters", async () => {
     const dictionary = dictionaryWithKanji([hi]);
     const { structured } = await lookupKanji(dictionary, "日\u{E0100}\uFE0E\u200B日");
 
     expect(dictionary.asked).toEqual([["日"]]);
     expect(structured).toMatchObject({ kanji: [hi], missing: [] });
+  });
 
-    const compatibility = dictionaryWithKanji([]);
-    await lookupKanji(compatibility, "\uF91D");
-    expect(compatibility.asked).toEqual([["\u6B04"]]);
+  test("keeps a compatibility ideograph as typed, because the source lists it apart", async () => {
+    const dictionary = dictionaryWithKanji([]);
+    await lookupKanji(dictionary, "\uFA19\u795E");
+
+    expect(dictionary.asked).toEqual([["\uFA19", "\u795E"]]);
+  });
+
+  test("composes a character typed with a combining mark", async () => {
+    const dictionary = dictionaryWithKanji([]);
+    const { structured } = await lookupKanji(dictionary, "\u304B\u3099");
+
+    expect(dictionary.asked).toEqual([["\u304C"]]);
+    expect(structured).toMatchObject({ missing: ["\u304C"] });
   });
 
   test("does not ask the source when nothing but invisible characters is left", async () => {

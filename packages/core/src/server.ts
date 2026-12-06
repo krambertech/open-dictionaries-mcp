@@ -42,9 +42,17 @@ export const MAX_KANJI_QUERY = 20;
 
 const NOT_A_CHARACTER = /[\s\p{Cf}\u180B-\u180D\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/u;
 
+const CHARACTER_WITH_MARKS = /\P{M}\p{M}*|\p{M}+/gu;
+
+function composed(sequence: string): string {
+  return Array.from(sequence).length > 1 ? sequence.normalize("NFC") : sequence;
+}
+
 function distinctCharacters(text: string): string[] {
-  const characters = Array.from(text.normalize("NFC"));
-  return [...new Set(characters.filter((character) => !NOT_A_CHARACTER.test(character)))];
+  const visible = Array.from(text)
+    .filter((character) => !NOT_A_CHARACTER.test(character))
+    .join("");
+  return [...new Set((visible.match(CHARACTER_WITH_MARKS) ?? []).map(composed))];
 }
 
 function registerKanjiTool(server: McpServer, kanjiDictionary: KanjiDictionary): void {
