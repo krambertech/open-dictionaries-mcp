@@ -1,0 +1,49 @@
+---
+name: add-dictionary
+description: Add another dictionary to open-dictionaries-mcp, from the license check to a served endpoint. Use when asked to add, support or serve a new dictionary or language, such as JMdict, Ordbøkene or Wielki słownik języka polskiego.
+---
+
+# Add a dictionary
+
+A dictionary is done when its endpoint answers `pnpm try` with only what the source publishes, every answer ends with the source's credit line, and `pnpm verify` passes. [adapters/sonaveeb](../../../adapters/sonaveeb) is the reference for every step.
+
+## 1. Clear the license
+
+Read the source's own terms, not a summary of them. Walk this tree:
+
+```
+Do the terms allow a hosted service to redistribute the content, commercial use included?
+├── No, or they do not say → stop. Report the terms you read and the question for the publisher.
+└── Yes
+    ├── Share-alike (CC BY-SA, ODbL)? → answers stay under that license; say so in the credit line.
+    ├── Access needs a personal key or account? → check whether one key may serve everyone; if the terms are silent, add it to "Open with <publisher>".
+    └── Bulk download only? → the adapter reads a prepared file; record how it gets updated in docs/architecture.md.
+```
+
+Add the source to [docs/data-sources.md](../../../docs/data-sources.md) in the shape of the Sõnaveeb section: the table, the credit line, what this project changes, what is not included, and what is open with the publisher. The step is done when that section links to the license text.
+
+## 2. Record fixtures
+
+Save real responses, unchanged, in `adapters/<slug>/fixtures`, with a README that names the source and its license. Cover a plain headword, an inflected or alternate form, homonyms, a word with unpublished parts, and a word the source does not have. Write a recorder next to [scripts/record-fixtures.mjs](../../../scripts/record-fixtures.mjs) that reads any key from the environment.
+
+## 3. Write the adapter
+
+Copy the layout of `adapters/sonaveeb`:
+
+- `src/schemas.ts` parses only the fields you use, and accepts `null` and missing arrays.
+- `src/normalize.ts` maps a response to an `Entry` and drops everything the source's own site does not show.
+- `src/index.ts` exports `create<Name>({ fetch, now, ...secrets })`, which returns a `Dictionary`.
+
+Every `Entry` carries an `Attribution` with a link to the word on the source's own site. Test through `Dictionary.lookup` against the fixtures: senses in the source's order, unpublished content left out, the matched form, the attribution, `[]` for a miss, and `DictionaryUnavailable` for an error status. Add a contract test that skips without the key.
+
+When `Entry` cannot hold what the source has, such as readings for kanji, change [packages/core/src/entry.ts](../../../packages/core/src/entry.ts) in its own pull request first, and update the entry section of [docs/architecture.md](../../../docs/architecture.md).
+
+## 4. Serve it
+
+- Route `/<language>/mcp` in [apps/worker/src/app.ts](../../../apps/worker/src/app.ts), with the BCP 47 tag as the language, such as `/ja/mcp`. When two dictionaries share a language, ask the user for the path.
+- Add each new secret to `secrets.required` in `apps/worker/wrangler.jsonc`, to the `Secrets` interface, and to the contract workflow.
+- Add a Worker test that lists the tools over HTTP, a row in the README's dictionary table, and a line on the landing page.
+
+## 5. Prove it
+
+Run `pnpm verify` and `pnpm test:contract`. Start the Worker with `pnpm dev` and run `pnpm try` on a headword, an inflected form and a miss. Paste those calls into the pull request's Tool output section, and fill its Source data section from step 1.

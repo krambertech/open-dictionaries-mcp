@@ -8,6 +8,7 @@ import { AGENT_DOCS, linkedPaths, pnpmScripts, problems } from "./check-agent-do
 function repo(files) {
   const root = mkdtempSync(join(tmpdir(), "agent-docs-"));
   mkdirSync(join(root, "docs"));
+  mkdirSync(join(root, ".agents/skills/add-dictionary"), { recursive: true });
   writeFileSync(join(root, "package.json"), JSON.stringify({ scripts: { verify: "", test: "" } }));
   for (const doc of AGENT_DOCS) writeFileSync(join(root, doc), files[doc] ?? "");
   for (const [path, content] of Object.entries(files)) writeFileSync(join(root, path), content);

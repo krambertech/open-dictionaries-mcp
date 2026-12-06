@@ -26,14 +26,15 @@ Every adapter returns only what the dictionary's own website shows. For Sõnavee
 
 ## Add a dictionary
 
-1. Add the source to [docs/data-sources.md](docs/data-sources.md) with its license. Stop if it does not allow hosted use.
-2. Record real responses into `adapters/<slug>/fixtures`.
-3. Write the adapter and its tests against those fixtures. [adapters/sonaveeb](adapters/sonaveeb) is the reference.
-4. Add a route in [apps/worker/src/app.ts](apps/worker/src/app.ts).
+Follow [the add-dictionary skill](.agents/skills/add-dictionary/SKILL.md). It starts with the license, because a source whose terms do not allow hosted use cannot be served.
 
 ## Prove it works
 
-Tests call the public seam: the MCP client for core and the Worker, `Dictionary.lookup` for adapters. They use recorded fixtures and an injected `fetch`, never the network. `pnpm test:contract` checks the live Ekilex API and needs `EKILEX_API_KEY`; it skips without one.
+Tests call the public seam: the MCP client for core and the Worker, `Dictionary.lookup` for adapters. They use recorded fixtures and an injected `fetch`, never the network. `pnpm test:contract` checks the live Ekilex API and needs `EKILEX_API_KEY`; it skips without one. With `pnpm dev` running, `pnpm try <word>` calls the real tool and prints what a client sees.
+
+## Open a pull request
+
+Fill [the template](.github/pull_request_template.md) and run `pnpm pr:check <body file> "<title>"` before opening it. CI runs the same check on every edit. A change to source code needs a real `pnpm try` call in Tool output and a `Review:` line.
 
 ## Secrets
 
