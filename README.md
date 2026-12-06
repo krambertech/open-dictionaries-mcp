@@ -12,6 +12,9 @@ Open dictionaries as hosted MCP servers. Paste one URL into Claude, ChatGPT or a
 | [Wikisłownik](https://pl.wiktionary.org) | Polish | `https://dict.lymi.app/pl/mcp` | Early access |
 | [Lexin](https://lexin.nada.kth.se/lexin/) | Swedish | `https://dict.lymi.app/sv/mcp` | Early access |
 | [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) | Chinese–English | `https://dict.lymi.app/zh/mcp` | Not live yet |
+| [Wiktionnaire](https://fr.wiktionary.org) | French | `https://dict.lymi.app/fr/mcp` | Not live yet |
+| [German Wiktionary](https://de.wiktionary.org) | German | `https://dict.lymi.app/de/mcp` | Not live yet |
+| [Wikcionario](https://es.wiktionary.org) | Spanish | `https://dict.lymi.app/es/mcp` | Not live yet |
 
 To add Sõnaveeb to Claude, open Settings, then Connectors, choose "Add custom connector" and paste `https://dict.lymi.app/et/mcp`. Other MCP clients take the same URL as a remote server over Streamable HTTP.
 
@@ -55,9 +58,18 @@ pnpm cedict:load
 
 Then add `http://localhost:8787/zh/mcp`. Look words up in simplified or traditional characters, or in pinyin with tone marks, tone numbers or no tones: 学习, 學習, xué xí, xue2xi2 and xuexi all find 学习.
 
+For French, German or Spanish, build and load that edition of Wiktionary. Each downloads the Kaikki.org extraction of the whole edition: about 700 MB for French, 300 MB for German and 100 MB for Spanish:
+
+```bash
+pnpm wiktionary:build --edition fr
+pnpm wiktionary:load --edition fr
+```
+
+Then add `http://localhost:8787/fr/mcp`, `/de/mcp` or `/es/mcp`. Inflected forms find their headword: mangeons finds manger, ging finds gehen, comí finds comer.
+
 ## Data and licenses
 
-The code is MIT. The dictionary data is not: each source keeps its own license, and this project shows only what the source publishes, with credit. Sõnaveeb data is © Eesti Keele Instituut, CC BY 4.0. Bokmålsordboka and Nynorskordboka data is © Universitetet i Bergen and Språkrådet, CC BY 4.0. JMdict data is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the [Group's licence](https://www.edrdg.org/edrdg/licence.html), CC BY-SA 4.0; so is KANJIDIC2 data, and answers from `/ja/mcp` are under the same license. Wikisłownik data is by Wikisłownik contributors, CC BY-SA 4.0, and answers from `/pl/mcp` stay under that license. Lexin data (Svenska ord) is published by Institutet för språk och folkminnen, CC BY 4.0. CC-CEDICT data is published by MDBG and continues CEDICT by Paul Andrew Denisowski, CC BY-SA 4.0; answers from `/zh/mcp` stay under that license. [docs/data-sources.md](docs/data-sources.md) has the details for each source.
+The code is MIT. The dictionary data is not: each source keeps its own license, and this project shows only what the source publishes, with credit. Sõnaveeb data is © Eesti Keele Instituut, CC BY 4.0. Bokmålsordboka and Nynorskordboka data is © Universitetet i Bergen and Språkrådet, CC BY 4.0. JMdict data is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the [Group's licence](https://www.edrdg.org/edrdg/licence.html), CC BY-SA 4.0; so is KANJIDIC2 data, and answers from `/ja/mcp` are under the same license. Wikisłownik data is by Wikisłownik contributors, CC BY-SA 4.0, and answers from `/pl/mcp` stay under that license. Wiktionnaire, German Wiktionary and Wikcionario data is by each edition's contributors, CC BY-SA 4.0, and answers from `/fr/mcp`, `/de/mcp` and `/es/mcp` stay under that license. Lexin data (Svenska ord) is published by Institutet för språk och folkminnen, CC BY 4.0. CC-CEDICT data is published by MDBG and continues CEDICT by Paul Andrew Denisowski, CC BY-SA 4.0; answers from `/zh/mcp` stay under that license. [docs/data-sources.md](docs/data-sources.md) has the details for each source.
 
 ## Contributing
 

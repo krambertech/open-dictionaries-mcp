@@ -16,6 +16,7 @@
     "@open-dictionaries/ordbokene": "workspace:*",
     "@open-dictionaries/sonaveeb": "workspace:*",
     "@open-dictionaries/wikislownik": "workspace:*",
+    "@open-dictionaries/wiktionary": "workspace:*",
     "agents": "0.35.0"
   },
   "devDependencies": {

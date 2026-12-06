@@ -27,7 +27,10 @@
     "lexin:load": "node scripts/load-lexin.mjs",
     "fixtures:record:cedict": "node scripts/record-cedict-fixture.mjs",
     "cedict:build": "node scripts/build-cedict.mjs",
-    "cedict:load": "node scripts/load-cedict.mjs"
+    "cedict:load": "node scripts/load-cedict.mjs",
+    "fixtures:record:wiktionary": "node scripts/record-wiktionary-fixtures.mjs",
+    "wiktionary:build": "node scripts/build-wiktionary.mjs",
+    "wiktionary:load": "node scripts/load-wiktionary.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.4.0",
