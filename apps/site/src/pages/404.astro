@@ -1,0 +1,74 @@
+---
+import DictionaryMark from "../components/dictionary-mark.astro";
+import Base from "../layouts/base.astro";
+import { DICTIONARIES, pagePath } from "../data/catalog";
+---
+
+<Base title="Page not found · Open Dictionaries" description="This page does not exist.">
+  <section class="wrap missing">
+    <h1>No entry for this page</h1>
+    <p class="lede">
+      The address may be mistyped, or the page has moved. MCP servers live at{" "}
+      <code>/&lt;dictionary&gt;/mcp</code>, such as <code>/sonaveeb/mcp</code>.
+    </p>
+    <ul class="links">
+      {
+        DICTIONARIES.map((dictionary) => (
+          <li>
+            <a href={pagePath(dictionary)}>
+              <DictionaryMark dictionary={dictionary} size={28} />
+              {dictionary.name}
+            </a>
+          </li>
+        ))
+      }
+      <li><a href="/docs">Docs</a></li>
+    </ul>
+    <a class="button primary" href="/">Go to the home page</a>
+  </section>
+</Base>
+
+<style>
+  .missing {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-5);
+    padding-block: var(--space-9);
+  }
+
+  h1 {
+    font-size: var(--text-3xl);
+    max-width: 16ch;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 2.75rem;
+    padding: 0 var(--space-4) 0 var(--space-2);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: var(--text-sm);
+    font-weight: 650;
+    text-decoration: none;
+    transition: border-color var(--fast) ease;
+  }
+
+  .links li:last-child a {
+    padding-left: var(--space-4);
+  }
+
+  .links a:hover {
+    border-color: var(--rule-strong);
+  }
+</style>

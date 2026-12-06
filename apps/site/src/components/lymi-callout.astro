@@ -1,0 +1,244 @@
+---
+import LymiLogo from "./lymi-logo.astro";
+import { DICTIONARIES, type Dictionary, LYMI, SONAVEEB, isLive } from "../data/catalog";
+
+interface Props {
+  dictionary?: Dictionary;
+}
+const { dictionary } = Astro.props;
+const words = dictionary ? `${dictionary.language.english} words` : "words";
+const shown = dictionary ?? SONAVEEB;
+const card = shown.flashcard;
+const [left, right] = DICTIONARIES.filter((other) => other.slug !== shown.slug && isLive(other));
+---
+
+<aside class="lymi" aria-labelledby="lymi-title">
+  <div class="wrap inner">
+    <div class="copy">
+      <a class="logo" href={LYMI.url}><LymiLogo height={30} /></a>
+      <h2 id="lymi-title">Save words as flashcards</h2>
+      <p>
+        Open Dictionaries is made by Lymi, a flashcard app. Add Lymi to the same assistant, then ask
+        it to save the {words} you look up.
+      </p>
+      <a class="button" href={`${LYMI.url}/docs/mcp`}>Add Lymi to your assistant</a>
+    </div>
+    <div class="stage" aria-hidden="true">
+      {
+        [right, left].map(
+          (other, index) =>
+            other && (
+              <div class:list={["card", "back", index === 0 ? "card-2" : "card-1"]}>
+                <span class="back-term" lang={other.lang}>
+                  {other.flashcard.term}
+                </span>
+                <span class="back-meaning">{other.flashcard.meaning}</span>
+              </div>
+            ),
+        )
+      }
+      <div class="card card-0">
+        <span class="term" lang={shown.lang}>{card.term}</span>
+        {card.reading && <span class="reading" lang={shown.lang}>{card.reading}</span>}
+        <span class="divider"></span>
+        <span class="meaning">{card.meaning}</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .lymi {
+    margin-top: var(--space-9);
+    background: color-mix(in oklab, var(--ribbon) 14%, var(--ground));
+    overflow: hidden;
+  }
+
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-8);
+    padding-block: var(--space-9);
+  }
+
+  .copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+  }
+
+  .logo {
+    display: block;
+    margin-bottom: var(--space-2);
+    border-radius: var(--radius-sm);
+  }
+
+  h2 {
+    font-size: var(--text-2xl);
+  }
+
+  p {
+    max-width: 30rem;
+    margin-bottom: var(--space-2);
+    color: var(--ink-2);
+    font-size: var(--text-md);
+  }
+
+  .stage {
+    display: grid;
+    place-items: center;
+    min-height: 18rem;
+  }
+
+  .card {
+    grid-area: 1 / 1;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: var(--space-1);
+    width: min(16rem, 62%);
+    aspect-ratio: 3 / 2;
+    padding: var(--space-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    text-align: center;
+    box-shadow:
+      0 1px 2px rgb(36 33 30 / 0.05),
+      0 14px 30px -18px rgb(36 33 30 / 0.35);
+    transition: transform var(--slow) var(--ease-settle);
+  }
+
+  .card-0 {
+    z-index: 3;
+    transform: rotate(-2deg);
+  }
+
+  .back {
+    align-content: start;
+    gap: 0.15rem;
+    padding: var(--space-4) var(--space-5);
+    background: color-mix(in oklab, var(--ribbon) 5%, var(--surface));
+  }
+
+  .back > * {
+    max-width: 42%;
+  }
+
+  .card-1 {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .card-2 {
+    justify-items: end;
+    text-align: right;
+  }
+
+  .back-term {
+    font-size: var(--text-lg);
+    font-weight: 750;
+    letter-spacing: -0.01em;
+    color: var(--ink-2);
+  }
+
+  .back-term:is(:lang(ja), :lang(zh)) {
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .back-meaning {
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+  }
+
+  .card-1 {
+    z-index: 2;
+    transform: translate(-34%, 6%) rotate(-11deg);
+  }
+
+  .card-2 {
+    z-index: 1;
+    transform: translate(34%, 8%) rotate(9deg);
+  }
+
+  .lymi:hover .card-0 {
+    transform: translateY(-6px) rotate(0deg);
+  }
+
+  .lymi:hover .card-1 {
+    transform: translate(-42%, 4%) rotate(-14deg);
+  }
+
+  .lymi:hover .card-2 {
+    transform: translate(42%, 6%) rotate(12deg);
+  }
+
+  .term {
+    font-size: var(--text-2xl);
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .term:is(:lang(ja), :lang(zh)) {
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .reading {
+    font-size: var(--text-md);
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .divider {
+    width: 2rem;
+    height: 2px;
+    margin-block: var(--space-2);
+    border-radius: 2px;
+    background: var(--ribbon);
+  }
+
+  .meaning {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-7);
+      padding-block: var(--space-8);
+    }
+
+    .stage {
+      grid-row: 1;
+      min-height: 13rem;
+    }
+
+    .card {
+      width: min(11rem, 48%);
+    }
+
+    .card-1 {
+      transform: translate(-52%, 6%) rotate(-10deg);
+    }
+
+    .card-2 {
+      transform: translate(52%, 8%) rotate(8deg);
+    }
+
+    .back {
+      padding-inline: var(--space-4);
+    }
+  }
+</style>

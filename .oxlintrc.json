@@ -6,7 +6,13 @@
     "correctness": "error",
     "suspicious": "error"
   },
-  "ignorePatterns": ["**/node_modules", "**/.wrangler", "**/dist", "**/worker-configuration.d.ts"],
+  "ignorePatterns": [
+    "**/node_modules",
+    "**/.wrangler",
+    "**/dist",
+    "**/.astro",
+    "**/worker-configuration.d.ts"
+  ],
   "rules": {
     "open-dictionaries/no-comments": "error",
     "typescript/no-explicit-any": "error",
@@ -65,7 +71,16 @@
       }
     },
     {
-      "files": ["apps/worker/src/index.ts", "**/vitest.config.ts"],
+      "files": ["apps/site/src/layouts/base.astro"],
+      "rules": {
+        "import/no-unassigned-import": [
+          "error",
+          { "allow": ["**/styles/global.css", "**/scripts/site"] }
+        ]
+      }
+    },
+    {
+      "files": ["apps/worker/src/index.ts", "apps/site/astro.config.ts", "**/vitest.config.ts"],
       "rules": {
         "import/no-default-export": "off"
       }

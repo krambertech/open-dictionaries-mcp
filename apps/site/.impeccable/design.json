@@ -1,0 +1,517 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T08:49:17+00:00",
+  "title": "Design System: Open Dictionaries",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Paper Ground",
+        "canonical": "oklch(98.9% 0.002 85)",
+        "dark": "oklch(17.5% 0.004 60)",
+        "tonalRamp": [
+          "oklch(15% 0.004 70)",
+          "oklch(25% 0.007 70)",
+          "oklch(35% 0.01 70)",
+          "oklch(48% 0.012 70)",
+          "oklch(62% 0.012 70)",
+          "oklch(76% 0.01 70)",
+          "oklch(88% 0.006 70)",
+          "oklch(95% 0.003 70)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White Surface",
+        "canonical": "oklch(100% 0 0)",
+        "dark": "oklch(21% 0.005 60)",
+        "tonalRamp": [
+          "oklch(15% 0.004 70)",
+          "oklch(25% 0.007 70)",
+          "oklch(35% 0.01 70)",
+          "oklch(48% 0.012 70)",
+          "oklch(62% 0.012 70)",
+          "oklch(76% 0.01 70)",
+          "oklch(88% 0.006 70)",
+          "oklch(95% 0.003 70)"
+        ]
+      },
+      "sunken": {
+        "role": "neutral",
+        "displayName": "Sunken Paper",
+        "canonical": "oklch(96.4% 0.004 80)",
+        "dark": "oklch(23.5% 0.005 60)",
+        "tonalRamp": [
+          "oklch(15% 0.004 70)",
+          "oklch(25% 0.007 70)",
+          "oklch(35% 0.01 70)",
+          "oklch(48% 0.012 70)",
+          "oklch(62% 0.012 70)",
+          "oklch(76% 0.01 70)",
+          "oklch(88% 0.006 70)",
+          "oklch(95% 0.003 70)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Warm Ink",
+        "canonical": "oklch(23.5% 0.008 60)",
+        "dark": "oklch(95.5% 0.004 80)",
+        "tonalRamp": [
+          "oklch(15% 0.004 70)",
+          "oklch(25% 0.007 70)",
+          "oklch(35% 0.01 70)",
+          "oklch(48% 0.012 70)",
+          "oklch(62% 0.012 70)",
+          "oklch(76% 0.01 70)",
+          "oklch(88% 0.006 70)",
+          "oklch(95% 0.003 70)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "oklch(39% 0.009 60)",
+        "dark": "oklch(82% 0.006 75)",
+        "tonalRamp": [
+          "oklch(15% 0.004 70)",
+          "oklch(25% 0.007 70)",
+          "oklch(35% 0.01 70)",
+          "oklch(48% 0.012 70)",
+          "oklch(62% 0.012 70)",
+          "oklch(76% 0.01 70)",
+          "oklch(88% 0.006 70)",
+          "oklch(95% 0.003 70)"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "oklch(51% 0.01 60)",
+        "dark": "oklch(69% 0.008 70)",
+        "tonalRamp": [
+          "oklch(15% 0.004 70)",
+          "oklch(25% 0.007 70)",
+          "oklch(35% 0.01 70)",
+          "oklch(48% 0.012 70)",
+          "oklch(62% 0.012 70)",
+          "oklch(76% 0.01 70)",
+          "oklch(88% 0.006 70)",
+          "oklch(95% 0.003 70)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(91.5% 0.005 80)",
+        "dark": "oklch(29% 0.006 60)",
+        "tonalRamp": [
+          "oklch(15% 0.004 70)",
+          "oklch(25% 0.007 70)",
+          "oklch(35% 0.01 70)",
+          "oklch(48% 0.012 70)",
+          "oklch(62% 0.012 70)",
+          "oklch(76% 0.01 70)",
+          "oklch(88% 0.006 70)",
+          "oklch(95% 0.003 70)"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "oklch(84% 0.007 75)",
+        "dark": "oklch(37% 0.007 60)",
+        "tonalRamp": [
+          "oklch(15% 0.004 70)",
+          "oklch(25% 0.007 70)",
+          "oklch(35% 0.01 70)",
+          "oklch(48% 0.012 70)",
+          "oklch(62% 0.012 70)",
+          "oklch(76% 0.01 70)",
+          "oklch(88% 0.006 70)",
+          "oklch(95% 0.003 70)"
+        ]
+      },
+      "tile": {
+        "role": "secondary",
+        "displayName": "Tile Ink",
+        "canonical": "#24211e",
+        "tonalRamp": [
+          "oklch(15% 0.004 70)",
+          "oklch(25% 0.007 70)",
+          "oklch(35% 0.01 70)",
+          "oklch(48% 0.012 70)",
+          "oklch(62% 0.012 70)",
+          "oklch(76% 0.01 70)",
+          "oklch(88% 0.006 70)",
+          "oklch(95% 0.003 70)"
+        ]
+      },
+      "ribbon": {
+        "role": "primary",
+        "displayName": "Bookmark Amber",
+        "canonical": "#f0b443",
+        "tonalRamp": [
+          "oklch(15% 0.052 75)",
+          "oklch(25% 0.09 75)",
+          "oklch(35% 0.128 75)",
+          "oklch(48% 0.15 75)",
+          "oklch(62% 0.15 75)",
+          "oklch(76% 0.12 75)",
+          "oklch(88% 0.075 75)",
+          "oklch(95% 0.037 75)"
+        ]
+      },
+      "ribbon-hover": {
+        "role": "primary",
+        "displayName": "Bookmark Amber Pressed",
+        "canonical": "#e8a62c",
+        "tonalRamp": [
+          "oklch(15% 0.056 72)",
+          "oklch(25% 0.096 72)",
+          "oklch(35% 0.136 72)",
+          "oklch(48% 0.16 72)",
+          "oklch(62% 0.16 72)",
+          "oklch(76% 0.128 72)",
+          "oklch(88% 0.08 72)",
+          "oklch(95% 0.04 72)"
+        ]
+      },
+      "on-ribbon": {
+        "role": "primary",
+        "displayName": "Text on Amber",
+        "canonical": "#24211e",
+        "tonalRamp": [
+          "oklch(15% 0.004 70)",
+          "oklch(25% 0.007 70)",
+          "oklch(35% 0.01 70)",
+          "oklch(48% 0.012 70)",
+          "oklch(62% 0.012 70)",
+          "oklch(76% 0.01 70)",
+          "oklch(88% 0.006 70)",
+          "oklch(95% 0.003 70)"
+        ]
+      },
+      "live": {
+        "role": "neutral",
+        "displayName": "Live Green",
+        "canonical": "oklch(52% 0.12 155)",
+        "dark": "oklch(76% 0.13 155)",
+        "tonalRamp": [
+          "oklch(15% 0.042 155)",
+          "oklch(25% 0.072 155)",
+          "oklch(35% 0.102 155)",
+          "oklch(48% 0.12 155)",
+          "oklch(62% 0.12 155)",
+          "oklch(76% 0.096 155)",
+          "oklch(88% 0.06 155)",
+          "oklch(95% 0.03 155)"
+        ]
+      },
+      "et": {
+        "role": "tertiary",
+        "displayName": "Sõnaveeb Blue",
+        "canonical": "#2f5bd3",
+        "tonalRamp": [
+          "oklch(15% 0.059 265)",
+          "oklch(25% 0.102 265)",
+          "oklch(35% 0.145 265)",
+          "oklch(48% 0.17 265)",
+          "oklch(62% 0.17 265)",
+          "oklch(76% 0.136 265)",
+          "oklch(88% 0.085 265)",
+          "oklch(95% 0.043 265)"
+        ]
+      },
+      "ja": {
+        "role": "tertiary",
+        "displayName": "JMdict Red",
+        "canonical": "#d4462b",
+        "tonalRamp": [
+          "oklch(15% 0.063 35)",
+          "oklch(25% 0.108 35)",
+          "oklch(35% 0.153 35)",
+          "oklch(48% 0.18 35)",
+          "oklch(62% 0.18 35)",
+          "oklch(76% 0.144 35)",
+          "oklch(88% 0.09 35)",
+          "oklch(95% 0.045 35)"
+        ]
+      },
+      "pl": {
+        "role": "tertiary",
+        "displayName": "Wikisłownik Violet",
+        "canonical": "#7a4cc0",
+        "tonalRamp": [
+          "oklch(15% 0.056 300)",
+          "oklch(25% 0.096 300)",
+          "oklch(35% 0.136 300)",
+          "oklch(48% 0.16 300)",
+          "oklch(62% 0.16 300)",
+          "oklch(76% 0.128 300)",
+          "oklch(88% 0.08 300)",
+          "oklch(95% 0.04 300)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home and 404 h1."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section h2 and the example answer headword."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Dictionary names in the list, docs h2, client headings."
+      },
+      "title-sm": {
+        "displayName": "Title small",
+        "purpose": "Step h3, Lymi callout title, trust terms."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The sentence under an h1, max 40rem, ink-2."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Buttons, nav, tables."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chips, captions, snippet headers, fine print."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "URLs, code, tool names, credit lines."
+      }
+    },
+    "shadows": [
+      {
+        "name": "setup-lift",
+        "value": "0 1px 2px rgb(36 33 30 / 0.04), 0 12px 32px -20px rgb(36 33 30 / 0.18)",
+        "purpose": "The setup card on a dictionary page only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Default easing: width morph, panel fade, flag retreat, press scale."
+      },
+      {
+        "name": "ease-settle",
+        "value": "linear(0, 0.22 8%, 0.62 18%, 0.92 28%, 1.06 38%, 1.09 45%, 1.05 56%, 1.01 68%, 0.995 80%, 1)",
+        "purpose": "Slight overshoot: tab flag drop, check icon arrival, ribbon dip."
+      },
+      {
+        "name": "fast",
+        "value": "140ms",
+        "purpose": "Hover colour and border changes, press scale."
+      },
+      {
+        "name": "medium",
+        "value": "240ms",
+        "purpose": "Copy button background and width, panel fade, flag retreat."
+      },
+      {
+        "name": "slow",
+        "value": "420ms",
+        "purpose": "Settle-curve moves: flag drop, check icon, ribbon dip."
+      },
+      {
+        "name": "copy-reset",
+        "value": "1800ms",
+        "purpose": "Copy button returns to idle."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition-duration and animation-duration 0.01ms",
+        "purpose": "Collapses every motion under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "440px"
+      },
+      {
+        "name": "sm",
+        "value": "560px"
+      },
+      {
+        "name": "md",
+        "value": "640px"
+      },
+      {
+        "name": "footer",
+        "value": "760px"
+      },
+      {
+        "name": "callout",
+        "value": "820px"
+      },
+      {
+        "name": "lg",
+        "value": "860px"
+      },
+      {
+        "name": "dictionary-page",
+        "value": "920px"
+      }
+    ],
+    "layout": {
+      "page": "1120px",
+      "gutter": "clamp(1rem, 0.5rem + 2.5vw, 2.5rem)",
+      "docsSidebar": "13rem",
+      "docsArticle": "44rem (52rem wide)"
+    },
+    "selectedFlag": {
+      "size": "0.55rem × 0.8rem",
+      "clipPath": "polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%)",
+      "position": "top 0, right 0.55–0.6rem",
+      "color": "var(--ribbon)"
+    },
+    "ogImages": {
+      "path": "public/og",
+      "size": "1200×630",
+      "source": "rendered from HTML",
+      "files": ["home.png", "et.png", "ja.png", "pl.png"],
+      "rule": "Regenerate when a dictionary is added."
+    }
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default action: surface fill, strong hairline border.",
+      "html": "<a class=\"ds-btn\" href=\"#\">Add Lymi to your assistant</a>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; justify-content:center; gap:0.5rem; height:2.625rem; padding:0 1rem; border-radius:10px; border:1px solid var(--rule-strong, oklch(84% 0.007 75)); background:var(--surface, #fff); color:var(--ink, oklch(23.5% 0.008 60)); font-family:'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif; font-size:0.9375rem; font-weight:650; cursor:pointer; transition:background-color 140ms ease, border-color 140ms ease, transform 140ms cubic-bezier(0.22,1,0.36,1); text-decoration:none; } .ds-btn:hover { border-color:var(--ink-3, oklch(51% 0.01 60)); } .ds-btn:active { transform:scale(0.97); } .ds-btn:focus-visible { outline:2px solid var(--ink, oklch(23.5% 0.008 60)); outline-offset:3px; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one pressable action on a row or page. Amber.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"8.5\" y=\"8.5\" width=\"11\" height=\"11\" rx=\"2.5\"/><path d=\"M15.5 5.5v-.5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h.5\"/></svg>Copy URL</button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:0.5rem; height:2.625rem; padding:0 1rem; border-radius:10px; border:1px solid var(--rule-strong, oklch(84% 0.007 75)); background:var(--surface, #fff); color:var(--ink, oklch(23.5% 0.008 60)); font-family:'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif; font-size:0.9375rem; font-weight:650; cursor:pointer; transition:background-color 140ms ease, border-color 140ms ease, transform 140ms cubic-bezier(0.22,1,0.36,1); background:var(--ribbon, #f0b443); border-color:transparent; color:var(--on-ribbon, #24211e); } .ds-btn-primary:hover { background:var(--ribbon-hover, #e8a62c); } .ds-btn-primary:active { transform:scale(0.97); } .ds-btn-primary:focus-visible { outline:2px solid var(--ink, oklch(23.5% 0.008 60)); outline-offset:3px; }"
+    },
+    {
+      "name": "Copy Button, copied",
+      "kind": "button",
+      "refersTo": "copy-button-done",
+      "description": "State after a successful copy: tile background, white label, amber check. Resets after 1.8s.",
+      "html": "<button class=\"ds-copy-done\" type=\"button\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#f0b443\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></svg>Copied</button>",
+      "css": ".ds-copy-done { display:inline-flex; align-items:center; justify-content:center; gap:0.5rem; height:2.625rem; padding:0 1rem; border-radius:10px; border:1px solid var(--rule-strong, oklch(84% 0.007 75)); background:var(--surface, #fff); color:var(--ink, oklch(23.5% 0.008 60)); font-family:'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif; font-size:0.9375rem; font-weight:650; cursor:pointer; transition:background-color 140ms ease, border-color 140ms ease, transform 140ms cubic-bezier(0.22,1,0.36,1); background:var(--tile, #24211e); border-color:var(--tile, #24211e); color:#fff; transition:background-color 240ms ease, color 240ms ease, width 240ms cubic-bezier(0.22,1,0.36,1); } .ds-copy-done:focus-visible { outline:2px solid var(--ink, oklch(23.5% 0.008 60)); outline-offset:3px; }"
+    },
+    {
+      "name": "URL Field",
+      "kind": "input",
+      "refersTo": "url-field",
+      "description": "Server URL in mono with a Copy URL button nested inside.",
+      "html": "<div class=\"ds-field\"><code>https://dict.lymi.app/sonaveeb/mcp</code><button class=\"ds-field-btn\" type=\"button\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"8.5\" y=\"8.5\" width=\"11\" height=\"11\" rx=\"2.5\"/><path d=\"M15.5 5.5v-.5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h.5\"/></svg>Copy URL</button></div>",
+      "css": ".ds-field { display:flex; align-items:center; justify-content:space-between; gap:0.75rem; padding:0.25rem 0.25rem 0.25rem 1rem; border:1px solid var(--rule-strong, oklch(84% 0.007 75)); border-radius:14px; background:var(--ground, oklch(98.9% 0.002 85)); max-width:32rem; } .ds-field code { font-family:'Atkinson Hyperlegible Mono', ui-monospace, monospace; font-size:0.9375rem; color:var(--ink, oklch(23.5% 0.008 60)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ds-field-btn { display:inline-flex; align-items:center; justify-content:center; gap:0.5rem; height:2.625rem; padding:0 1rem; border-radius:10px; border:1px solid var(--rule-strong, oklch(84% 0.007 75)); background:var(--surface, #fff); color:var(--ink, oklch(23.5% 0.008 60)); font-family:'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif; font-size:0.9375rem; font-weight:650; cursor:pointer; transition:background-color 140ms ease, border-color 140ms ease, transform 140ms cubic-bezier(0.22,1,0.36,1); background:var(--ribbon, #f0b443); border-color:transparent; color:var(--on-ribbon, #24211e); } .ds-field-btn:hover { background:var(--ribbon-hover, #e8a62c); } .ds-field-btn:focus-visible { outline:2px solid var(--ink, oklch(23.5% 0.008 60)); outline-offset:3px; }"
+    },
+    {
+      "name": "Assistant Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Assistant picker. Selected tab gets an ink border and the notched amber flag, which drops in on the settle curve.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Claude<span class=\"ds-flag\"></span></button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">ChatGPT<span class=\"ds-flag\"></span></button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">VS Code<span class=\"ds-flag\"></span></button></div>",
+      "css": ".ds-tabs { display:flex; flex-wrap:wrap; gap:0.5rem; } .ds-tab { position:relative; display:inline-flex; align-items:center; gap:0.5rem; height:2.5rem; padding:0 1.5rem 0 0.75rem; border:1px solid var(--rule, oklch(91.5% 0.005 80)); border-radius:10px; background:var(--ground, oklch(98.9% 0.002 85)); color:var(--ink-2, oklch(39% 0.009 60)); font-family:'Atkinson Hyperlegible Next', ui-sans-serif, sans-serif; font-size:0.9375rem; font-weight:650; cursor:pointer; overflow:hidden; transition:border-color 140ms ease, color 140ms ease; } .ds-tab:hover { border-color:var(--rule-strong, oklch(84% 0.007 75)); color:var(--ink, oklch(23.5% 0.008 60)); } .ds-tab:focus-visible { outline:2px solid var(--ink, oklch(23.5% 0.008 60)); outline-offset:3px; } .ds-tab[aria-selected=\"true\"] { border-color:var(--ink, oklch(23.5% 0.008 60)); background:var(--surface, #fff); color:var(--ink, oklch(23.5% 0.008 60)); } .ds-flag { position:absolute; top:0; right:0.6rem; width:0.55rem; height:0.8rem; background:var(--ribbon, #f0b443); clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%); transform:translateY(-110%); transition:transform 240ms cubic-bezier(0.22,1,0.36,1); } .ds-tab[aria-selected=\"true\"] .ds-flag { transform:none; transition:transform 420ms linear(0, 0.22 8%, 0.62 18%, 0.92 28%, 1.06 38%, 1.09 45%, 1.05 56%, 1.01 68%, 0.995 80%, 1); }"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Pill with a status dot: green halo for live or available, muted for soon or planned.",
+      "html": "<span class=\"ds-chip\"><span class=\"ds-dot\"></span>Live, early access</span> <span class=\"ds-chip ds-soon\"><span class=\"ds-dot\"></span>Coming soon</span>",
+      "css": ".ds-chip { display:inline-flex; align-items:center; gap:0.4em; height:1.75rem; padding:0 0.65rem; border-radius:999px; border:1px solid var(--rule, oklch(91.5% 0.005 80)); background:var(--surface, #fff); color:var(--ink-2, oklch(39% 0.009 60)); font-family:'Atkinson Hyperlegible Next', sans-serif; font-size:0.8125rem; font-weight:600; } .ds-dot { width:0.5rem; height:0.5rem; border-radius:50%; background:var(--live, oklch(52% 0.12 155)); box-shadow:0 0 0 3px color-mix(in oklch, var(--live, oklch(52% 0.12 155)) 18%, transparent); } .ds-soon .ds-dot { background:var(--ink-3, oklch(51% 0.01 60)); box-shadow:none; }"
+    },
+    {
+      "name": "Setup Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The one lifted card: the working area of a dictionary page.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-step\"><span class=\"ds-n\">1</span>Copy the server URL</p><p class=\"ds-text\">Then open <b>Settings</b> and choose <b>Connectors</b>.</p></div>",
+      "css": ".ds-card { display:grid; gap:1rem; padding:2rem; border:1px solid var(--rule, oklch(91.5% 0.005 80)); border-radius:16px; background:var(--surface, #fff); box-shadow:0 1px 2px rgb(36 33 30 / 0.04), 0 12px 32px -20px rgb(36 33 30 / 0.18); font-family:'Atkinson Hyperlegible Next', sans-serif; color:var(--ink-2, oklch(39% 0.009 60)); max-width:32rem; } .ds-step { display:flex; align-items:center; gap:0.75rem; margin:0; font-weight:700; color:var(--ink, oklch(23.5% 0.008 60)); } .ds-n { display:grid; place-items:center; width:1.5rem; height:1.5rem; border-radius:50%; background:var(--ink, oklch(23.5% 0.008 60)); color:var(--ground, oklch(98.9% 0.002 85)); font-size:0.8125rem; font-weight:750; } .ds-text { margin:0; } .ds-text b { font-weight:650; color:var(--ink, oklch(23.5% 0.008 60)); }"
+    },
+    {
+      "name": "Dictionary Mark",
+      "kind": "custom",
+      "description": "Dictionary colour tile, white glyph, amber ribbon that dips 4px on hover.",
+      "html": "<a class=\"ds-mark-link\" href=\"#\"><svg class=\"ds-mark\" viewBox=\"0 0 64 64\" width=\"52\" height=\"52\" role=\"img\" aria-label=\"Sõnaveeb mark\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#2f5bd3\"/><text x=\"27\" y=\"49\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"42\" font-weight=\"700\" font-family=\"Atkinson Hyperlegible Next, sans-serif\">õ</text><path class=\"ds-ribbon\" d=\"M42 -4h11v26l-5.5-4.6L42 22z\" fill=\"#F0B443\"/></svg>Sõnaveeb</a>",
+      "css": ".ds-mark-link { display:inline-flex; align-items:center; gap:1rem; font-family:'Atkinson Hyperlegible Next', sans-serif; font-size:1.625rem; font-weight:750; letter-spacing:-0.015em; color:var(--ink, oklch(23.5% 0.008 60)); text-decoration:none; } .ds-mark { overflow:hidden; } .ds-ribbon { transition:transform 420ms linear(0, 0.22 8%, 0.62 18%, 0.92 28%, 1.06 38%, 1.09 45%, 1.05 56%, 1.01 68%, 0.995 80%, 1); } .ds-mark-link:hover .ds-ribbon { transform:translateY(4px); } .ds-mark-link:focus-visible { outline:2px solid var(--ink, oklch(23.5% 0.008 60)); outline-offset:3px; border-radius:4px; }"
+    },
+    {
+      "name": "Header Nav Link",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Text links in the header and docs sidebar; sunken fill on hover. Sidebar current page adds the amber flag.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">Dictionaries</a><a href=\"#\" aria-current=\"page\">Docs</a></nav>",
+      "css": ".ds-nav { display:flex; gap:0.25rem; } .ds-nav a { position:relative; display:inline-flex; align-items:center; height:2.5rem; padding:0 1.25rem 0 0.75rem; border-radius:10px; color:var(--ink-2, oklch(39% 0.009 60)); font-family:'Atkinson Hyperlegible Next', sans-serif; font-size:0.9375rem; font-weight:600; text-decoration:none; transition:background-color 140ms ease, color 140ms ease; } .ds-nav a:hover { background:var(--sunken, oklch(96.4% 0.004 80)); color:var(--ink, oklch(23.5% 0.008 60)); } .ds-nav a[aria-current=\"page\"] { background:var(--sunken, oklch(96.4% 0.004 80)); color:var(--ink, oklch(23.5% 0.008 60)); } .ds-nav a[aria-current=\"page\"]::after { content:''; position:absolute; top:0; right:0.6rem; width:0.55rem; height:0.8rem; background:var(--ribbon, #f0b443); clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%); } .ds-nav a:focus-visible { outline:2px solid var(--ink, oklch(23.5% 0.008 60)); outline-offset:3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Bookmarked Reference",
+    "overview": "A precise reference tool, not a themed site. Near-white ground, warm near-black ink, hairline rules, one typeface family. Identity lives in the marks (a rounded tile with an amber bookmark ribbon) and in a few exact details: the notched amber flag that marks a selection, the Copy button that turns into a dark tile with an amber check, the ribbon that dips when you point at a mark.\n\nPages are lists and plain sections, left-aligned, read top to bottom. The home page's main object is the dictionary list, directly under a two-line headline. Every dictionary page, setup step and home row is built from one catalog (`src/data/catalog.ts`); there is no per-dictionary layout.\n\nCopy is plain and literal. It states limits as facts (ChatGPT custom connectors need a Pro, Business, Enterprise or Edu plan), never sells.",
+    "keyCharacteristics": [
+      "Flat, hairline-ruled, tonal layering; one shadowed card (setup).",
+      "One accent, amber, reserved for what you can press or what is selected.",
+      "One colour per dictionary, used only on its mark.",
+      "Atkinson Hyperlegible Next for all text, its Mono for URLs and code.",
+      "Motion only where an action happens, and none under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The Pressable Amber Rule",
+        "body": "Amber appears only on things you can press or that are selected, plus the ribbon inside each mark. Never on headings, rules, backgrounds, icons or decorative shapes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Own Colour Rule",
+        "body": "A dictionary's colour appears only on its mark. Adding a dictionary means one colour token in `global.css` named by its slug (the mark reads `var(--<slug>)`) and one catalog entry in `src/data/catalog.ts`; the catalog builds its page, setup steps and home row.",
+        "section": "colors"
+      },
+      {
+        "name": "The Bold Menu Rule",
+        "body": "A menu or button name inside a setup step is bold body text (`.ui`, weight 650, `ink`, no wrap), written `**Settings**` in `clients.ts`. Not a keycap, not a chip, not code.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Lift Rule",
+        "body": "Only the setup card casts a shadow. Other cards use a `rule` border on `surface`.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use amber only for a pressable control (primary button), a selection (the notched flag), the copied check, and the ribbon in a mark.",
+      "Do mark every selected state with the notched amber flag at the control's top-right.",
+      "Do write menu names in setup steps as bold `.ui` text.",
+      "Do add a dictionary through a colour token plus a catalog entry, and let the catalog build its page, steps and home row.",
+      "Do keep motion to the copy-button morph, the tab flag drop on the settle curve (`--ease-settle`), the panel fade only after the user switches tabs, and the 4px ribbon dip on mark hover. Small state feedback already in the build (0.97 press scale, 3px arrow nudge, FAQ plus turning 45°) stays that small.",
+      "Do collapse all motion under `prefers-reduced-motion` (global 0.01ms rule).",
+      "Do carry `lang` on Estonian, Japanese and Polish text.",
+      "Do state plan limits plainly (ChatGPT custom connectors need Pro, Business, Enterprise or Edu).",
+      "Do regenerate the static 1200×630 OG images in `public/og` (rendered from HTML, one per dictionary plus home) when a dictionary is added."
+    ],
+    "donts": [
+      "Don't put amber on headings, rules, backgrounds or decoration.",
+      "Don't use a dictionary's colour anywhere but its mark.",
+      "Don't mark selection or emphasis with a side bar (an accent stripe on the left or right edge).",
+      "Don't add kicker or eyebrow labels above headings.",
+      "Don't style menu names or shortcuts as keycaps.",
+      "Don't add shadows beyond the setup card.",
+      "Don't add motion beyond the list above, or animate panels on first load.",
+      "Don't use EKI's, EDRDG's or Wikimedia's logos; each dictionary gets its own mark.",
+      "Don't write marketing copy, or invent users, numbers or answers."
+    ]
+  }
+}

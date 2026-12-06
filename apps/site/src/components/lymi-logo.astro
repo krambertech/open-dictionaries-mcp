@@ -1,0 +1,19 @@
+---
+interface Props {
+  height?: number;
+}
+const { height = 24 } = Astro.props;
+const width = Math.round((height * 202) / 100);
+---
+
+<picture>
+  <source srcset="/marks/lymi/lockup-dark.svg" media="(prefers-color-scheme: dark)" />
+  <img src="/marks/lymi/lockup-light.svg" alt="Lymi" width={width} height={height} />
+</picture>
+
+<style>
+  picture,
+  img {
+    display: block;
+  }
+</style>

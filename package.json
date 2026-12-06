@@ -5,13 +5,13 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter @open-dictionaries/worker dev",
+    "dev": "pnpm build && pnpm --filter @open-dictionaries/worker dev",
     "check": "oxfmt --check . && oxlint . && node scripts/check-agent-docs.mjs",
     "fix": "oxfmt . && oxlint --fix .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test && node --test 'scripts/*.test.mjs' 'tools/oxlint-plugin/rules/*.test.mjs'",
     "test:contract": "pnpm -r test:contract",
-    "deploy:check": "pnpm --filter @open-dictionaries/worker deploy:check",
+    "deploy:check": "pnpm build && pnpm --filter @open-dictionaries/worker deploy:check",
     "verify": "pnpm check && pnpm typecheck && pnpm test && pnpm deploy:check",
     "fixtures:record": "node scripts/record-fixtures.mjs",
     "pr:check": "node scripts/check-pr.mjs",
@@ -31,11 +31,15 @@
     "fixtures:record:wiktionary": "node scripts/record-wiktionary-fixtures.mjs",
     "wiktionary:build": "node scripts/build-wiktionary.mjs",
     "wiktionary:load": "node scripts/load-wiktionary.mjs",
-    "icons:build": "node scripts/build-icons.mjs"
+    "icons:build": "node scripts/build-icons.mjs",
+    "og:build": "node scripts/build-og.mjs",
+    "build": "pnpm --filter @open-dictionaries/site build",
+    "site": "pnpm --filter @open-dictionaries/site dev"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.4.0",
     "@oxlint/plugins": "1.96.0",
+    "fontkitten": "1.0.3",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "typescript": "7.0.2"

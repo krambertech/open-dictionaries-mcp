@@ -7,6 +7,12 @@
       "runtimeArgs": ["--filter", "@open-dictionaries/worker", "dev", "--port", "8787"],
       "port": 8787,
       "autoPort": true
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@open-dictionaries/site", "dev", "--port", "4321"],
+      "port": 4321
     }
   ]
 }

@@ -1,0 +1,573 @@
+---
+import DictionaryMark from "../components/dictionary-mark.astro";
+import LymiCallout from "../components/lymi-callout.astro";
+import Setup from "../components/setup.astro";
+import Base from "../layouts/base.astro";
+import {
+  DICTIONARIES,
+  type Dictionary,
+  LOOKUPS_PER_MINUTE,
+  LYMI,
+  REPOSITORY_URL,
+  SITE_ORIGIN,
+  endpointUrl,
+  isLive,
+} from "../data/catalog";
+
+export function getStaticPaths() {
+  return DICTIONARIES.map((dictionary) => ({ params: { slug: dictionary.slug }, props: { dictionary } }));
+}
+
+interface Props {
+  dictionary: Dictionary;
+}
+const { dictionary } = Astro.props;
+const live = isLive(dictionary);
+const url = endpointUrl(dictionary);
+const others = DICTIONARIES.filter((other) => other.slug !== dictionary.slug);
+const lang = dictionary.lang;
+
+const questions = [
+  {
+    question: `What is the ${dictionary.name} MCP server?`,
+    answer: `A remote MCP server that ${live ? "lets" : "will let"} Claude, ChatGPT and other AI assistants look words up in ${dictionary.name}. You add its URL to your assistant once. After that, when you ask about a ${dictionary.language.english} word, the assistant looks it up and answers from the entry, with ${dictionary.name}'s credit.`,
+  },
+  ...dictionary.questions,
+  {
+    question: `Is the ${dictionary.name} MCP server free?`,
+    answer: "Yes. There is no account, no API key and no payment. The server is public and read-only.",
+  },
+  {
+    question: "Which assistants can use it?",
+    answer:
+      "Any client that supports remote MCP servers over Streamable HTTP: Claude, ChatGPT, Claude Code, VS Code, Grok, Codex, Gemini CLI and others. In ChatGPT, custom connectors need a Pro, Business, Enterprise or Edu plan.",
+  },
+  {
+    question: "How many lookups can I make?",
+    answer: `Each IP address can make ${LOOKUPS_PER_MINUTE} lookups a minute. Answers are cached for up to 7 days.`,
+  },
+];
+
+const structuredData = [
+  {
+    "@type": "SoftwareApplication",
+    name: `${dictionary.name} MCP server`,
+    applicationCategory: "ReferenceApplication",
+    operatingSystem: "Any",
+    url: `${SITE_ORIGIN}/${dictionary.slug}`,
+    description: dictionary.searchDescription,
+    inLanguage: dictionary.lang,
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+    license: "https://opensource.org/license/mit",
+    codeRepository: REPOSITORY_URL,
+    publisher: { "@id": `${LYMI.url}/#organization` },
+    isBasedOn: {
+      "@type": "Dataset",
+      name: dictionary.dataset,
+      url: dictionary.sourceUrl,
+      license: dictionary.license.url,
+      creator: { "@type": "Organization", name: dictionary.publisher.name, url: dictionary.publisher.url },
+    },
+  },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Dictionaries", item: `${SITE_ORIGIN}/` },
+      { "@type": "ListItem", position: 2, name: dictionary.name, item: `${SITE_ORIGIN}/${dictionary.slug}` },
+    ],
+  },
+  {
+    "@type": "FAQPage",
+    mainEntity: questions.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  },
+];
+---
+
+<Base
+  title={dictionary.searchTitle}
+  description={dictionary.searchDescription}
+  image={`/og/${dictionary.slug}.png`}
+  current="dictionaries"
+  structuredData={structuredData}
+>
+  <div class="hero-band">
+    <nav class="wrap crumbs" aria-label="Breadcrumb">
+      <a href="/#dictionaries">Dictionaries</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{dictionary.name}</span>
+    </nav>
+    <div class="wrap hero" style={`--tone: var(--${dictionary.slug})`}>
+      <span class="hero-letter" aria-hidden="true" lang={lang}>{dictionary.glyph}</span>
+      <header class="intro">
+        <DictionaryMark dictionary={dictionary} size={72} />
+        <h1>
+          {dictionary.name}
+          <span class="kind">{dictionary.language.english} dictionary MCP server for your AI assistant</span>
+        </h1>
+        <p class="native" lang={lang}>{dictionary.nativeLine}</p>
+        <p class="summary">{dictionary.summary}</p>
+        <ul class="chips" aria-label="At a glance">
+          <li class:list={["chip", !live && "soon"]}><span class="dot"></span>{live ? "Live, early access" : "Coming soon"}</li>
+          <li class="chip">No sign-in</li>
+          <li class="chip">{dictionary.license.name}</li>
+        </ul>
+      </header>
+    </div>
+  </div>
+  <div class="wrap">
+    <section class="setup-area" aria-labelledby="setup-title">
+      <div class="section-head">
+        <h2 id="setup-title">Set up</h2>
+      </div>
+      {
+        live ? (
+          <Setup dictionary={dictionary} />
+        ) : (
+          <div class="soon-card">
+            <p class="soon-title">{dictionary.name} is almost ready</p>
+            <p>
+              It will live at <code>{url}</code>. The setup steps will appear here once it is
+              live.
+            </p>
+            <a class="button" href={`${REPOSITORY_URL}/pulls`}>Follow progress on GitHub</a>
+          </div>
+        )
+      }
+    </section>
+
+    <section class="section" aria-labelledby="good-title">
+      <div class="section-head">
+        <h2 id="good-title">Example questions</h2>
+        <p>Ask in your own words. Your assistant looks the word up in {dictionary.name} when it needs to.</p>
+      </div>
+      <ul class="prompts" lang={lang === "ja" ? undefined : "en"}>
+        {dictionary.prompts.map((prompt) => <li>{prompt}</li>)}
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="tools-title">
+      <div class="section-head">
+        <h2 id="tools-title">Tools</h2>
+        <p>
+          Read-only MCP tools over Streamable HTTP. Your assistant decides when to call them.{" "}
+          <a href="/docs/tools">Tool reference</a>
+        </p>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Input</th><th scope="col">Status</th></tr>
+          </thead>
+          <tbody>
+            {
+              dictionary.tools.map((tool) => (
+                <tr>
+                  <th scope="row"><code>{tool.name}</code></th>
+                  <td>{tool.does}</td>
+                  <td>{tool.input.map((input) => <code class="input">{input}</code>)}</td>
+                  <td>
+                    <span class:list={["chip", !(live && tool.available) && "soon"]}>
+                      <span class="dot" />
+                      {!tool.available ? "Planned" : live ? "Available" : "Coming soon"}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section credit" aria-labelledby="credit-title">
+      <div class="section-head">
+        <h2 id="credit-title">Data and credit</h2>
+        <p>The dictionary belongs to its publisher. This server passes it on under its license.</p>
+      </div>
+      <dl class="facts">
+          <div><dt>Dictionary</dt><dd><a href={dictionary.sourceUrl}>{dictionary.name}</a></dd></div>
+          <div><dt>Publisher</dt><dd><a href={dictionary.publisher.url}>{dictionary.publisher.name}</a></dd></div>
+          <div><dt>Dataset</dt><dd>{dictionary.dataset}</dd></div>
+          <div><dt>Access</dt><dd>{dictionary.access}</dd></div>
+          <div><dt>License</dt><dd><a href={dictionary.license.url}>{dictionary.license.name}</a></dd></div>
+      </dl>
+      {dictionary.notice && <p class="credit-note">{dictionary.notice}</p>}
+      <p class="credit-note">
+        Every answer ends with a credit line. The credit line and what this server changes are in{" "}
+        <a href={`/docs/data#${dictionary.name.toLowerCase()}`}>Data and licenses</a>.
+      </p>
+    </section>
+
+    <section class="section" aria-labelledby="faq-title">
+      <div class="section-head">
+        <h2 id="faq-title">Questions</h2>
+      </div>
+      <div class="faq">
+        {
+          questions.map((item) => (
+            <details>
+              <summary>
+                {item.question}
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </summary>
+              <p>{item.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+
+    <section class="section" aria-labelledby="others-title">
+      <div class="section-head"><h2 id="others-title">Other dictionaries</h2></div>
+      <ul class="others">
+        {
+          others.map((other) => (
+            <li>
+              <a href={`/${other.slug}`}>
+                <DictionaryMark dictionary={other} size={40} />
+                <span>
+                  <b>{other.name}</b>
+                  <span>{other.language.english}{!isLive(other) && " · coming soon"}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+  <LymiCallout dictionary={dictionary} />
+</Base>
+
+
+<style>
+  .crumbs {
+    display: flex;
+    gap: var(--space-2);
+    padding-top: var(--space-5);
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+  }
+
+  .crumbs a {
+    color: var(--ink-2);
+  }
+
+  .hero-band {
+    overflow: clip;
+  }
+
+  .hero {
+    position: relative;
+    isolation: isolate;
+    padding-top: var(--space-6);
+  }
+
+  .hero-letter {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    right: -0.04em;
+    translate: 0 -46%;
+    font-size: clamp(20rem, 10rem + 18vw, 32rem);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--tone);
+    opacity: 0.16;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .hero-letter:is(:lang(ja), :lang(zh)) {
+    font-size: clamp(15rem, 8rem + 14vw, 24rem);
+    font-weight: 700;
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 44rem;
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+  @media (prefers-color-scheme: dark) {
+    .hero-letter {
+      opacity: 0.34;
+    }
+  }
+
+  @media (max-width: 959px) {
+    .hero-letter {
+      top: -0.05em;
+      right: -0.22em;
+      translate: none;
+      font-size: clamp(14rem, 8rem + 24vw, 22rem);
+    }
+
+    .hero-letter:is(:lang(ja), :lang(zh)) {
+      top: 0.1em;
+      right: -0.15em;
+      font-size: clamp(10rem, 6rem + 16vw, 15rem);
+    }
+  }
+
+  .setup-area {
+    max-width: 58rem;
+    padding-top: calc(var(--space-7) + var(--space-6));
+  }
+
+  .intro :global(.mark) {
+    margin-bottom: var(--space-2);
+  }
+
+  h1 {
+    display: grid;
+    gap: var(--space-2);
+    font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+    font-weight: 780;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .kind {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    line-height: 1.3;
+    color: var(--ink-2);
+  }
+
+  .native {
+    color: var(--ink-3);
+  }
+
+  .summary {
+    color: var(--ink-2);
+  }
+
+  .chips {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .soon-card {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    padding: var(--space-6);
+    border: 1.5px dashed var(--rule-strong);
+    border-radius: var(--radius-lg);
+    color: var(--ink-2);
+  }
+
+  .soon-title {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .prompts {
+    max-width: 44rem;
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .prompts li {
+    color: var(--ink-2);
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  th,
+  td {
+    text-align: left;
+    vertical-align: top;
+    padding: var(--space-4) var(--space-4) var(--space-4) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  thead th {
+    padding-block: var(--space-2);
+    color: var(--ink-3);
+    font-weight: 650;
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+
+  .input {
+    display: inline-block;
+    margin: 0 var(--space-1) var(--space-1) 0;
+    padding: 0.05em 0.4em;
+    border-radius: 5px;
+    background: var(--sunken);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-2) var(--space-3);
+      padding-block: var(--space-4);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    tbody :is(th, td) {
+      padding: 0;
+      border: 0;
+    }
+
+    tbody td {
+      grid-column: 1 / -1;
+    }
+
+    tbody td:last-child {
+      grid-row: 1;
+      grid-column: 2;
+    }
+  }
+
+  .facts div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-block: var(--space-2);
+  }
+
+  .facts dt {
+    color: var(--ink-3);
+  }
+
+  .facts {
+    max-width: 44rem;
+  }
+
+  .credit-note {
+    max-width: 44rem;
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+
+  .faq {
+    max-width: 48rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  details {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary .icon {
+    color: var(--ink-3);
+    transition: transform var(--medium) var(--ease-out);
+  }
+
+  details[open] summary .icon {
+    transform: rotate(45deg);
+  }
+
+  details p {
+    padding-bottom: var(--space-4);
+    color: var(--ink-2);
+    max-width: 42rem;
+  }
+
+  .others {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .others a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-5) var(--space-3) var(--space-3);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    text-decoration: none;
+    transition: border-color var(--fast) ease;
+  }
+
+  .others a:hover {
+    border-color: var(--rule-strong);
+  }
+
+  .others a > span {
+    display: grid;
+    line-height: 1.3;
+  }
+
+  .others a > span span {
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+  }
+
+  .others :global(.ribbon) {
+    transition: transform var(--slow) var(--ease-settle);
+  }
+
+  .others a:hover :global(.ribbon) {
+    transform: translateY(4px);
+  }
+</style>

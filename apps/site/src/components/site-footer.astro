@@ -1,0 +1,181 @@
+---
+import LymiLogo from "./lymi-logo.astro";
+import ProjectMark from "./project-mark.astro";
+import { DICTIONARIES, LYMI, REPOSITORY_URL, SUGGEST_URL, isLive } from "../data/catalog";
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="columns">
+      <div class="about">
+        <a class="brand" href="/"><ProjectMark size={26} /><span>Open Dictionaries</span></a>
+        <p>
+          Open dictionaries as MCP servers for AI assistants. Free, no account, open source under
+          the MIT license.
+        </p>
+        <p class="made">
+          <span>Made by</span>
+          <a href={LYMI.url}><LymiLogo height={22} /></a>
+        </p>
+      </div>
+      <nav aria-label="Dictionaries">
+        <h2>Dictionaries</h2>
+        <ul>
+          {
+            DICTIONARIES.map((dictionary) => (
+              <li>
+                <a href={`/${dictionary.slug}`}>{dictionary.name}</a>
+                <span> {dictionary.language.english}</span>
+                {!isLive(dictionary) && <span> · soon</span>}
+              </li>
+            ))
+          }
+          <li><a href={SUGGEST_URL}>Suggest a dictionary</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Docs">
+        <h2>Docs</h2>
+        <ul>
+          <li><a href="/docs">How it works</a></li>
+          <li><a href="/docs/connect">Connect an assistant</a></li>
+          <li><a href="/docs/tools">Tools</a></li>
+          <li><a href="/docs/data">Data and licenses</a></li>
+          <li><a href="/docs/privacy">Privacy and limits</a></li>
+          <li><a href={REPOSITORY_URL}>Source code</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="fine">
+      <p>Dictionary data belongs to its publishers and keeps their licenses.</p>
+      <ul class="credits">
+        {
+          DICTIONARIES.map((dictionary) => (
+            <li>
+              <span class="credit-name">{dictionary.name}</span>
+              <span>
+                © {dictionary.publisher.name} · <a href={dictionary.license.url}>{dictionary.license.name}</a>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      {DICTIONARIES.flatMap((dictionary) => (dictionary.notice ? [<p>{dictionary.notice}</p>] : []))}
+      <p>Open Dictionaries is independent and not affiliated with any of them.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-9);
+    padding-block: var(--space-8) var(--space-6);
+    background: var(--sunken);
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 750;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .about p {
+    margin-top: var(--space-3);
+    max-width: 22rem;
+  }
+
+  .made {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .made a {
+    display: block;
+    border-radius: var(--radius-sm);
+  }
+
+  h2 {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0;
+    margin-bottom: var(--space-3);
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  li span {
+    color: var(--ink-3);
+  }
+
+  .fine {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule);
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+    max-width: 52rem;
+  }
+
+  .credits {
+    gap: var(--space-1);
+  }
+
+  .credits li {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .credits li span {
+    color: var(--ink-3);
+  }
+
+  .credits .credit-name {
+    color: var(--ink-2);
+    font-weight: 650;
+  }
+
+  .credits a {
+    color: inherit;
+  }
+
+  @media (max-width: 560px) {
+    .credits {
+      gap: var(--space-2);
+    }
+
+    .credits li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .about {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

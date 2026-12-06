@@ -13,6 +13,7 @@ Hosted MCP servers for open dictionaries: one Cloudflare Worker, one endpoint pe
 | `packages/core` | `defineTool`, the MCP server, card primitives, `Attribution`, `Level`, the shared `Entry` | zod, the MCP server SDK |
 | `adapters/<slug>` | One source: its answer schemas, rendering and tools, or a mapping to `Entry`. `fetch` is passed in. | core, zod |
 | `apps/worker` | Routes, secrets, hosting | anything |
+| `apps/site` | The website: home, a page per dictionary, docs. Built by Astro and served by the Worker as static assets. | astro |
 
 Lint enforces the import column. When a rule blocks you, the code belongs in another layer.
 

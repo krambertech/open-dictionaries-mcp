@@ -23,7 +23,7 @@ Keep the key out of commits, issues and logs.
 1. Read [AGENTS.md](AGENTS.md) and [CODING_STANDARDS.md](CODING_STANDARDS.md). They apply to people and coding agents alike.
 2. Write a test that shows the behaviour, then the code.
 3. Run `pnpm verify`. `pnpm fix` formats and fixes what it can.
-4. To see what a client sees, start the Worker with `pnpm dev` and run `pnpm try maja`. For Japanese, run `pnpm jmdict:build` and `pnpm jmdict:load` once, then `pnpm try 食べる --url http://localhost:8787/ja/mcp`. For Chinese, run `pnpm cedict:build` and `pnpm cedict:load`, then `pnpm try 学习 --url http://localhost:8787/zh/mcp`.
+4. To see what a client sees, start the Worker with `pnpm dev` and run `pnpm try maja`. For Japanese, run `pnpm jmdict:build` and `pnpm jmdict:load` once, then `pnpm try 食べる --url http://localhost:8787/jmdict/mcp`. For Chinese, run `pnpm cedict:build` and `pnpm cedict:load`, then `pnpm try 学习 --url http://localhost:8787/cedict/mcp`.
 
 ## Open a pull request
 

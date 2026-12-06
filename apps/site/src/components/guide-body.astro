@@ -1,0 +1,128 @@
+---
+import CopyButton from "./copy-button.astro";
+import { type ClientGuide, stepHtml } from "../data/clients";
+
+interface Props {
+  guide: ClientGuide;
+}
+const { guide } = Astro.props;
+---
+
+<div class="guide">
+  <p class="note" set:html={stepHtml(guide.note)} />
+  <ol class="ui-steps">
+    {guide.steps.map((step) => (
+      <li>
+        <span set:html={stepHtml(step)} />
+      </li>
+    ))}
+  </ol>
+  {guide.snippet && (
+    <figure class="snippet">
+      <figcaption>
+        <span>{guide.snippet.label}</span>
+        <CopyButton
+          text={guide.snippet.code}
+          label="Copy"
+          variant="quiet"
+          done="Copied"
+        />
+      </figcaption>
+      <pre><code>{guide.snippet.code}</code></pre>
+    </figure>
+  )}
+  <div class="actions">
+    {guide.action && (
+      <a class="button action" href={guide.action.href} rel="noopener">
+        {guide.action.label}
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 17 17 7M8 7h9v9" />
+        </svg>
+      </a>
+    )}
+    <a class="docs" href={guide.docs}>{guide.docsLabel ?? `${guide.name} documentation`}</a>
+  </div>
+</div>
+
+<style>
+  .guide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .note {
+    color: var(--ink-2);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    padding-top: var(--space-1);
+  }
+
+  .ui-steps {
+    list-style: none;
+    padding: 0;
+    counter-reset: ui;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .ui-steps li {
+    counter-increment: ui;
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    gap: var(--space-2);
+    color: var(--ink);
+  }
+
+  .ui-steps li::before {
+    content: counter(ui) ".";
+    font-weight: 700;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-steps :global(code),
+  .note :global(code) {
+    padding: 0.05em 0.35em;
+    border-radius: 4px;
+    background: var(--surface);
+    font-size: 0.88em;
+    white-space: nowrap;
+  }
+
+  .snippet {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .snippet figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--text-xs);
+    font-weight: 650;
+    color: var(--ink-3);
+  }
+
+  .snippet pre {
+    padding: var(--space-4);
+    overflow-x: auto;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+
+  .docs {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+</style>

@@ -10,7 +10,7 @@ Every dictionary served here has a license that allows hosted, commercial reuse 
 | Dataset | EKI ühendsõnastik, dataset code `eki`; word forms from EKI eesti keele morfoloogiline andmebaas; collocations from Eesti keele naabersõnade sõnastik 2019 |
 | Access | Ekilex API, `https://ekilex.ee`, with a free personal API key |
 | License | CC BY 4.0, commercial use allowed ([Sõnaveeb terms](https://sonaveeb.ee/regulations)) |
-| Endpoint | `/et/mcp` |
+| Endpoint | `/sonaveeb/mcp` (and `/et/mcp`, its first address) |
 
 **Credit line.** Each tool answer ends with: `Source: <dataset>, Eesti Keele Instituut, via Sõnaveeb and Ekilex. CC BY 4.0. <link to the word> (retrieved <date>)`. The dataset is the one the answer comes from: EKI ühendsõnastik 2026 for `lookup_word` and `get_related_words`, EKI eesti keele morfoloogiline andmebaas for `get_word_forms`, and Eesti keele naabersõnade sõnastik 2019 for `get_collocations`. `renderSource` in [packages/core/src/render.ts](../packages/core/src/render.ts) writes it from the answer's `Attribution`.
 
@@ -35,7 +35,7 @@ Every dictionary served here has a license that allows hosted, commercial reuse 
 | Dataset | JMdict_e, the Japanese–English part of JMdict |
 | Access | Bulk download, `https://www.edrdg.org/pub/Nihongo/JMdict_e.gz`, rebuilt daily by EDRDG |
 | License | CC BY-SA 4.0, commercial use allowed ([EDRDG licence statement](https://www.edrdg.org/edrdg/licence.html), read 2026-12-06) |
-| Endpoint | `/ja/mcp` |
+| Endpoint | `/jmdict/mcp` |
 
 **What the licence asks.** Read on 2026-12-06 from EDRDG's own page:
 
@@ -67,7 +67,7 @@ Every dictionary served here has a license that allows hosted, commercial reuse 
 | Dataset | KANJIDIC2, 13,108 kanji from JIS X 0208, JIS X 0212 and JIS X 0213 |
 | Access | Bulk download, `https://www.edrdg.org/kanjidic/kanjidic2.xml.gz`, 1.5 MB, rebuilt daily by EDRDG |
 | License | CC BY-SA 4.0, commercial use allowed ([EDRDG licence statement](https://www.edrdg.org/edrdg/licence.html), read 2026-12-06), with the special conditions in its section 8 |
-| Endpoint | `/ja/mcp`, tool `lookup_kanji` |
+| Endpoint | `/jmdict/mcp`, tool `lookup_kanji` |
 
 **What the licence asks.** KANJIDIC2 is one of the files the EDRDG licence statement covers, so everything under JMdict above applies: credit on every answer with links to the licence and the project page, answers under CC BY-SA 4.0, and an update at least once a month. The project page the licence names is `https://www.edrdg.org/wiki/index.php/KANJIDIC_Project`. KANJIDIC2 loads into the same D1 database in the same weekly refresh as JMdict, so it is never older than JMdict.
 
@@ -94,7 +94,7 @@ Section 8 of the licence adds that several people keep the copyright of material
 | Dataset | CC-CEDICT, Chinese–English, simplified and traditional forms with Mandarin pinyin |
 | Access | Bulk download, `https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz`, loaded into the D1 database `cedict` |
 | License | CC BY-SA 4.0, commercial use allowed ([MDBG CC-CEDICT page](https://www.mdbg.net/chinese/dictionary?page=cc-cedict), [CC-CEDICT wiki](https://cc-cedict.org/wiki/), read 2026-12-06) |
-| Endpoint | `/zh/mcp` |
+| Endpoint | `/cedict/mcp` |
 
 MDBG's download page, read on 2026-12-06, says: "This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License", and that it means "you are allowed to use this data for both non-commercial and commercial purposes provided that you: mention where you got the data from (attribution) and that in case you improve / add to the data you will share these changes under the same license". The file's own header names the same license and MDBG as publisher, and credits CEDICT, © 1997, 1998 Paul Andrew Denisowski.
 
@@ -124,11 +124,11 @@ MDBG's download page, read on 2026-12-06, says: "This work is licensed under a C
 | Datasets | Bokmålsordboka (`bm`) and Nynorskordboka (`nn`) |
 | Access | Ordbøkene API, `https://ord.uib.no`, open, with no key |
 | License | CC BY 4.0, commercial use allowed, API data included ([Ordbøkene copyright page](https://ordbokene.no/nob/about/open-data)) |
-| Endpoints | `/nb/mcp` for Bokmålsordboka, `/nn/mcp` for Nynorskordboka |
+| Endpoints | `/bokmalsordboka/mcp` for Bokmålsordboka, `/nynorskordboka/mcp` for Nynorskordboka |
 
 The copyright page, read on 2026-12-06, says anyone may use, share and build on the dictionaries, commercial use included, and that the license "gjelder både for direkte bruk av innhold og for data hentet gjennom API-et". It allows apps and services built on the API, commercial ones included, as long as they keep to CC BY 4.0. The license link on `ord.uib.no` points to a UiB page that now redirects elsewhere; the copyright page on ordbokene.no is the current text.
 
-**Credit line.** Ordbøkene asks for `Bokmålsordboka / Nynorskordboka, Universitetet i Bergen og Språkrådet, ordbøkene.no, CC-BY 4.0.` in the product that shows the content. Each tool answer ends with: `Source: Bokmålsordboka, Universitetet i Bergen og Språkrådet, via ordbøkene.no. CC BY 4.0. <link to the article> (retrieved <date>)`, with Nynorskordboka on `/nn/mcp`.
+**Credit line.** Ordbøkene asks for `Bokmålsordboka / Nynorskordboka, Universitetet i Bergen og Språkrådet, ordbøkene.no, CC-BY 4.0.` in the product that shows the content. Each tool answer ends with: `Source: Bokmålsordboka, Universitetet i Bergen og Språkrådet, via ordbøkene.no. CC BY 4.0. <link to the article> (retrieved <date>)`, with Nynorskordboka on `/nynorskordboka/mcp`.
 
 **What this project changes.** This project:
 
@@ -150,7 +150,7 @@ The copyright page, read on 2026-12-06, says anyone may use, share and build on 
 | Dataset | Polish (`lang_code` `pl`) records of the Kaikki.org wiktextract extraction of the plwiktionary dump |
 | Access | Bulk download, `https://kaikki.org/plwiktionary/raw-wiktextract-data.jsonl.gz`, loaded into the D1 database `wikislownik` |
 | License | CC BY-SA 4.0, commercial use allowed ([Wikisłownik footer](https://pl.wiktionary.org/wiki/kot), [Wikimedia terms of use](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use), [Kaikki.org](https://kaikki.org/plwiktionary/)) |
-| Endpoint | `/pl/mcp` |
+| Endpoint | `/wikislownik/mcp` |
 
 Wikisłownik's footer reads "Tekst udostępniany na licencji Creative Commons: uznanie autorstwa, na tych samych warunkach" and links CC BY-SA 4.0. Kaikki.org says its extraction "is made available under the same licenses as Wiktionary - both CC-BY-SA and GFDL". This project uses it under CC BY-SA 4.0.
 
@@ -189,7 +189,7 @@ Wikisłownik's footer reads "Tekst udostępniany na licencji Creative Commons: u
 | Dataset | Lexin: Svenska ord, Lexin's Swedish dictionary, 4th version, revised at Göteborgs universitet for Isof (Isof resource `ext0305`) |
 | Access | Bulk download, `https://sprakresurser.isof.se/lexin/svenska/swe_swe.xml` (28.5 MB), loaded into the D1 database `lexin` |
 | License | CC BY 4.0, commercial use allowed ([Isof download page](https://sprakresurser.isof.se/lexin/svenska/), [metadata.xml](https://sprakresurser.isof.se/lexin/svenska/metadata.xml), [license text](https://creativecommons.org/licenses/by/4.0/)) |
-| Endpoint | `/sv/mcp` |
+| Endpoint | `/lexin/mcp` |
 
 The Isof page and its `metadata.xml` read "Creative Commons Attribution 4.0 International (CC BY 4.0)". The file was published 2020-03-09; the copy read on 2026-12-06 has `Last-Modified: Thu, 01 Oct 2026`. `isof.se/lexin` redirects to Lexin's own site, [lexin.nada.kth.se/lexin](https://lexin.nada.kth.se/lexin/), which shows this edition.
 
@@ -220,9 +220,9 @@ Three native-language editions of Wiktionary, read from the Kaikki.org extractio
 
 | Edition | Language | Dataset | Endpoint | Database |
 |---|---|---|---|---|
-| [Wiktionnaire](https://fr.wiktionary.org) | French | `lang_code` `fr` records of `https://kaikki.org/frwiktionary/raw-wiktextract-data.jsonl.gz` | `/fr/mcp` | `wiktionary-fr` |
-| [German Wiktionary](https://de.wiktionary.org) | German | `lang_code` `de` records of `https://kaikki.org/dewiktionary/raw-wiktextract-data.jsonl.gz` | `/de/mcp` | `wiktionary-de` |
-| [Wikcionario](https://es.wiktionary.org) | Spanish | `lang_code` `es` records of `https://kaikki.org/eswiktionary/raw-wiktextract-data.jsonl.gz` | `/es/mcp` | `wiktionary-es` |
+| [Wiktionnaire](https://fr.wiktionary.org) | French | `lang_code` `fr` records of `https://kaikki.org/frwiktionary/raw-wiktextract-data.jsonl.gz` | `/wiktionnaire/mcp` | `wiktionary-fr` |
+| [German Wiktionary](https://de.wiktionary.org) | German | `lang_code` `de` records of `https://kaikki.org/dewiktionary/raw-wiktextract-data.jsonl.gz` | `/wiktionary-de/mcp` | `wiktionary-de` |
+| [Wikcionario](https://es.wiktionary.org) | Spanish | `lang_code` `es` records of `https://kaikki.org/eswiktionary/raw-wiktextract-data.jsonl.gz` | `/wikcionario/mcp` | `wiktionary-es` |
 
 | | |
 |---|---|

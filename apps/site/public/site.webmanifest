@@ -1,0 +1,11 @@
+{
+  "name": "Open Dictionaries",
+  "short_name": "Dictionaries",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#24211E",
+  "background_color": "#FBFBF9",
+  "display": "browser"
+}

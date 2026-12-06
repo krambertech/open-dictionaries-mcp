@@ -5,6 +5,11 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  "assets": {
+    "directory": "../site/dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+  },
   "secrets": { "required": ["EKILEX_API_KEY"] },
   "routes": [{ "pattern": "dict.lymi.app", "custom_domain": true }],
   "ratelimits": [
