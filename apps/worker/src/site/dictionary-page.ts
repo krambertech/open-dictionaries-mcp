@@ -40,10 +40,10 @@ function questions(dictionary: SiteDictionary): Question[] {
     {
       question: "What does the server record about me?",
       answer:
-        "It keeps request records such as time, path and status for monitoring, and counts lookups by IP address for the rate limit. The word you look up is in the request body, which is not logged. The privacy page has the details.",
+        "For monitoring, it keeps a record of each request: the time, the address, the status and Cloudflare's request metadata, which includes your IP address. It also counts lookups by IP address for the rate limit. The word you look up is in the request body, which is not logged. The privacy page has the details.",
     },
     {
-      question: "Why does every answer end with a source line?",
+      question: "Why does every entry end with a source line?",
       answer: `The ${dictionary.license.name} license asks for credit to ${dictionary.publisher.shortName} and a link to the source. The line names the dataset, the license, the entry and the date it was retrieved.`,
     },
     {
@@ -210,7 +210,7 @@ export function dictionaryPage(dictionary: SiteDictionary, origin: string): stri
             <dd>Answers are kept for up to ${ENTRY_CACHE_DAYS} days</dd>
           </dl>
           <div class="pair">
-            <p>Every answer ends with a line like this:</p>
+            <p>Every entry ends with a line like this:</p>
             <p class="quote">${creditSample}</p>
           </div>
           ${

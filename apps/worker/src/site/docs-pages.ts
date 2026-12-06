@@ -316,8 +316,9 @@ function privacy(): Html {
       address, under the
       <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>. The server
       counts lookups by IP address for the rate limit of ${LOOKUPS_PER_MINUTE} a minute. Cloudflare
-      Workers Logs keep request records for monitoring: time, path, status and the request metadata
-      Cloudflare attaches.
+      Workers Logs keep a record of each request for monitoring: the time, the address and status,
+      and the metadata Cloudflare attaches, such as your IP address, browser or client name, and
+      approximate location.
     </p>
 
     <h2 id="assistants">Your assistant</h2>
@@ -378,8 +379,8 @@ export const DOCS_PAGES: DocsPage[] = [
 
 function docsNav(current: string): Html {
   return html`
-    <nav class="docs-nav" aria-label="Documentation">
-      <h2>Docs</h2>
+    <nav class="docs-nav" aria-label="Docs pages">
+      <p class="label">Docs</p>
       <ul>
         ${DOCS_PAGES.map(
           (doc) =>

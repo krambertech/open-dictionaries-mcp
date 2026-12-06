@@ -1,7 +1,5 @@
 import {
-  DICTIONARIES,
   endpointPath,
-  isLive,
   MAKER,
   pagePath,
   REPOSITORY_URL,
@@ -14,16 +12,6 @@ import { canonicalUrl } from "./layout";
 export const SITE_DESCRIPTION =
   "Open dictionaries as hosted MCP servers. Add a real dictionary to Claude, ChatGPT, VS Code or Grok Build with one remote MCP URL. Free, open source, no account and no API key.";
 
-export const INDEXED_PATHS = [
-  "/",
-  ...DICTIONARIES.filter(isLive).map(pagePath),
-  "/docs",
-  "/docs/setup",
-  "/docs/tools",
-  "/docs/data",
-  "/docs/privacy",
-];
-
 export function robotsTxt(): string {
   return [
     "User-agent: *",
@@ -35,8 +23,8 @@ export function robotsTxt(): string {
   ].join("\n");
 }
 
-export function sitemapXml(): string {
-  const urls = INDEXED_PATHS.map((path) => `  <url><loc>${canonicalUrl(path)}</loc></url>`);
+export function sitemapXml(paths: string[]): string {
+  const urls = paths.map((path) => `  <url><loc>${canonicalUrl(path)}</loc></url>`);
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

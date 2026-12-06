@@ -1,6 +1,7 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { describe, expect, test } from "vitest";
 import { handle, SONAVEEB_ROUTE } from "../src/app";
+import { DICTIONARIES, isLive, pagePath } from "../src/site/catalog";
 import type { LookupCache } from "../src/cache";
 import type { LookupLimiter } from "../src/rate-limit";
 
@@ -115,6 +116,43 @@ describe("site pages", () => {
       offers: { price: "0" },
       isBasedOn: { "@type": "Dataset", license: "https://creativecommons.org/licenses/by/4.0/" },
     });
+  });
+
+  test.each(DICTIONARIES.filter(isLive))(
+    "live dictionary $name has a title, description and credit line on its page",
+    async (dictionary) => {
+      const { body } = await page(pagePath(dictionary));
+      expect(headContent(body, /<title>([^<]+)<\/title>/)?.trim()).toBeTruthy();
+      expect(
+        headContent(body, /<meta name="description" content="([^"]+)"/)?.length,
+      ).toBeGreaterThan(60);
+      expect(dictionary.creditLine).not.toBe("");
+      expect(body).toContain(dictionary.creditLine);
+    },
+  );
+
+  test("the 404 page names no canonical URL", async () => {
+    const { body } = await page("/nope");
+    expect(body).not.toContain('rel="canonical"');
+  });
+
+  test("pages may load the web manifest", async () => {
+    const { response } = await page("/");
+    expect(response.headers.get("content-security-policy")).toContain("manifest-src 'self'");
+  });
+
+  test("the sitemap lists every docs page", async () => {
+    const sitemap = await (await worker(`${SITE}/sitemap.xml`)).text();
+    for (const path of [
+      "/",
+      "/docs",
+      "/docs/setup",
+      "/docs/tools",
+      "/docs/data",
+      "/docs/privacy",
+    ]) {
+      expect(sitemap).toContain(`<loc>${SITE}${path}</loc>`);
+    }
   });
 
   test("the home page lists every dictionary and a way to suggest one", async () => {

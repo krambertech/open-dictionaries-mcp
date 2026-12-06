@@ -1,7 +1,7 @@
 import { EMBEDDED_ASSETS } from "./assets.generated";
 import { SITE_ORIGIN } from "./catalog";
 import { DICTIONARY_PAGES, dictionaryPage } from "./dictionary-page";
-import { docsPage } from "./docs-pages";
+import { DOCS_PAGES, docsPage } from "./docs-pages";
 import { homePage } from "./home-page";
 import { html } from "./html";
 import { page } from "./layout";
@@ -64,7 +64,7 @@ const PAGE_HEADERS = {
   "content-type": "text/html; charset=utf-8",
   "cache-control": "public, max-age=300",
   "content-security-policy":
-    "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
 };
@@ -105,6 +105,7 @@ function notFoundPage(): string {
   return page(
     {
       path: "/404",
+      canonical: false,
       title: "Page not found · Open Dictionaries",
       description: "This page does not exist.",
       section: "home",
@@ -122,6 +123,10 @@ function notFoundPage(): string {
       </div>
     `,
   );
+}
+
+function indexedPaths(): string[] {
+  return ["/", ...DICTIONARY_PAGES.keys(), ...DOCS_PAGES.map((doc) => doc.path)];
 }
 
 const TEXT_PATHS = new Set(["/robots.txt", "/sitemap.xml", "/site.webmanifest", "/site.js"]);
@@ -155,7 +160,8 @@ export function siteResponse(request: Request): Response | undefined {
   }
 
   if (path === "/robots.txt") return text(request, robotsTxt(), "text/plain; charset=utf-8");
-  if (path === "/sitemap.xml") return text(request, sitemapXml(), "application/xml; charset=utf-8");
+  if (path === "/sitemap.xml")
+    return text(request, sitemapXml(indexedPaths()), "application/xml; charset=utf-8");
   if (path === "/site.webmanifest")
     return text(request, webManifest(), "application/manifest+json");
   if (path === "/site.js") return text(request, SITE_SCRIPT, "text/javascript; charset=utf-8");

@@ -26,6 +26,7 @@ export interface PageMeta {
   section: Section;
   image: ShareImage;
   structuredData: unknown[];
+  canonical?: false;
 }
 
 export function canonicalUrl(path: string): string {
@@ -40,7 +41,7 @@ function head(meta: PageMeta): Html {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${meta.title}</title>
     <meta name="description" content="${meta.description}" />
-    <link rel="canonical" href="${canonical}" />
+    ${meta.canonical !== false && html`<link rel="canonical" href="${canonical}" />`}
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f9fafb" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0d0f14" media="(prefers-color-scheme: dark)" />
@@ -79,7 +80,7 @@ function head(meta: PageMeta): Html {
 }
 
 function header(section: Section): Html {
-  const current = (name: Section) => trusted(section === name ? ' aria-current="page"' : "");
+  const current = (name: Section) => trusted(section === name ? ' aria-current="true"' : "");
   return html`
     <header class="site-head">
       <div class="wrap">
@@ -111,7 +112,7 @@ function footer(): Html {
           </p>
           <p class="maker">Made by <a href="${MAKER.url}">${MAKER.name}</a></p>
         </div>
-        <nav aria-label="Dictionaries">
+        <nav aria-label="Footer dictionaries">
           <h2>Dictionaries</h2>
           <ul>
             ${DICTIONARIES.map(
@@ -127,7 +128,7 @@ function footer(): Html {
             <li><a href="${SUGGEST_URL}">Suggest a dictionary</a></li>
           </ul>
         </nav>
-        <nav aria-label="Documentation">
+        <nav aria-label="Footer docs">
           <h2>Docs</h2>
           <ul>
             <li><a href="/docs/setup">Set up</a></li>

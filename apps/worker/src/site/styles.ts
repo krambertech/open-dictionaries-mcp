@@ -190,7 +190,9 @@ const DICTIONARY = `
 .ui-steps>li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);align-items:baseline;padding:6px 0;line-height:1.9;color:var(--ink-2)}
 .ui-steps>li::before{content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--rule-strong);font-size:.75rem;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .ui-steps b{padding:1px 6px;white-space:nowrap;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:5px;border:1px solid var(--rule-strong);border-bottom-width:2px;background:var(--surface);color:var(--ink);font-weight:500;font-size:.875rem;line-height:1.6}
-.guide pre{margin-top:12px}
+.snippet{margin-top:12px}
+.snippet figcaption{margin-bottom:6px;font:500 .8125rem/1.4 var(--mono);color:var(--ink-3)}
+.snippet pre,.prose .snippet pre{margin-top:0}
 .other-client{font-size:.875rem;color:var(--ink-3)}
 .prompts{list-style:none;margin:0;padding:0}
 .prompts li:first-child{padding-top:4px}
@@ -215,7 +217,7 @@ const DICTIONARY = `
 const DOCS = `
 .docs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);padding-top:56px}
 .docs-nav{grid-column:1/4;position:sticky;top:24px;align-self:start}
-.docs-nav h2{font:600 .75rem/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:0 0 12px}
+.docs-nav .label{font:600 .75rem/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:0 0 12px}
 .docs-nav ul{list-style:none;margin:0;padding:0;display:grid;gap:2px;border-left:1px solid var(--rule)}
 .docs-nav a{display:block;padding:6px 0 6px 16px;margin-left:-1px;border-left:2px solid transparent;color:var(--ink-2);text-decoration:none;font-size:.9375rem}
 .docs-nav a:hover{color:var(--ink)}
@@ -231,7 +233,6 @@ const DOCS = `
 .prose pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .prose .guides{margin-top:32px}
 .prose .guide-head h2{margin:0;font-size:1.375rem}
-.prose .guide pre{margin-top:12px}
 .prose .ui-steps{padding:0}
 .prose .updated{margin-top:48px;font-size:.875rem;color:var(--ink-3)}
 .next{display:flex;justify-content:space-between;gap:16px;margin-top:64px;padding-top:24px;border-top:1px solid var(--rule)}

@@ -185,7 +185,13 @@ export function guidePanel(guide: ClientGuide, level: "h2" | "h3"): Html {
       <ol class="ui-steps">
         ${guide.steps.map((step) => html`<li><span>${step}</span></li>`)}
       </ol>
-      ${guide.snippet && html`<pre aria-label="${guide.snippet.label}"><code>${guide.snippet.code}</code></pre>`}
+      ${
+        guide.snippet &&
+        html`<figure class="snippet">
+          <figcaption>${guide.snippet.label}</figcaption>
+          <pre><code>${guide.snippet.code}</code></pre>
+        </figure>`
+      }
     </section>
   `;
 }

@@ -144,8 +144,8 @@ export function homePage(): string {
             </div>
             <div>
               ${icon("quote")}
-              <h3>Credit on every answer</h3>
-              <p>Each answer ends with the source, its license and a link to the entry.</p>
+              <h3>Credit on every entry</h3>
+              <p>Every entry ends with the source, its license and a link to it.</p>
             </div>
             <div>
               ${icon("lock")}
