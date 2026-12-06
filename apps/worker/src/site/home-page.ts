@@ -1,4 +1,11 @@
-import { DICTIONARIES, isLive, pagePath, type SiteDictionary, SUGGEST_URL } from "./catalog";
+import {
+  DICTIONARIES,
+  endpointPath,
+  isLive,
+  pagePath,
+  type SiteDictionary,
+  SUGGEST_URL,
+} from "./catalog";
 import { statusChip } from "./content";
 import { type Html, html } from "./html";
 import { icon } from "./icons";
@@ -21,7 +28,7 @@ function shelfItem(dictionary: SiteDictionary): Html {
   `;
 }
 
-function dictionaryRow(dictionary: SiteDictionary): Html {
+function dictionaryRow(dictionary: SiteDictionary, origin: string): Html {
   const live = isLive(dictionary);
   return html`
     <li class="dict-row">
@@ -30,10 +37,11 @@ function dictionaryRow(dictionary: SiteDictionary): Html {
         ${live ? html`<a href="${pagePath(dictionary)}">${dictionary.name}</a>` : dictionary.name}
       </h3>
       <p class="meta">
-        ${dictionary.language.english} ·
+        <span>${dictionary.language.english}</span> ·
         <span lang="${dictionary.language.code}">${dictionary.language.native}</span> ·
-        ${dictionary.publisher.shortName} · ${dictionary.license.name}
+        <span>${dictionary.publisher.shortName}</span> · <span>${dictionary.license.name}</span>
       </p>
+      ${live && html`<code class="url">${origin}${endpointPath(dictionary)}</code>`}
       <div class="end">
         ${statusChip(dictionary)}
         ${live && html`<a class="button" href="${pagePath(dictionary)}">Set up ${icon("arrow")}</a>`}
@@ -53,7 +61,7 @@ const SUGGEST_ROW = html`
   </li>
 `;
 
-export function homePage(): string {
+export function homePage(origin: string): string {
   const body = html`
     <div class="wrap">
       <section class="hero" aria-labelledby="hero-title">
@@ -91,7 +99,7 @@ export function homePage(): string {
         </div>
         <div class="section-body">
           <ul class="dict-list">
-            ${DICTIONARIES.map(dictionaryRow)} ${SUGGEST_ROW}
+            ${DICTIONARIES.map((dictionary) => dictionaryRow(dictionary, origin))} ${SUGGEST_ROW}
           </ul>
         </div>
       </section>

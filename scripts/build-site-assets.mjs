@@ -19,8 +19,8 @@ const { values } = parseArgs({
   },
 });
 
-const ICONS = ["open-dictionaries", "et", "ja"];
-const SHARE_CARDS = ["home", "et", "docs"];
+const ICONS = ["open-dictionaries", "et", "nb", "nn", "ja"];
+const SHARE_CARDS = ["home", "et", "nb", "nn", "docs"];
 
 function rasterize(svg, size, out) {
   execFileSync("rsvg-convert", ["-w", String(size), "-h", String(size), svg, "-o", out]);
@@ -82,10 +82,16 @@ const SERVED = {
   "/icons/open-dictionaries-192.png": ["rendered/open-dictionaries-192.png", "image/png"],
   "/icons/et.svg": ["icons/et.svg", "image/svg+xml"],
   "/icons/et-512.png": ["rendered/et-512.png", "image/png"],
+  "/icons/nb.svg": ["icons/nb.svg", "image/svg+xml"],
+  "/icons/nb-512.png": ["rendered/nb-512.png", "image/png"],
+  "/icons/nn.svg": ["icons/nn.svg", "image/svg+xml"],
+  "/icons/nn-512.png": ["rendered/nn-512.png", "image/png"],
   "/icons/ja.svg": ["icons/ja.svg", "image/svg+xml"],
   "/icons/ja-512.png": ["rendered/ja-512.png", "image/png"],
   "/og/home.png": ["rendered/og-home.png", "image/png"],
   "/og/et.png": ["rendered/og-et.png", "image/png"],
+  "/og/nb.png": ["rendered/og-nb.png", "image/png"],
+  "/og/nn.png": ["rendered/og-nn.png", "image/png"],
   "/og/docs.png": ["rendered/og-docs.png", "image/png"],
   "/clients/claude.svg": ["clients/claude.svg", "image/svg+xml"],
   "/clients/chatgpt.svg": ["clients/chatgpt.svg", "image/svg+xml"],

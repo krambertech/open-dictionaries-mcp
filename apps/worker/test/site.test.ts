@@ -48,6 +48,8 @@ function structuredData(body: string): Record<string, unknown>[] {
 const PAGES = [
   { path: "/", title: "Open Dictionaries", h1: "Open dictionaries for your AI assistant" },
   { path: "/et", title: "Sõnaveeb MCP server", h1: "Sõnaveeb MCP server" },
+  { path: "/nb", title: "Bokmålsordboka MCP server", h1: "Bokmålsordboka MCP server" },
+  { path: "/nn", title: "Nynorskordboka MCP server", h1: "Nynorskordboka MCP server" },
   { path: "/docs", title: "Documentation", h1: "Documentation" },
   { path: "/docs/setup", title: "Set up", h1: "Set up" },
   { path: "/docs/tools", title: "Tool reference", h1: "Tools" },
@@ -363,6 +365,22 @@ describe("site routing", () => {
 });
 
 describe("MCP server listing", () => {
+  test.each([
+    ["/nb/mcp", "Bokmålsordboka (Norwegian Bokmål dictionary)", "nb"],
+    ["/nn/mcp", "Nynorskordboka (Norwegian Nynorsk dictionary)", "nn"],
+  ])("%s names its dictionary and icons", async (route, title, slug) => {
+    const client = new Client({ name: "test-client", version: "0.0.0" });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(`${SITE}${route}`), { fetch: worker }),
+    );
+    const info = client.getServerVersion();
+    await client.close();
+    expect(info).toMatchObject({ title, websiteUrl: `${SITE}/${slug}` });
+    for (const icon of info?.icons ?? []) {
+      expect((await worker(icon.src)).status).toBe(200);
+    }
+  });
+
   test("names the server and points clients at its page and icons", async () => {
     const client = new Client({ name: "test-client", version: "0.0.0" });
     await client.connect(

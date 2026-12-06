@@ -166,7 +166,7 @@ export function siteResponse(request: Request): Response | undefined {
     return text(request, webManifest(), "application/manifest+json");
   if (path === "/site.js") return text(request, SITE_SCRIPT, "text/javascript; charset=utf-8");
 
-  if (path === "/") return respond(request, homePage(), PAGE_HEADERS);
+  if (path === "/") return respond(request, homePage(url.origin), PAGE_HEADERS);
 
   const dictionary = DICTIONARY_PAGES.get(path);
   if (dictionary) return respond(request, dictionaryPage(dictionary, url.origin), PAGE_HEADERS);

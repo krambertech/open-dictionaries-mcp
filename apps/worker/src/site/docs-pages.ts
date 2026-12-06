@@ -246,7 +246,7 @@ function data(): Html {
       <dd><code>/et/mcp</code></dd>
     </dl>
     <h3>Credit line</h3>
-    <p>Each answer ends with:</p>
+    <p>Each answer that finds an entry ends with:</p>
     <pre><code>Source: EKI ühendsõnastik 2026, Eesti Keele Instituut, via Sõnaveeb and Ekilex. CC BY 4.0. &lt;link to the word&gt; (retrieved &lt;date&gt;)</code></pre>
     <h3>What this service changes</h3>
     <ul>
@@ -264,6 +264,47 @@ function data(): Html {
     <p>
       Specialist dictionaries and term bases in Ekilex have their own owners and terms. Only the EKI
       combined dictionary is served.
+    </p>
+
+    <h2 id="ordbokene">Bokmålsordboka and Nynorskordboka (Norwegian)</h2>
+    <dl>
+      <dt>Publisher</dt>
+      <dd>
+        <a href="https://ordbokene.no">Universitetet i Bergen og Språkrådet</a>, who own the
+        dictionaries jointly
+      </dd>
+      <dt>Datasets</dt>
+      <dd>Bokmålsordboka and Nynorskordboka</dd>
+      <dt>Access</dt>
+      <dd>Ordbøkene API at <code>ord.uib.no</code>, open, with no key</dd>
+      <dt>License</dt>
+      <dd>
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, commercial use
+        allowed, API data included (<a href="https://ordbokene.no/nob/about/open-data"
+          >Ordbøkene open data</a
+        >)
+      </dd>
+      <dt>Endpoints</dt>
+      <dd><code>/nb/mcp</code> and <code>/nn/mcp</code></dd>
+    </dl>
+    <h3>Credit line</h3>
+    <p>Each answer that finds an entry ends with:</p>
+    <pre><code>Source: Bokmålsordboka, Universitetet i Bergen og Språkrådet, via ordbøkene.no. CC BY 4.0. &lt;link to the article&gt; (retrieved &lt;date&gt;)</code></pre>
+    <p>Nynorskordboka answers name Nynorskordboka.</p>
+    <h3>What this service changes</h3>
+    <ul>
+      <li>Shows explanations, examples and compounds, numbered as ordbokene.no numbers them.</li>
+      <li>
+        Expands the dictionary's abbreviations and writes superscripts and fractions as plain
+        characters.
+      </li>
+      <li>Adds English names for parts of speech, genders and inflected forms.</li>
+      <li>Reformats entries as plain text and structured JSON.</li>
+    </ul>
+    <h3>Not included</h3>
+    <p>
+      Fixed expressions, etymology, pronunciation and inflection tables. Ordbøkene has no learner
+      edition, so the learner level returns the same senses as the full level.
     </p>
 
     <h2 id="jmdict">JMdict (Japanese)</h2>

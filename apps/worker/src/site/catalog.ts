@@ -112,6 +112,116 @@ export const SONAVEEB: SiteDictionary = {
   ],
 };
 
+const ORDBOKENE_PUBLISHER = {
+  name: "Universitetet i Bergen og Språkrådet",
+  shortName: "UiB and Språkrådet",
+  url: "https://ordbokene.no",
+};
+
+const ORDBOKENE_LICENSE = {
+  name: "CC BY 4.0",
+  url: "https://creativecommons.org/licenses/by/4.0/",
+};
+
+const ORDBOKENE_CHANGES = [
+  "Shows explanations, examples and compounds, numbered as ordbokene.no numbers them.",
+  "Leaves out fixed expressions, etymology, pronunciation and inflection tables.",
+  "Expands the dictionary's abbreviations and adds English names for parts of speech and forms.",
+  "Reformats entries as plain text and structured JSON.",
+];
+
+const ORDBOKENE_TOOLS: ToolRow[] = [
+  {
+    name: "lookup_word",
+    does: "Finds every sense of a word from any of its forms.",
+    input: ["query"],
+    available: true,
+  },
+];
+
+function ordbokeneQuestions(name: string): Question[] {
+  return [
+    {
+      question: `Is this the official ${name}?`,
+      answer:
+        "No. It is an independent project that serves the dictionary under CC BY 4.0. It is not affiliated with Universitetet i Bergen or Språkrådet. The dictionary itself is at ordbokene.no.",
+    },
+    {
+      question: "Does it understand inflected forms?",
+      answer:
+        "Yes. Ask about any form of a word. “huset” finds hus, and the answer says that huset is its definite singular.",
+    },
+  ];
+}
+
+export const BOKMAL: SiteDictionary = {
+  slug: "nb",
+  name: "Bokmålsordboka",
+  serverName: "bokmalsordboka",
+  language: { code: "nb", english: "Norwegian Bokmål", native: "norsk bokmål" },
+  publisher: ORDBOKENE_PUBLISHER,
+  dataset: "Bokmålsordboka",
+  access: "Ordbøkene API",
+  sourceUrl: "https://ordbokene.no",
+  license: ORDBOKENE_LICENSE,
+  status: "early-access",
+  icon: "/icons/nb.svg",
+  creditLine:
+    "Source: Bokmålsordboka, Universitetet i Bergen og Språkrådet, via ordbøkene.no. CC BY 4.0.",
+  summary:
+    "The Norwegian Bokmål dictionary of the University of Bergen and the Language Council of Norway. Your assistant gets each word's senses, examples and compounds, from any form of the word.",
+  nativeSummary:
+    "Bokmålsordboka som MCP-server: ordbokdata fra Universitetet i Bergen og Språkrådet i KI-assistenten din.",
+  searchTitle:
+    "Bokmålsordboka MCP server: Norwegian dictionary for Claude and ChatGPT · ordbok for bokmål",
+  searchDescription:
+    "Add Bokmålsordboka, the Norwegian Bokmål dictionary of the University of Bergen and Språkrådet, to Claude, ChatGPT, VS Code or Grok Build as a remote MCP server. Meanings, examples and compounds from the Ordbøkene API. Free and open source.",
+  shareImage: "/og/nb.png",
+  prompts: [
+    "What does “huset” mean?",
+    "Give me example sentences with “gå”.",
+    "What are the senses of “kløver”?",
+    "What does “periodevis” mean?",
+  ],
+  tools: ORDBOKENE_TOOLS,
+  changes: ORDBOKENE_CHANGES,
+  questions: ordbokeneQuestions("Bokmålsordboka"),
+};
+
+export const NYNORSK: SiteDictionary = {
+  slug: "nn",
+  name: "Nynorskordboka",
+  serverName: "nynorskordboka",
+  language: { code: "nn", english: "Norwegian Nynorsk", native: "norsk nynorsk" },
+  publisher: ORDBOKENE_PUBLISHER,
+  dataset: "Nynorskordboka",
+  access: "Ordbøkene API",
+  sourceUrl: "https://ordbokene.no",
+  license: ORDBOKENE_LICENSE,
+  status: "early-access",
+  icon: "/icons/nn.svg",
+  creditLine:
+    "Source: Nynorskordboka, Universitetet i Bergen og Språkrådet, via ordbøkene.no. CC BY 4.0.",
+  summary:
+    "The Norwegian Nynorsk dictionary of the University of Bergen and the Language Council of Norway. Your assistant gets each word's senses, examples and compounds, from any form of the word.",
+  nativeSummary:
+    "Nynorskordboka som MCP-tenar: ordbokdata frå Universitetet i Bergen og Språkrådet i KI-assistenten din.",
+  searchTitle:
+    "Nynorskordboka MCP server: Norwegian dictionary for Claude and ChatGPT · ordbok for nynorsk",
+  searchDescription:
+    "Add Nynorskordboka, the Norwegian Nynorsk dictionary of the University of Bergen and Språkrådet, to Claude, ChatGPT, VS Code or Grok Build as a remote MCP server. Meanings, examples and compounds from the Ordbøkene API. Free and open source.",
+  shareImage: "/og/nn.png",
+  prompts: [
+    "What does “huset” mean in Nynorsk?",
+    "Give me example sentences with “gå”.",
+    "What does “ikkje” mean?",
+    "What are the senses of “ord”?",
+  ],
+  tools: ORDBOKENE_TOOLS,
+  changes: ORDBOKENE_CHANGES,
+  questions: ordbokeneQuestions("Nynorskordboka"),
+};
+
 export const JMDICT: SiteDictionary = {
   slug: "ja",
   name: "JMdict",
@@ -139,7 +249,7 @@ export const JMDICT: SiteDictionary = {
   questions: [],
 };
 
-export const DICTIONARIES: SiteDictionary[] = [SONAVEEB, JMDICT];
+export const DICTIONARIES: SiteDictionary[] = [SONAVEEB, BOKMAL, NYNORSK, JMDICT];
 
 export function isLive(dictionary: SiteDictionary): boolean {
   return dictionary.status !== "in-progress";
