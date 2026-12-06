@@ -6,4 +6,10 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
   "secrets": { "required": ["EKILEX_API_KEY"] },
+  "d1_databases": [
+    {
+      "binding": "JMDICT",
+      "database_name": "jmdict",
+    },
+  ],
 }
