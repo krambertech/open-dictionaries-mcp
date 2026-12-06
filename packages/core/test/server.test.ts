@@ -7,6 +7,8 @@ const maja: Entry = {
   headword: "maja",
   homonym: 1,
   language: "et",
+  writings: [],
+  readings: [],
   matchedForm: { form: "majas", label: "singular inessive (ainsuse seesütlev)" },
   senses: [
     {
@@ -14,7 +16,9 @@ const maja: Entry = {
       definitions: ["hoone, kus inimesed elavad või töötavad"],
       partOfSpeech: ["noun"],
       register: [],
+      domains: [],
       proficiency: "A1",
+      notes: [],
       examples: [{ text: "Palkmaja.", translations: [] }],
       synonyms: [],
       translations: [
@@ -34,6 +38,78 @@ const maja: Entry = {
     retrievedAt: "2026-12-06",
   },
 };
+
+const taberu: Entry = {
+  id: "test:2",
+  headword: "食べる",
+  homonym: 1,
+  language: "ja",
+  matchedForm: { form: "食べた", label: "the past form" },
+  writings: [
+    { text: "食べる", labels: [], common: true, priority: ["ichi1", "news2", "nf25"] },
+    { text: "喰べる", labels: ["irregular kanji usage"], common: false, priority: [] },
+  ],
+  readings: [
+    {
+      text: "たべる",
+      labels: [],
+      common: true,
+      priority: ["ichi1", "news2", "nf25"],
+      readsWritings: true,
+    },
+    {
+      text: "くべる",
+      labels: [],
+      common: false,
+      priority: [],
+      readsWritings: true,
+      appliesTo: ["喰べる"],
+    },
+    { text: "タベル", labels: [], common: false, priority: [], readsWritings: false },
+  ],
+  senses: [
+    {
+      number: "1",
+      definitions: ["to eat"],
+      partOfSpeech: ["Ichidan verb", "transitive verb"],
+      register: [],
+      domains: ["food, cooking"],
+      notes: [],
+      examples: [],
+      synonyms: [],
+      translations: [],
+    },
+    {
+      number: "2",
+      definitions: ["to live on (e.g. a salary)", "to live off"],
+      partOfSpeech: ["Ichidan verb"],
+      register: ["colloquial"],
+      domains: [],
+      restrictedTo: { writings: ["食べる"], readings: ["たべる"] },
+      notes: ["usually of money"],
+      examples: [],
+      synonyms: [],
+      translations: [],
+    },
+  ],
+  source: {
+    name: "JMdict",
+    publisher: "Electronic Dictionary Research and Development Group",
+    dataset: "JMdict_e 2026-12-05",
+    license: "CC BY-SA 4.0",
+    url: "https://www.edrdg.org/cgi-bin/wwwjdic/wwwjdic?1MUJ%E9%A3%9F%E3%81%B9%E3%82%8B",
+    retrievedAt: "2026-12-05",
+    notice:
+      "JMdict is the property of the EDRDG and is used in conformance with the Group's licence.",
+  },
+};
+
+const MAJA_TEXT = [
+  "## maja",
+  '"majas" is singular inessive (ainsuse seesütlev) of maja.',
+  "1. hoone, kus inimesed elavad või töötavad\n   Labels: noun, A1\n   Examples: Palkmaja.\n   Translations: en: house, building; ru: дом",
+  "Source: EKI ühendsõnastik 2026, Eesti Keele Instituut, via Sõnaveeb and Ekilex. CC BY 4.0. https://sonaveeb.ee/search/unif/dlall/dsall/maja (retrieved 2026-12-06)",
+].join("\n\n");
 
 function fakeDictionary(entries: Entry[]): Dictionary & { calls: [string, Level][] } {
   const calls: [string, Level][] = [];
@@ -79,6 +155,42 @@ describe("lookup_word", () => {
     expect(content.text).toContain("Translations: en: house, building; ru: дом");
     expect(content.text).toContain(
       "Source: EKI ühendsõnastik 2026, Eesti Keele Instituut, via Sõnaveeb and Ekilex. CC BY 4.0.",
+    );
+  });
+
+  test("shows written forms, readings and the senses they are limited to", async () => {
+    const client = await connect(fakeDictionary([taberu]));
+    const result = await client.callTool({ name: "lookup_word", arguments: { query: "食べた" } });
+    const [content] = result.content as [{ type: string; text: string }];
+
+    expect(result.structuredContent).toEqual({ query: "食べた", level: "full", entries: [taberu] });
+    expect(content.text).toContain('"食べた" is the past form of 食べる.');
+    expect(content.text).toContain(
+      "Written: 食べる (common), 喰べる (irregular kanji usage)\nReadings: たべる (common), くべる (only for 喰べる), タベル (not a reading of the written forms)",
+    );
+    expect(content.text).toContain(
+      "1. to eat\n   Labels: Ichidan verb, transitive verb\n   Domains: food, cooking",
+    );
+    expect(content.text).toContain(
+      "2. to live on (e.g. a salary) / to live off\n   Labels: Ichidan verb, colloquial\n   Only for: 食べる, たべる\n   Notes: usually of money",
+    );
+  });
+
+  test("renders an entry without spellings exactly as before the spellings existed", async () => {
+    const client = await connect(fakeDictionary([maja]));
+    const result = await client.callTool({ name: "lookup_word", arguments: { query: "majas" } });
+    const [content] = result.content as [{ type: string; text: string }];
+
+    expect(content.text).toBe(MAJA_TEXT);
+  });
+
+  test("credits a source without a separate system and with its own notice", async () => {
+    const client = await connect(fakeDictionary([taberu]));
+    const result = await client.callTool({ name: "lookup_word", arguments: { query: "食べる" } });
+    const [content] = result.content as [{ type: string; text: string }];
+
+    expect(content.text).toContain(
+      "Source: JMdict_e 2026-12-05, Electronic Dictionary Research and Development Group, via JMdict. CC BY-SA 4.0. https://www.edrdg.org/cgi-bin/wwwjdic/wwwjdic?1MUJ%E9%A3%9F%E3%81%B9%E3%82%8B (retrieved 2026-12-05) JMdict is the property of the EDRDG and is used in conformance with the Group's licence.",
     );
   });
 

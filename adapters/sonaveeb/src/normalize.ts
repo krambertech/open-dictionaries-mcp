@@ -62,6 +62,8 @@ function toSense(lexeme: Lexeme, level: Level): Sense | undefined {
     definitions,
     partOfSpeech: lexeme.pos.map((pos) => partOfSpeech(pos.code, pos.value)),
     register: lexeme.registers.map((register) => register.value ?? register.code),
+    domains: [],
+    notes: [],
     ...(proficiency.success ? { proficiency: proficiency.data } : {}),
     examples,
     synonyms: words.filter((word) => word.lang === ESTONIAN).map((word) => word.text),
@@ -97,6 +99,8 @@ export function toEntry(
     headword,
     homonym: details.word.homonymNr,
     language: languageTag(details.word.lang),
+    writings: [],
+    readings: [],
     senses,
     ...(form ? { matchedForm: form } : {}),
     source: {

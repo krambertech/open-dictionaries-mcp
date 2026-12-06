@@ -7,8 +7,10 @@ export {
   LookupResult,
   MatchedForm,
   Proficiency,
+  Reading,
   Sense,
   Translation,
+  Writing,
 } from "./entry";
 export { renderLookup, renderSource } from "./render";
 export { createDictionaryServer, SERVER_VERSION } from "./server";
