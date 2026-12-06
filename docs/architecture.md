@@ -198,6 +198,7 @@ Views follow the host's theme and styles, which MCP Apps passes to each view, an
 | Plan | Workers Paid, for the CPU limit (see the CPU section). |
 | Secrets | `EKILEX_API_KEY` through `wrangler secret put`. It never leaves the Worker. Locally, the key is the 1Password item "Ekilex API key" (Personal vault, field `credential`), read with `op read`. |
 | Auth | None. The server is public and read-only. |
+| Deploys | A push to `main` runs CI, and after `verify` passes, the `deploy` job runs `wrangler deploy` and then `pnpm try majas` against `https://dict.lymi.app/et/mcp`. It reads a Cloudflare API token from the `CLOUDFLARE_API_TOKEN` repository secret and the account from the `CLOUDFLARE_ACCOUNT_ID` repository variable. The token comes from the "Edit Cloudflare Workers" template, limited to this account and the `lymi.app` zone. `EKILEX_API_KEY` stays a Worker secret and never goes into GitHub. Deploys run one at a time and are never cancelled midway. |
 | Logs | Tool name, latency, cache hit, and Ekilex status, through Workers Logs. Query text is not logged, because a model sometimes passes a whole sentence of the user's text. |
 
 The Worker is separate from Lymi's app: separate deploy, separate secrets, no shared cookies. If the dictionary gets a traffic spike, Lymi stays up.

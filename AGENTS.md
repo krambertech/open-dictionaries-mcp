@@ -36,6 +36,10 @@ Tests call the public seam: the MCP client for core and the Worker, `Dictionary.
 
 Fill [the template](.github/pull_request_template.md) and run `pnpm pr:check <body file> "<title>"` before opening it. CI runs the same check on every edit. A change to source code needs a real `pnpm try` call in Tool output and a `Review:` line.
 
+## Deploy
+
+A merge to `main` deploys `apps/worker` to `dict.lymi.app` once CI passes, so merge only what is ready to go live. Do not run `wrangler deploy` by hand while that job works. [docs/architecture.md](docs/architecture.md#hosting) has the details.
+
 ## Secrets
 
-`EKILEX_API_KEY` is the only secret. Locally it lives in `apps/worker/.dev.vars`, which git ignores. In production it is a Worker secret. Never print it, log it, or write it into a file that git tracks.
+`EKILEX_API_KEY` is the only Worker secret. CI holds a Cloudflare deploy token as the `CLOUDFLARE_API_TOKEN` repository secret. Locally it lives in `apps/worker/.dev.vars`, which git ignores. In production it is a Worker secret. Never print it, log it, or write it into a file that git tracks.
