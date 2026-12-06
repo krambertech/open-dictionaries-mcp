@@ -226,7 +226,8 @@ describe("rate limit", () => {
   });
 
   test("limits JMdict lookups the same way", async () => {
-    for (let i = 0; i < LOOKUPS_PER_MINUTE; i++) await lookup("食べる", undefined, "full", JMDICT_ROUTE);
+    for (let i = 0; i < LOOKUPS_PER_MINUTE; i++)
+      await lookup("食べる", undefined, "full", JMDICT_ROUTE);
     const refused = await lookup("食べる", undefined, "full", JMDICT_ROUTE);
 
     expect(textOf(refused)).toContain("Too many lookups from this address");

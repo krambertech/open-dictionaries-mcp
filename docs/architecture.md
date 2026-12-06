@@ -207,7 +207,7 @@ D1 is SQLite, so a lookup is one indexed query, and a later wildcard search is a
 1. [`.github/workflows/jmdict.yml`](../.github/workflows/jmdict.yml) runs at 04:23 UTC every Monday, and by hand from the Actions tab.
 2. `pnpm jmdict:build` downloads `JMdict_e.gz` from EDRDG over HTTPS and writes a load file and a swap file of SQL to `.wrangler/jmdict`. Each statement stays under 30 KB, well inside D1's 100 KB limit.
 3. `pnpm jmdict:load --remote` refuses a build with fewer than 150,000 entries, or more than 5% fewer than the one served. It imports the load file into `entry_next`, `form_next` and `meta_next`, then runs the swap file, which drops the live tables, renames the new ones and indexes `form`.
-4. The job needs two repository secrets: `CLOUDFLARE_API_TOKEN`, with D1 edit rights, and `CLOUDFLARE_ACCOUNT_ID`.
+4. The job uses the same `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable as the deploy job. The token needs D1 edit rights.
 
 A remote `--file` import is all or nothing, so a failed import leaves the old data in place. But D1 does not answer queries while an import runs, so `/ja/mcp` answers "unavailable" while the 66 MB import runs, once a week. If that matters, load the rows in batched `--command` calls instead, which do not lock the database, and keep the swap file as it is.
 
