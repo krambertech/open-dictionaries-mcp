@@ -10,6 +10,8 @@ import {
   LYMI,
   REPOSITORY_URL,
   SITE_ORIGIN,
+  dictionaryPath,
+  dictionaryUrl,
   endpointUrl,
   isLive,
 } from "../data/catalog";
@@ -54,7 +56,7 @@ const structuredData = [
     name: `${dictionary.name} MCP server`,
     applicationCategory: "ReferenceApplication",
     operatingSystem: "Any",
-    url: `${SITE_ORIGIN}/${dictionary.slug}`,
+    url: dictionaryUrl(dictionary),
     description: dictionary.searchDescription,
     inLanguage: dictionary.lang,
     isAccessibleForFree: true,
@@ -74,7 +76,7 @@ const structuredData = [
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Dictionaries", item: `${SITE_ORIGIN}/` },
-      { "@type": "ListItem", position: 2, name: dictionary.name, item: `${SITE_ORIGIN}/${dictionary.slug}` },
+      { "@type": "ListItem", position: 2, name: dictionary.name, item: dictionaryUrl(dictionary) },
     ],
   },
   {
@@ -129,7 +131,7 @@ const structuredData = [
           <Setup dictionary={dictionary} />
         ) : (
           <div class="soon-card">
-            <p class="soon-title">{dictionary.name} is almost ready</p>
+            <p class="soon-title">{dictionary.name} is not live yet</p>
             <p>
               It will live at <code>{url}</code>. The setup steps will appear here once it is
               live.
@@ -199,7 +201,7 @@ const structuredData = [
       {dictionary.notice && <p class="credit-note">{dictionary.notice}</p>}
       <p class="credit-note">
         Every answer ends with a credit line. The credit line and what this server changes are in{" "}
-        <a href={`/docs/data#${dictionary.name.toLowerCase()}`}>Data and licenses</a>.
+        <a href={`/docs/data#${dictionary.credits}`}>Data and licenses</a>.
       </p>
     </section>
 
@@ -231,7 +233,7 @@ const structuredData = [
         {
           others.map((other) => (
             <li>
-              <a href={`/${other.slug}`}>
+              <a href={dictionaryPath(other)}>
                 <DictionaryMark dictionary={other} size={40} />
                 <span>
                   <b>{other.name}</b>

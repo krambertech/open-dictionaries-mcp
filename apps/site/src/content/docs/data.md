@@ -9,7 +9,7 @@ The code of Open Dictionaries is MIT. The dictionaries are not: each keeps its p
 
 ## Show only what the source publishes
 
-Some sources hold more than their public website shows, such as drafts or editors' notes. The servers keep only what the dictionary itself publishes, checked item by item. If a sense is public but one of its examples is not, the answer has the sense without that example.
+Sõnaveeb's API holds more than sonaveeb.ee shows, such as unpublished senses and examples. The server checks each one and keeps only what the website publishes. If a sense is public but one of its examples is not, the answer has the sense without that example. The other sources publish everything they share.
 
 ## Sõnaveeb
 
@@ -22,7 +22,7 @@ Some sources hold more than their public website shows, such as drafts or editor
 ## JMdict
 
 - **Publisher:** Electronic Dictionary Research and Development Group (EDRDG)
-- **Dataset:** JMdict_e, the Japanese–English part of JMdict, refreshed at least monthly as the licence asks
+- **Dataset:** JMdict_e, the Japanese–English part of JMdict, refreshed weekly
 - **License:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), under the [EDRDG licence](https://www.edrdg.org/edrdg/licence.html)
 - **Credit on each answer:** the source line, EDRDG's acknowledgement with links to its licence and the [JMdict project](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project), the CC BY-SA 4.0 link and the list of changes.
 - **Changes:** leaves out search-only spellings from answers; turns entity codes into readable labels; leaves out cross-references, antonyms and loanword sources for now; reformats entries as text and JSON.

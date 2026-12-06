@@ -54,6 +54,7 @@ export interface Dictionary {
   flashcard: Flashcard;
   tools: Tool[];
   questions: Question[];
+  credits: string;
 }
 
 const CC_BY: License = { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" };
@@ -65,12 +66,13 @@ const CC_BY_SA: License = {
 const LOOKUP_TOOL: Tool = {
   name: "lookup_word",
   does: "Finds every published sense of a word, with examples and translations.",
-  input: ["query"],
+  input: ["query", 'level: "learner"'],
   available: true,
 };
 
 export const SONAVEEB: Dictionary = {
   slug: "sonaveeb",
+  credits: "sõnaveeb",
   lang: "et",
   glyph: "õ",
   name: "Sõnaveeb",
@@ -143,6 +145,7 @@ export const SONAVEEB: Dictionary = {
 
 export const JMDICT: Dictionary = {
   slug: "jmdict",
+  credits: "jmdict",
   lang: "ja",
   glyph: "あ",
   name: "JMdict",
@@ -153,13 +156,13 @@ export const JMDICT: Dictionary = {
     url: "https://www.edrdg.org",
   },
   dataset: "JMdict_e, the Japanese–English part of JMdict",
-  access: "EDRDG release files, refreshed monthly",
+  access: "EDRDG release files, refreshed weekly",
   sourceUrl: "https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project",
   license: CC_BY_SA,
   notice:
     "JMdict and KANJIDIC2 are the property of the Electronic Dictionary Research and Development Group and are used in conformance with the Group's licence.",
   summary:
-    "JMdict is the Japanese–English dictionary of the Electronic Dictionary Research and Development Group, the source behind most Japanese learning tools. With this MCP server, your assistant reads its entries: kanji forms, kana readings, parts of speech and English glosses.",
+    "JMdict is the Japanese–English dictionary of the Electronic Dictionary Research and Development Group. With this MCP server, your assistant reads its entries: kanji forms, kana readings, parts of speech and English glosses.",
   nativeLine: "和英辞書 JMdict を AI アシスタントで。",
   searchTitle: "JMdict MCP server: the Japanese–English dictionary in Claude and ChatGPT",
   searchDescription:
@@ -184,7 +187,7 @@ export const JMDICT: Dictionary = {
       name: "lookup_kanji",
       does: "Describes each kanji from KANJIDIC2: on and kun readings, meanings, stroke count, school grade, JLPT level and frequency.",
       input: ["characters"],
-      available: false,
+      available: true,
     },
   ],
   questions: [
@@ -210,6 +213,7 @@ function sameAsFull(name: string): Question {
 
 export const BOKMALSORDBOKA: Dictionary = {
   slug: "bokmalsordboka",
+  credits: "bokmålsordboka-and-nynorskordboka",
   lang: "nb",
   glyph: "å",
   name: "Bokmålsordboka",
@@ -285,6 +289,7 @@ export const NYNORSKORDBOKA: Dictionary = {
 
 export const LEXIN: Dictionary = {
   slug: "lexin",
+  credits: "lexin",
   lang: "sv",
   glyph: "ä",
   name: "Lexin",
@@ -325,6 +330,7 @@ export const LEXIN: Dictionary = {
 
 export const CEDICT: Dictionary = {
   slug: "cedict",
+  credits: "cc-cedict",
   lang: "zh",
   glyph: "中",
   name: "CC-CEDICT",
@@ -370,6 +376,7 @@ export const CEDICT: Dictionary = {
 
 export const WIKTIONNAIRE: Dictionary = {
   slug: "wiktionnaire",
+  credits: "wiktionnaire-german-wiktionary-and-wikcionario",
   lang: "fr",
   glyph: "ç",
   name: "Wiktionnaire",
@@ -404,6 +411,7 @@ export const WIKTIONNAIRE: Dictionary = {
 
 export const WIKTIONARY_DE: Dictionary = {
   slug: "wiktionary-de",
+  credits: "wiktionnaire-german-wiktionary-and-wikcionario",
   lang: "de",
   glyph: "ß",
   name: "German Wiktionary",
@@ -438,6 +446,7 @@ export const WIKTIONARY_DE: Dictionary = {
 
 export const WIKCIONARIO: Dictionary = {
   slug: "wikcionario",
+  credits: "wiktionnaire-german-wiktionary-and-wikcionario",
   lang: "es",
   glyph: "ñ",
   name: "Wikcionario",
@@ -472,6 +481,7 @@ export const WIKCIONARIO: Dictionary = {
 
 export const WIKISLOWNIK: Dictionary = {
   slug: "wikislownik",
+  credits: "wikisłownik",
   lang: "pl",
   glyph: "ł",
   name: "Wikisłownik",
@@ -525,8 +535,12 @@ export function serverFor(dictionary: Dictionary): Server {
   };
 }
 
-export function pagePath(dictionary: Dictionary): string {
+export function dictionaryPath(dictionary: Dictionary): string {
   return `/${dictionary.slug}`;
+}
+
+export function dictionaryUrl(dictionary: Dictionary): string {
+  return `${SITE_ORIGIN}${dictionaryPath(dictionary)}`;
 }
 
 export function isLive(dictionary: Dictionary): boolean {

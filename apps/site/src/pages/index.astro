@@ -3,7 +3,15 @@ import DictionaryList from "../components/dictionary-list.astro";
 import LymiCallout from "../components/lymi-callout.astro";
 import LymiLogo from "../components/lymi-logo.astro";
 import Base from "../layouts/base.astro";
-import { DICTIONARIES, LYMI, REPOSITORY_URL, SITE_ORIGIN, SUGGEST_URL } from "../data/catalog";
+import {
+  DICTIONARIES,
+  LOOKUPS_PER_MINUTE,
+  LYMI,
+  REPOSITORY_URL,
+  SITE_ORIGIN,
+  SUGGEST_URL,
+  dictionaryUrl,
+} from "../data/catalog";
 
 const assistants = [
   { name: "Claude", logo: "/clients/claude.svg" },
@@ -20,7 +28,7 @@ const structuredData = [
     itemListElement: DICTIONARIES.map((dictionary, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      url: `${SITE_ORIGIN}/${dictionary.slug}`,
+      url: dictionaryUrl(dictionary),
       name: `${dictionary.name} MCP server (${dictionary.language.english})`,
     })),
   },
@@ -96,17 +104,17 @@ const structuredData = [
       <div>
         <span class="trust-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8a1.4 1.4 0 0 1 0 2l-7 7a1.4 1.4 0 0 1-2 0zM8 8h.01" /></svg></span>
         <dt>Free</dt>
-        <dd>No account and no sign-up. Each IP address can make 60 lookups a minute.</dd>
+        <dd>No account and no sign-up. Each IP address can make {LOOKUPS_PER_MINUTE} lookups a minute across all dictionaries.</dd>
       </div>
       <div>
         <span class="trust-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" /></svg></span>
-        <dt>Privacy first</dt>
-        <dd>The servers see only the word your assistant looks up, never your conversation. This site sets no cookies and loads no analytics.</dd>
+        <dt>Private</dt>
+        <dd>The servers see the word your assistant looks up and the address it comes from, never your conversation. This site sets no cookies and loads no analytics.</dd>
       </div>
       <div>
         <span class="trust-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.5V18l-4 2v-7.5z" /></svg></span>
         <dt>Only what the dictionary publishes</dt>
-        <dd>Drafts and editors' notes in the source are filtered out before an answer is sent.</dd>
+        <dd>Answers carry only what each dictionary shows on its own website.</dd>
       </div>
       <div>
         <span class="trust-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" /></svg></span>

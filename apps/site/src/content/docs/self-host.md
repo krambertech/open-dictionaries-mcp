@@ -38,6 +38,6 @@ pnpm try 食べる --url http://localhost:8787/jmdict/mcp
 
 ## Add a dictionary
 
-Start with the license. A source can be served only when its terms allow a hosted, public service with credit. Then write one adapter that maps the source to `Entry`. The tools, the text output and this website come from shared code and one catalog entry.
+Start with the license. A source can be served only when its terms allow a hosted, public service with credit. Then follow [the add-dictionary guide](https://github.com/krambertech/open-dictionaries-mcp/blob/main/.agents/skills/add-dictionary/SKILL.md), which lists every file a new dictionary touches.
 
 [Suggest a dictionary](https://github.com/krambertech/open-dictionaries-mcp/issues/new?title=Dictionary%20suggestion%3A%20) on GitHub, or read [CONTRIBUTING.md](https://github.com/krambertech/open-dictionaries-mcp/blob/main/CONTRIBUTING.md) to build one.

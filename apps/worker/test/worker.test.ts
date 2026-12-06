@@ -31,6 +31,7 @@ import {
   WIKISLOWNIK_ROUTE,
   WIKTIONNAIRE_ROUTE,
 } from "../src/app";
+import { DICTIONARIES } from "../../site/src/data/catalog";
 import { ENTRY_TTL_SECONDS, type LookupCache, NO_ENTRY_TTL_SECONDS } from "../src/cache";
 import { LOOKUPS_PER_MINUTE, type LookupLimiter } from "../src/rate-limit";
 
@@ -266,6 +267,14 @@ describe("worker", () => {
     "still serves %s for clients added before the rename, like %s",
     async (first, route) => {
       expect(await toolsAt(first)).toEqual(await toolsAt(route));
+    },
+  );
+
+  test.each(DICTIONARIES.map((dictionary) => [dictionary.slug, dictionary]))(
+    "serves the tools the site lists for %s",
+    async (slug, dictionary) => {
+      const listed = dictionary.tools.filter((tool) => tool.available).map((tool) => tool.name);
+      expect(await toolsAt(`/${slug}/mcp`)).toEqual(listed);
     },
   );
 

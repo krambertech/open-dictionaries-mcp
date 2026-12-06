@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import GithubSlugger from "github-slugger";
 import { describe, expect, it } from "vitest";
 import { DICTIONARIES, isLive } from "../src/data/catalog";
 
@@ -32,6 +33,16 @@ describe("catalog", () => {
   it("lists live dictionaries before the ones coming soon", () => {
     const live = DICTIONARIES.map(isLive);
     expect(live).toEqual(live.toSorted((a, b) => Number(b) - Number(a)));
+  });
+
+  it("links each dictionary page to its own section of the data docs", () => {
+    const slugger = new GithubSlugger();
+    const sections = [...siteFile("src/content/docs/data.md").matchAll(/^#+ (.+)$/gm)].map(
+      ([, heading]) => slugger.slug(heading ?? ""),
+    );
+    for (const dictionary of DICTIONARIES) {
+      expect(sections).toContain(dictionary.credits);
+    }
   });
 
   it("credits KANJIDIC2 with a link to its project page, as the EDRDG licence asks", () => {

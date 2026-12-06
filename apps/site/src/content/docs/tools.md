@@ -18,7 +18,7 @@ When the dictionary has no entry, the text says so, for example `Sõnaveeb has n
 
 ## lookup_word
 
-On every server. Finds every published entry for a word, from any form of it.
+On every server. Finds up to 10 entries for a word, or 5 on Sõnaveeb. JMdict and CC-CEDICT need the dictionary form; the others also find a word from an inflected form.
 
 | Input | Type | Notes |
 |---|---|---|
@@ -112,4 +112,4 @@ Sõnaveeb's answers follow Sõnaveeb's own structure. The other dictionaries sha
 
 ## Limits
 
-Each IP address can make 60 lookups a minute. Past that, the tool answers with an error that asks the model to wait a minute. Answers are cached for up to 7 days.
+Each IP address can make 60 lookups a minute, counted across all dictionaries. Past that, the tool answers with an error that asks the model to wait a minute. Answers are cached for up to 7 days.

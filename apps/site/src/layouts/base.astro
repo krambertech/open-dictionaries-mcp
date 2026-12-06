@@ -11,8 +11,9 @@ interface Props {
   image?: string;
   current?: "dictionaries" | "docs";
   structuredData?: Record<string, unknown>[];
+  indexed?: boolean;
 }
-const { title, description, image, current, structuredData } = Astro.props;
+const { title, description, image, current, structuredData, indexed } = Astro.props;
 ---
 
 <!doctype html>
@@ -39,6 +40,7 @@ const { title, description, image, current, structuredData } = Astro.props;
       path={pagePath(Astro.url.pathname)}
       image={image}
       structuredData={structuredData}
+      indexed={indexed}
     />
   </head>
   <body>

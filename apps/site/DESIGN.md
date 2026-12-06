@@ -15,9 +15,16 @@ colors:
   ribbon-hover: "#e8a62c"
   on-ribbon: "#24211e"
   live: "oklch(52% 0.12 155)"
-  et: "#2f5bd3"
-  ja: "#d4462b"
-  pl: "#7a4cc0"
+  sonaveeb: "#2f5bd3"
+  jmdict: "#d4462b"
+  wikislownik: "#7a4cc0"
+  bokmalsordboka: "#0e7c72"
+  nynorskordboka: "#3f7a2c"
+  lexin: "#1d6fa5"
+  cedict: "#b0293f"
+  wiktionnaire: "#b4550f"
+  wiktionary-de: "#4a5868"
+  wikcionario: "#b0306c"
 typography:
   display:
     fontFamily: "Atkinson Hyperlegible Next, ui-sans-serif, system-ui, sans-serif"
@@ -161,7 +168,7 @@ A precise reference tool, not a themed site. Near-white ground, warm near-black 
 
 Pages are lists and plain sections, left-aligned, read top to bottom. The home page's main object is the dictionary list, directly under a two-line headline. Every dictionary page, setup step and home row is built from one catalog (`src/data/catalog.ts`); there is no per-dictionary layout. A dictionary lives at `/<slug>` and its server at `/<slug>/mcp`, where the slug is the dictionary's name in lowercase ASCII (`sonaveeb`, `jmdict`, `wikislownik`), so two dictionaries for one language never collide.
 
-Copy is plain and literal. It states limits as facts (ChatGPT custom connectors need a Pro, Business, Enterprise or Edu plan), never sells.
+Copy is plain and literal. It states limits as facts and never sells.
 
 **Key Characteristics:**
 - Flat, tonal layering, few hairlines; one shadowed object (the Lymi flashcards).
@@ -195,7 +202,7 @@ A warm, almost colourless neutral scale with one amber accent and one colour per
 ### Named Rules
 **The Pressable Amber Rule.** Amber appears only on things you can press or that are selected, plus the ribbon inside each mark. Never on headings, rules, backgrounds, icons or decorative shapes. The one exception is the Lymi band: a 14% amber tint behind it and the short amber line on its front flashcard, because that band is Lymi's, not the dictionary site's.
 
-**The Own Colour Rule.** A dictionary's colour appears only on its mark. Adding a dictionary means one colour token in `global.css` named by its slug (the mark reads `var(--<slug>)`) and one catalog entry in `src/data/catalog.ts`; the catalog builds its page, setup steps and home row.
+**The Own Colour Rule.** A dictionary's colour appears only on its mark. Each dictionary has one colour token in `global.css` named by its slug, which the mark reads as `var(--<slug>)`. [The add-dictionary skill](../../.agents/skills/add-dictionary/SKILL.md) lists every file a new dictionary touches.
 
 ## Typography
 
@@ -294,11 +301,11 @@ Header: 4rem bar with no bottom line, project mark and name left, text links rig
 - **Do** use amber only for a pressable control (primary button), a selection (the notched flag), the copied check, and the ribbon in a mark.
 - **Do** mark every selected state with the notched amber flag at the control's top-right.
 - **Do** write menu names in setup steps as bold `.ui` text.
-- **Do** add a dictionary through a colour token plus a catalog entry, and let the catalog build its page, steps and home row.
+- **Do** add a dictionary by following [the add-dictionary skill](../../.agents/skills/add-dictionary/SKILL.md).
 - **Do** keep motion to the copy-button morph, the tab flag drop on the settle curve (`--ease-settle`), the panel fade only after the user switches tabs, and the 4px ribbon dip on mark hover. Small state feedback already in the build (0.97 press scale, 3px arrow nudge, FAQ plus turning 45°) stays that small.
 - **Do** collapse all motion under `prefers-reduced-motion` (global 0.01ms rule).
-- **Do** carry `lang` on Estonian, Japanese and Polish text.
-- **Do** state plan limits plainly (ChatGPT custom connectors need Pro, Business, Enterprise or Edu).
+- **Do** carry `lang` on text in a dictionary's language.
+- **Do** state plan limits plainly.
 - **Do** run `pnpm og:build` when a dictionary is added. It draws the 1200×630 share images in `public/og`, one per dictionary plus home, with the site's colour tokens and the Atkinson outlines from `public/fonts`.
 
 ### Don't:

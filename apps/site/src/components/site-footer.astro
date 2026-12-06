@@ -1,7 +1,7 @@
 ---
 import LymiLogo from "./lymi-logo.astro";
 import ProjectMark from "./project-mark.astro";
-import { DICTIONARIES, LYMI, REPOSITORY_URL, SUGGEST_URL, isLive } from "../data/catalog";
+import { DICTIONARIES, LYMI, REPOSITORY_URL, SUGGEST_URL, dictionaryPath, isLive } from "../data/catalog";
 ---
 
 <footer class="site-footer">
@@ -24,7 +24,7 @@ import { DICTIONARIES, LYMI, REPOSITORY_URL, SUGGEST_URL, isLive } from "../data
           {
             DICTIONARIES.map((dictionary) => (
               <li>
-                <a href={`/${dictionary.slug}`}>{dictionary.name}</a>
+                <a href={dictionaryPath(dictionary)}>{dictionary.name}</a>
                 <span> {dictionary.language.english}</span>
                 {!isLive(dictionary) && <span> · soon</span>}
               </li>
