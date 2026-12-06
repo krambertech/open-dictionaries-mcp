@@ -12,9 +12,9 @@ Open dictionaries as hosted MCP servers. Paste one URL into Claude, ChatGPT or a
 | [Wikisłownik](https://pl.wiktionary.org) | Polish | `https://dict.lymi.app/pl/mcp` | Early access |
 | [Lexin](https://lexin.nada.kth.se/lexin/) | Swedish | `https://dict.lymi.app/sv/mcp` | Early access |
 | [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) | Chinese–English | `https://dict.lymi.app/zh/mcp` | Not live yet |
-| [Wiktionnaire](https://fr.wiktionary.org) | French | `https://dict.lymi.app/fr/mcp` | Not live yet |
-| [German Wiktionary](https://de.wiktionary.org) | German | `https://dict.lymi.app/de/mcp` | Not live yet |
-| [Wikcionario](https://es.wiktionary.org) | Spanish | `https://dict.lymi.app/es/mcp` | Not live yet |
+| [Wiktionnaire](https://fr.wiktionary.org) | French | `https://dict.lymi.app/fr/mcp` | Early access |
+| [German Wiktionary](https://de.wiktionary.org) | German | `https://dict.lymi.app/de/mcp` | Early access |
+| [Wikcionario](https://es.wiktionary.org) | Spanish | `https://dict.lymi.app/es/mcp` | Early access |
 
 To add Sõnaveeb to Claude, open Settings, then Connectors, choose "Add custom connector" and paste `https://dict.lymi.app/et/mcp`. Other MCP clients take the same URL as a remote server over Streamable HTTP.
 
