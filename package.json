@@ -22,6 +22,9 @@
     "fixtures:record:wikislownik": "node scripts/record-wikislownik-fixture.mjs",
     "wikislownik:build": "node scripts/build-wikislownik.mjs",
     "wikislownik:load": "node scripts/load-wikislownik.mjs",
+    "fixtures:record:lexin": "node scripts/record-lexin-fixture.mjs",
+    "lexin:build": "node scripts/build-lexin.mjs",
+    "lexin:load": "node scripts/load-lexin.mjs",
     "fixtures:record:cedict": "node scripts/record-cedict-fixture.mjs",
     "cedict:build": "node scripts/build-cedict.mjs",
     "cedict:load": "node scripts/load-cedict.mjs"

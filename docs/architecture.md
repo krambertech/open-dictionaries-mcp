@@ -94,6 +94,7 @@ packages/views       word-card and forms-table views, built to single HTML files
 adapters/sonaveeb    Ekilex client, normalizer, recorded fixtures
 adapters/wikislownik Kaikki.org build to SQL, D1 lookup, normalizer, recorded fixtures
 adapters/cedict      CC-CEDICT build to SQL, D1 lookup, pinyin keys, recorded fixtures
+adapters/lexin       Isof XML build to SQL, D1 lookup, normalizer, recorded fixtures
 apps/worker          router, landing pages, cache, rate limit, wrangler.jsonc
 docs/                this document, dictionary notes, licensing notes
 ```
@@ -115,6 +116,13 @@ Tools and views read only this format. The adapter is the only code that sees Ek
 
 A `FormTable` type for `get_word_forms` arrives with slice 3.
 
+**A kanji is not an `Entry`.** An `Entry` is a word with senses, and every tool, cache key and test assumes that. A kanji has readings by type (on, kun, name), meanings without senses, and facts about the character itself: stroke count, school grade, JLPT level and frequency. Folding that into `Entry` would leave most of its fields empty and give `lookup_word` two kinds of answer. Decided on 2026-12-06: [`packages/core/src/kanji.ts`](../packages/core/src/kanji.ts) defines its own `Kanji` schema, and a `Dictionary` offers kanji through an optional `kanji` lookup. The server lists `lookup_kanji` only on an endpoint whose dictionary has one, so `/et/mcp` and the others keep a single tool.
+
+- `onReadings`, `kunReadings` and `nameReadings` keep the source's notation: katakana for on, hiragana for kun with `.` before okurigana and `-` for an affix.
+- `grade` keeps KANJIDIC2's numbers (1 to 6, 8, 9, 10) and the renderer names them, such as "jōyō kanji, taught in secondary school". `oldJlptLevel` is the four-level test used before 2010; no official kanji list exists for N1 to N5, so the field is not mapped to them. `frequencyRank` is the rank by use in newspapers; about 2,500 kanji are ranked, and a tie puts the last at 2,501.
+- Each `Kanji` carries its own `Attribution`, linked to that kanji on the source's own site.
+- `lookup_kanji` drops whitespace, variation selectors and other invisible characters, composes a character typed with combining marks, and asks the source once for each distinct character left. It does not put a single character in NFC: NFC maps each CJK compatibility ideograph, such as 神 U+FA19, to its unified form, and KANJIDIC2 lists 75 of them as kanji of their own with their own grades. It shows the answers in the order asked, ignores any character the source returns that was not asked for, and lists the rest as missing. A source can answer in any order.
+
 The awkward part is the mapping. Ekilex models a word as lexemes, each linked to a meaning, across many datasets. In v1 a `Sense` is one lexeme from dataset `eki`, with its meaning's definitions attached. The JMdict adapter tested whether this format holds for a language with readings, kanji, and no paradigms. It needed one revision, on 2026-12-06: `writings`, `readings`, sense `restrictedTo`, `notes` and `domains`, and a share-alike license. The JMdict adapter maps its fields this way:
 
 - English glosses go in `definitions`, because they are the meaning a reader looks for, not translations of a definition.
@@ -124,13 +132,14 @@ The awkward part is the mapping. Ekilex models a word as lexemes, each linked to
 
 ## Tools
 
-Three read-only tools in v1. Each one has a `title`, `readOnlyHint: true`, and `openWorldHint: true`, which the Claude directory review checks.
+Three read-only tools in v1, and `lookup_kanji` where the dictionary has kanji. Each one has a `title`, `readOnlyHint: true`, and `openWorldHint: true`, which the Claude directory review checks.
 
 | Tool | Input | Returns | View |
 |---|---|---|---|
 | `lookup_word` | `query`: any form of a word. Optional `level: "learner"`. | All matching entries with senses, examples, translations, and the matched form ("majas" is maja, singular inessive). | word card |
 | `get_word_forms` | `entryId` from `lookup_word`, or `word` | The full paradigm with Estonian and English case labels, and audio where EKI has it. | forms table |
 | `search_words` | `pattern` with `*` and `?` | Up to 50 headwords with IDs. For "words starting with", rhymes, and spelling checks. | none |
+| `lookup_kanji` | `characters`: one or more kanji, up to 20 characters | Each distinct kanji with its readings, meanings, stroke count, grade, old JLPT level and frequency rank, and the characters the source has no entry for. Only on dictionaries that describe kanji. | none |
 
 Every result has three parts:
 
@@ -184,6 +193,18 @@ Wikisłownik has no API to call per lookup. Kaikki.org publishes its wiktextract
 - **Refresh.** [`.github/workflows/wikislownik.yml`](../.github/workflows/wikislownik.yml) builds and loads monthly. It uses the deploy job's `CLOUDFLARE_API_TOKEN` secret, which needs D1 edit rights, and its `CLOUDFLARE_ACCOUNT_ID` variable.
 - **Before the first load** the tables do not exist, the query fails, and the tool reports Wikisłownik as unavailable.
 
+## Lexin: a bulk download served from D1
+
+Lexin has no public API. Isof publishes Svenska ord, Lexin's Swedish dictionary, as one XML file of 28.5 MB with 24,431 articles. The articles with a sense are loaded into the D1 database `lexin`, bound to the Worker as `LEXIN`. [docs/data-sources.md](data-sources.md#lexin-swedish) has the license and what is left out.
+
+- **Tables.** `entry (id, homonym, body)` holds each article as compact JSON, with audio, pictures and ids already dropped. `form (text, id, label, rank)` maps every searchable form to its entries. `meta` holds the file date. The file of 2026-10-01 gives 22,791 entries, 201,027 forms and 18 MB of SQL. The 1,640 articles that only point to another word ("hr, se herr") get no entry of their own. Their word becomes a form of the word they point to, unless that word's article already lists it.
+- **Matching.** Each article lists its searchable forms in `Index` elements, and Lexin's own search matches those without a `Type`. The build does the same. A form under the lemma is the headword, an inflected form, a genitive or passive, or a spelling variant; a form under a sense is a compound, or a form of one, listed in that entry. `rank` orders the results: the headword first, then inflected forms, then compounds, each in file order, at most 10 entries. When nothing matches and the query has capitals, it is matched again in lower case.
+- **Labels.** The build names each form from the article: "sprang" is past tense of springer, "husets" is genitive definite singular of hus, "akne" is a spelling variant of acne, "AD" is an abbreviation of Arbetsdomstolen, and "hr", known only from its cross-reference article, is another form of herr. A form the article indexes but does not list, such as the comparative "absolutare", is "an inflected form".
+- **Homonyms and ids.** Lexin numbers homonyms with `Variant`. The homonym is that number, or 1 when it is empty, or the next free number when two articles share one, and the entry id is `lexin:<headword>:<homonym>`.
+- **Build and load.** `pnpm lexin:build` downloads the file, takes the release date from its `Last-Modified` header, and writes `load.sql` and `swap.sql` to `.wrangler/lexin`. `--file <path>` builds from a file already downloaded and dates it by the file's modification time, or by `--release`. An article that does not parse is skipped and named in the build output. `pnpm lexin:load [--remote]` fills and indexes `*_next` tables, then swaps them in, as the Wikisłownik load does. It refuses a build under 20,000 entries or more than 5% smaller than the one served.
+- **Refresh.** [`.github/workflows/lexin.yml`](../.github/workflows/lexin.yml) builds and loads monthly, with the deploy job's `CLOUDFLARE_API_TOKEN` secret, which needs D1 edit rights, and its `CLOUDFLARE_ACCOUNT_ID` variable.
+- **Before the first load** the tables do not exist, the query fails, and the tool reports Lexin as unavailable. The binding has no `database_id`; create the database with `wrangler d1 create lexin`, or let the first deploy create it, then run the workflow once.
+
 ## CPU budget on Workers
 
 **Plan on Workers Paid ($5 a month).** Word details for "maja" are 784 KB, even limited to dataset `eki`. Collocations make up 77% of that, and the API has no way to leave them out. Ekilex answers in about 0.25 s, which costs no CPU, but parsing 784 KB of JSON in a Worker will likely pass the free plan's 10 ms limit on every cache miss. The Paid plan allows 30 seconds. Measured on 2026-12-06 with `wrangler tail`: an uncached lookup takes 21 ms of CPU for "majas" and 22 ms for "läksin". A cache hit skips the parse. Keep `get_word_forms` on the small `/api/paradigm/details` endpoint (10 KB for "maja").
@@ -205,11 +226,14 @@ JMdict has no API. EDRDG publishes the whole dictionary as one XML file, rebuilt
 
 D1 is SQLite, so a lookup is one indexed query, and a later wildcard search is a `GLOB` on the same index. Measured on the 2026-12-05 release: the build takes 1.3 seconds and makes a 79 MB database with 500,687 forms, well inside D1's limits, and a lookup query takes 0.06 ms in local SQLite. The Worker already needs Workers Paid (see the CPU section). A refresh writes about 720,000 rows, so four a month write about 3 million, which the Paid plan's 50 million included row writes cover; the free plan's 100,000 a day would not.
 
-**Tables.** The build writes three tables into the `jmdict` database:
+**Tables.** The build writes four tables into the `jmdict` database:
 
 - `entry (seq INTEGER PRIMARY KEY, body TEXT)`: one JMdict entry as compact JSON, in JMdict's own shape. Normalizing into `Entry` happens in the adapter at request time, so the fixture tests cover it.
 - `form (text TEXT, seq INTEGER)`, indexed on `text`: every kanji form and reading, search-only forms included, pointing at its entry.
-- `meta (key TEXT PRIMARY KEY, value TEXT)`: the release date from the file header, which becomes `retrievedAt` in the credit line.
+- `kanji (literal TEXT PRIMARY KEY, body TEXT)`: one KANJIDIC2 character as compact JSON, with only the fields this project serves.
+- `meta (key TEXT PRIMARY KEY, value TEXT)`: the JMdict release date from the file header and KANJIDIC2's `date_of_creation`, which become `retrievedAt` in each credit line.
+
+**KANJIDIC2 shares the database and the refresh.** It comes from the same publisher under the same licence with the same monthly rule, and it answers on the same endpoint, so it loads into `jmdict` rather than a database of its own. 13,108 kanji add 1.7 MB of SQL to a 66 MB load, and one build and one swap keep the words and the kanji from the same week. A separate database would need a second binding, a second load and a second chance to fall behind the licence. The cost of sharing: if KANJIDIC2 fails to download or comes in under 13,000 kanji, that week's JMdict refresh stops too. The weekly schedule leaves about four tries before either file is a month old, and the failed run's log names the download or the check that stopped it. `lookup_kanji` reads the `kanji` table with one `IN` query for every character asked; see "The shared entry format" for why a kanji is not an `Entry`.
 
 **A lookup.** The adapter takes a small `query(sql, params)` function, the way the Sõnaveeb adapter takes `fetch`, so tests run against SQLite in memory, loaded with the same SQL the build makes from the recorded fixture. The Worker passes a function over its `JMDICT` D1 binding. A lookup matches the query against every kanji form and reading, search-only forms included, and returns up to 10 entries: common words first (JMdict's `news1`, `ichi1`, `spec1`, `spec2` and `gai1` tags), then by the `nf` frequency band. CPU per lookup is a few kilobytes of JSON, well inside 10 ms. `level` has no effect, because JMdict has no learner senses.
 
@@ -217,16 +241,16 @@ D1 is SQLite, so a lookup is one indexed query, and a later wildcard search is a
 
 **Update path.**
 
-1. [`.github/workflows/jmdict.yml`](../.github/workflows/jmdict.yml) runs at 04:23 UTC every Monday, and by hand from the Actions tab.
-2. `pnpm jmdict:build` downloads `JMdict_e.gz` from EDRDG over HTTPS and writes a load file and a swap file of SQL to `.wrangler/jmdict`. Each statement stays under 30 KB, well inside D1's 100 KB limit.
-3. `pnpm jmdict:load --remote` refuses a build with fewer than 150,000 entries, or more than 5% fewer than the one served. It imports the load file into `entry_next`, `form_next` and `meta_next`, then runs the swap file, which drops the live tables, renames the new ones and indexes `form`.
+1. [`.github/workflows/jmdict.yml`](../.github/workflows/jmdict.yml) refreshes both files at 04:23 UTC every Monday, and by hand from the Actions tab.
+2. `pnpm jmdict:build` downloads `JMdict_e.gz` and `kanjidic2.xml.gz` from EDRDG over HTTPS and writes a load file and a swap file of SQL to `.wrangler/jmdict`. Each statement stays near 30 KB (the largest is 31.4 KB), well inside D1's 100 KB limit. A kanji that fails the schema is skipped and named in the build output, so one odd record cannot stop the monthly refresh.
+3. `pnpm jmdict:load --remote` refuses a build with fewer than 150,000 entries or 13,000 kanji, or more than 5% fewer of either than the one served. The first load after KANJIDIC2 was added finds no `kanji` table and checks only the floor. It imports the load file into `entry_next`, `form_next`, `kanji_next` and `meta_next`, then runs the swap file, which drops the live tables, renames the new ones and indexes `form`.
 4. The job uses the same `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable as the deploy job. The token needs D1 edit rights.
 
 A remote `--file` import is all or nothing, so a failed import leaves the old data in place. But D1 does not answer queries while an import runs, so `/ja/mcp` answers "unavailable" while the 66 MB import runs, once a week. If that matters, load the rows in batched `--command` calls instead, which do not lock the database, and keep the swap file as it is.
 
 The binding has no `database_id` yet. Create the database with `wrangler d1 create jmdict`, or let the first deploy create it, then add its id to `apps/worker/wrangler.jsonc` and run the workflow once.
 
-Locally, `pnpm jmdict:build` followed by `pnpm jmdict:load` fills the local D1 that `pnpm dev` uses. `pnpm jmdict:build --file <path>` builds from a file already downloaded.
+Locally, `pnpm jmdict:build` followed by `pnpm jmdict:load` fills the local D1 that `pnpm dev` uses. `pnpm jmdict:build --file <path> --kanjidic-file <path>` builds from files already downloaded.
 
 ## CC-CEDICT: a bulk download served from D1
 
@@ -237,8 +261,8 @@ CC-CEDICT has no API. MDBG publishes the whole dictionary as one text file, one 
 - **Order.** Up to 10 entries: simplified matches, then traditional, then pinyin; within those, shorter words first, then the entry with more senses. CC-CEDICT has no frequency data, so the sense count stands in for it: for 行 it puts xíng before háng. It is a weak stand-in for pinyin: "xuexi" lists 血洗 (two senses) before 学习 (one), and "shi4" matches 58 characters, so a common one such as 是 can fall outside the 10. Characters find a word exactly.
 - **Homonyms and ids.** A character with several readings has one line per reading. `homonym` is the line's position among lines with the same simplified form, in file order. The entry id is `cedict:<traditional>:<simplified>:<pinyin>`, which is unique in the file and survives a rebuild.
 - **Matched form.** A traditional or pinyin match sets `matchedForm`: "學習" is the traditional form of 学习, "xuexi" is the pinyin, without tones, of 学习.
-- **Build and load.** `pnpm cedict:build` downloads `cedict_1_0_ts_utf-8_mdbg.txt.gz` from MDBG and writes `load.sql` and `swap.sql` to `.wrangler/cedict`; `--file <path>` builds from a file already downloaded. A line it cannot read is skipped and named in the build output. `pnpm cedict:load [--remote]` refuses a build under 100,000 entries or more than 5% smaller than the one served, fills `*_next` tables, then swaps them in and indexes `form`. The index is built after the swap, as for JMdict, so a reload of the same release never drops the index on the served table.
-- **Refresh.** [`.github/workflows/cedict.yml`](../.github/workflows/cedict.yml) builds and loads at 06:17 UTC every Wednesday, and by hand from the Actions tab, with the same `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable as the other refresh jobs. The licence sets no refresh rule. MDBG's site footer says "Automated or scripted access is prohibited", so [docs/data-sources.md](data-sources.md#cc-cedict-chinese) lists the scheduled download as a question for MDBG.
+- **Build and load.** `pnpm cedict:build --file <path>` reads `cedict_1_0_ts_utf-8_mdbg.txt.gz`, downloaded from MDBG in a browser, and writes `load.sql` and `swap.sql` to `.wrangler/cedict`. It has no download step, because mdbg.net forbids scripted access. A line it cannot read is skipped and named in the build output. `pnpm cedict:load [--remote]` refuses a build under 100,000 entries or more than 5% smaller than the one served, fills `*_next` tables, then swaps them in and indexes `form`. The index is built after the swap, as for JMdict, so a reload of the same release never drops the index on the served table.
+- **Refresh.** By hand: download the file in a browser, then run `pnpm cedict:build --file <path>` and `pnpm cedict:load --remote`. The licence sets no refresh rule. A scheduled job waits on MDBG's answer about scripted downloads; see [docs/data-sources.md](data-sources.md#cc-cedict-chinese).
 - **Before the first load** the tables do not exist, the query fails, and the tool reports CC-CEDICT as unavailable. The binding has no `database_id`; create the database or let the first deploy create it, as for JMdict.
 
 ## Views
@@ -268,7 +292,7 @@ Views follow the host's theme and styles, which MCP Apps passes to each view, an
 | Runtime | One Cloudflare Worker named `open-dictionaries-mcp`, on the custom domain `dict.lymi.app` in Lymi's Cloudflare zone. Its only link to Lymi is the zone: no shared code, secrets, cookies or deploys. Wrangler turns off the `workers.dev` URL once a custom domain is set, so `dict.lymi.app` is the only address. |
 | MCP transport | Streamable HTTP through `createMcpHandler` from `agents` 0.35, with an SDK v2 server factory (the stateless form). The package marks `McpAgent` as feature-frozen. |
 | SDKs | `@modelcontextprotocol/server` 2.x, `@modelcontextprotocol/ext-apps` 2.x, `zod` 4 |
-| Routes | `/` lists the dictionaries. `/et` is the Sõnaveeb page with setup steps and credits. `/et/mcp`, `/nb/mcp`, `/nn/mcp`, `/ja/mcp`, `/pl/mcp` and `/zh/mcp` are the MCP endpoints, one per dictionary. `/et/audio/{file}` proxies recordings. `/health` is the health check. |
+| Routes | `/` lists the dictionaries. `/et` is the Sõnaveeb page with setup steps and credits. `/et/mcp`, `/nb/mcp`, `/nn/mcp`, `/ja/mcp`, `/pl/mcp`, `/sv/mcp` and `/zh/mcp` are the MCP endpoints, one per dictionary. `/et/audio/{file}` proxies recordings. `/health` is the health check. |
 | Plan | Workers Paid, for the CPU limit (see the CPU section). |
 | Secrets | `EKILEX_API_KEY` through `wrangler secret put`. It never leaves the Worker. Locally, the key is the 1Password item "Ekilex API key" (Personal vault, field `credential`), read with `op read`. |
 | Auth | None. The server is public and read-only. |
@@ -297,6 +321,7 @@ Each slice ends with something a person can use and a way to see that it works.
 | 5 | Forms table with audio | Audio plays inside the view in Claude. |
 | 6 | Landing pages, README, registry listings (official MCP registry, Smithery, Glama) | Searching "Sõnaveeb MCP" in those registries finds it. |
 | 7 | JMdict adapter at `/ja/mcp`, served from D1 | `pnpm try 食べる` returns 食べる with readings, senses and the EDRDG credit line. |
+| 8 | KANJIDIC2 at `/ja/mcp` as `lookup_kanji`, from the same D1 database | `pnpm try --kanji 日` returns its readings, meanings, grade and the KANJIDIC2 credit line. |
 
 Email EKI between slices 2 and 6, before sharing the URL publicly.
 

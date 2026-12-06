@@ -4,10 +4,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { gunzipSync } from "node:zlib";
 
-export const CEDICT_URL =
-  "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz";
-export const USER_AGENT =
-  "open-dictionaries-mcp (+https://github.com/krambertech/open-dictionaries-mcp)";
+export const DOWNLOAD_PAGE = "https://www.mdbg.net/chinese/dictionary?page=cc-cedict";
 
 export const WORDS = {
   "學 学": "simplified and traditional forms differ",
@@ -41,14 +38,14 @@ export function excerpt(text, pairs) {
   return `${[...header, ...entries].join("\n")}\n`;
 }
 
-export async function cedictText(file) {
-  if (file) {
-    const bytes = readFileSync(file);
-    return (file.endsWith(".gz") ? gunzipSync(bytes) : bytes).toString("utf8");
+export function cedictText(file) {
+  if (!file) {
+    throw new Error(
+      `mdbg.net forbids scripted access. Download the file from ${DOWNLOAD_PAGE} in a browser and pass --file <path>.`,
+    );
   }
-  const response = await fetch(CEDICT_URL, { headers: { "user-agent": USER_AGENT } });
-  if (!response.ok) throw new Error(`${CEDICT_URL} answered ${response.status}`);
-  return gunzipSync(Buffer.from(await response.arrayBuffer())).toString("utf8");
+  const bytes = readFileSync(file);
+  return (file.endsWith(".gz") ? gunzipSync(bytes) : bytes).toString("utf8");
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -57,6 +54,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     dirname(fileURLToPath(import.meta.url)),
     "../adapters/cedict/fixtures/cedict_ts.u8",
   );
-  writeFileSync(target, excerpt(await cedictText(values.file), Object.keys(WORDS)));
+  writeFileSync(target, excerpt(cedictText(values.file), Object.keys(WORDS)));
   console.log(`${Object.keys(WORDS).length} words -> ${target}`);
 }

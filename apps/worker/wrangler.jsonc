@@ -24,6 +24,10 @@
       "database_name": "wikislownik",
     },
     {
+      "binding": "LEXIN",
+      "database_name": "lexin",
+    },
+    {
       "binding": "CEDICT",
       "database_name": "cedict",
     },

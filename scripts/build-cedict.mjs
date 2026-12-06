@@ -9,7 +9,7 @@ export const BUILD_DIR = join(dirname(fileURLToPath(import.meta.url)), "../.wran
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ options: { file: { type: "string" } } });
-  const build = buildSql((await cedictText(values.file)).split("\n"));
+  const build = buildSql(cedictText(values.file).split("\n"));
   mkdirSync(BUILD_DIR, { recursive: true });
   writeFileSync(join(BUILD_DIR, "load.sql"), `${build.load.join("\n")}\n`);
   writeFileSync(join(BUILD_DIR, "swap.sql"), `${build.swap.join("\n")}\n`);

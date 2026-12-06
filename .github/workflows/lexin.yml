@@ -1,15 +1,15 @@
-name: CC-CEDICT refresh
+name: Lexin refresh
 
 on:
   schedule:
-    - cron: "17 6 * * 3"
+    - cron: "17 6 5 * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: cedict-refresh
+  group: lexin-refresh
   cancel-in-progress: false
 
 jobs:
@@ -23,8 +23,8 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm cedict:build
-      - run: pnpm cedict:load --remote
+      - run: pnpm lexin:build
+      - run: pnpm lexin:load --remote
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

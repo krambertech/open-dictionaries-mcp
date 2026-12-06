@@ -48,3 +48,18 @@ export type Entities = z.infer<typeof Entities>;
 
 export const EntryRow = z.object({ body: z.string() });
 export const MetaRow = z.object({ key: z.string(), value: z.string() });
+
+export const RawKanji = z.object({
+  literal: z.string().min(1),
+  on: list,
+  kun: list,
+  nanori: list,
+  meanings: list,
+  strokeCount: z.number().int().positive(),
+  grade: z.number().int().positive().optional(),
+  jlpt: z.number().int().positive().optional(),
+  freq: z.number().int().positive().optional(),
+});
+export type RawKanji = z.infer<typeof RawKanji>;
+
+export const KanjiRow = z.object({ body: z.string() });

@@ -53,9 +53,36 @@ Every dictionary served here has a license that allows hosted, commercial reuse 
 - marks literal, figurative and trademark glosses in brackets after the gloss;
 - reformats entries as plain text and structured JSON.
 
-**Not included.** Glosses in German, French, Russian and the other languages of the full JMdict file, which have separate copyright. KANJIDIC and ENAMDICT, which are separate files.
+**Not included.** Glosses in German, French, Russian and the other languages of the full JMdict file, which have separate copyright. ENAMDICT, which is a separate file. KANJIDIC2 has its own section below.
 
 **Open with EDRDG.** Nothing blocks hosted use. The licence suggests a donation when use brings a financial return; this project brings none today.
+
+## KANJIDIC2 (Japanese kanji)
+
+| | |
+|---|---|
+| Publisher | Electronic Dictionary Research and Development Group (EDRDG) |
+| Dataset | KANJIDIC2, 13,108 kanji from JIS X 0208, JIS X 0212 and JIS X 0213 |
+| Access | Bulk download, `https://www.edrdg.org/kanjidic/kanjidic2.xml.gz`, 1.5 MB, rebuilt daily by EDRDG |
+| License | CC BY-SA 4.0, commercial use allowed ([EDRDG licence statement](https://www.edrdg.org/edrdg/licence.html), read 2026-12-06), with the special conditions in its section 8 |
+| Endpoint | `/ja/mcp`, tool `lookup_kanji` |
+
+**What the licence asks.** KANJIDIC2 is one of the files the EDRDG licence statement covers, so everything under JMdict above applies: credit on every answer with links to the licence and the project page, answers under CC BY-SA 4.0, and an update at least once a month. The project page the licence names is `https://www.edrdg.org/wiki/index.php/KANJIDIC_Project`. KANJIDIC2 loads into the same D1 database in the same weekly refresh as JMdict, so it is never older than JMdict.
+
+Section 8 of the licence adds that several people keep the copyright of material in the file: Jack Halpern for the SKIP codes, Christian Wittern and Koichi Yasuoka for the pinyin, Urs App for the Four Corner codes and the Morohashi data, Mark Spahn and Wolfgang Hadamitzky for their descriptors, Charles Muller for the Korean readings, and Joseph De Roo for the De Roo codes. The [KANJIDIC project page](https://www.edrdg.org/wiki/KANJIDIC_Project.html) says the SKIP codes are now under CC BY-NC-SA 4.0, which does not allow commercial use. None of that material is served, and the test fixture leaves the SKIP codes out.
+
+**Credit line.** Each kanji in an answer ends with `Source: KANJIDIC2 <date of creation>, Electronic Dictionary Research and Development Group, via KANJIDIC2. CC BY-SA 4.0. <link to the kanji on WWWJDIC> (retrieved <date of creation>) KANJIDIC2 is the property of the EDRDG and is used in conformance with the Group's licence: <licence link>. Project: <project link>. License: https://creativecommons.org/licenses/by-sa/4.0/. Adapted: Japanese readings, English meanings, stroke count, grade, JLPT level and frequency only; changes listed at <this section>`. `KANJIDIC_SOURCE` in [adapters/jmdict/src/kanji.ts](../adapters/jmdict/src/kanji.ts) holds the wording. The WWWJDIC link is the one WWWJDIC gives as a kanji's direct URL, such as `wwwjdic?1MKU65e5` for 日.
+
+**What this project changes.** This project:
+
+- serves the on readings, kun readings, nanori, English meanings, the first stroke count, the grade, the JLPT level and the frequency rank, and nothing else;
+- keeps the first stroke count only, which KANJIDIC2 marks as the accepted one, and leaves out the common miscounts that follow it;
+- names each grade in words, such as "jōyō kanji, taught in secondary school" for grade 8, and states that the JLPT level is from the four-level test used before 2010;
+- reformats each kanji as plain text and structured JSON.
+
+**Not included.** Meanings in French, Spanish and Portuguese, which other people compiled. Pinyin, Korean and Vietnamese readings. Codepoints, radicals, variants, radical names, dictionary index numbers and query codes, SKIP codes among them. The current N1 to N5 JLPT levels, which KANJIDIC2 does not have: no official kanji list exists for them.
+
+**Open with EDRDG.** Nothing blocks hosted use.
 
 ## CC-CEDICT (Chinese)
 
@@ -83,9 +110,9 @@ MDBG's download page, read on 2026-12-06, says: "This work is licensed under a C
 
 **Not included.** Nothing in the file is left out. CC-CEDICT has no frequency data, examples or parts of speech. HanDeDict, CFDICT and other CEDICT-format dictionaries are separate projects and are not served.
 
-**Refresh.** [`.github/workflows/cedict.yml`](../.github/workflows/cedict.yml) rebuilds the database every Wednesday. MDBG publishes a new release most days. The license sets no refresh rule.
+**Refresh.** By hand, from a file downloaded in a browser: `pnpm cedict:build --file <path>`, then `pnpm cedict:load --remote`. MDBG publishes a new release most days. The license sets no refresh rule.
 
-**Open with MDBG.** The footer of every mdbg.net page says "Automated or scripted access is prohibited". The license allows hosting the data; the footer governs how the site is used. The weekly job downloads the export file the download page links to, once a week, with a `User-Agent` that names this project. Ask MDBG (https://www.mdbg.net/chinese/dictionary?page=contact) whether that is acceptable before the schedule runs, or refresh by hand from a file downloaded in a browser (`pnpm cedict:build --file <path>`).
+**Open with MDBG.** The footer of every mdbg.net page says "Automated or scripted access is prohibited". The license allows hosting the data; the footer governs how the site is used. So the build has no download step, and nothing fetches from mdbg.net on a schedule. Asked MDBG (https://www.mdbg.net/chinese/dictionary?page=contact) whether a weekly download of the export file, with a `User-Agent` that names this project, is acceptable. Until they answer, the data is refreshed by hand.
 
 ## Ordbøkene (Norwegian Bokmål and Nynorsk)
 
@@ -151,3 +178,36 @@ Wikisłownik's footer reads "Tekst udostępniany na licencji Creative Commons: u
 - *PoliMorf*: inflection only, 2-clause BSD ([zil.ipipan.waw.pl/PoliMorf](https://zil.ipipan.waw.pl/PoliMorf)).
 
 **Open with the publisher.** None. CC BY-SA 4.0 needs no permission.
+
+## Lexin (Swedish)
+
+| | |
+|---|---|
+| Publisher | Institutet för språk och folkminnen (Isof). Lexin is run by Isof and Kungliga tekniska högskolan. |
+| Dataset | Lexin: Svenska ord, Lexin's Swedish dictionary, 4th version, revised at Göteborgs universitet for Isof (Isof resource `ext0305`) |
+| Access | Bulk download, `https://sprakresurser.isof.se/lexin/svenska/swe_swe.xml` (28.5 MB), loaded into the D1 database `lexin` |
+| License | CC BY 4.0, commercial use allowed ([Isof download page](https://sprakresurser.isof.se/lexin/svenska/), [metadata.xml](https://sprakresurser.isof.se/lexin/svenska/metadata.xml), [license text](https://creativecommons.org/licenses/by/4.0/)) |
+| Endpoint | `/sv/mcp` |
+
+The Isof page and its `metadata.xml` read "Creative Commons Attribution 4.0 International (CC BY 4.0)". The file was published 2020-03-09; the copy read on 2026-12-06 has `Last-Modified: Thu, 01 Oct 2026`. `isof.se/lexin` redirects to Lexin's own site, [lexin.nada.kth.se/lexin](https://lexin.nada.kth.se/lexin/), which shows this edition.
+
+**Not the Språkbanken download.** Språkbanken also offers Lexin, as `LEXIN.zip` on [sprakbanken.se/resurser/lexin](https://sprakbanken.se/resurser/lexin), marked CC BY 4.0 there and in its DataCite record ([10.23695/zkzz-bm37](https://doi.org/10.23695/zkzz-bm37)). That file is the 2nd edition, exported in 2001, and the `lexin_licens.txt` inside the zip, dated 2002, forbids publishing or redistributing it. The text calls itself preliminary until August 2002 and defers to Språkbanken's site after that, so the web page probably governs, but the two conflict and the 2nd edition is not what Lexin shows today. This project uses only Isof's file.
+
+**Credit line.** Each tool answer ends with: `Source: Lexin: Svenska ord, 4th version, file of <date>, Institutet för språk och folkminnen (Isof), via Lexin. CC BY 4.0. <link to the word on lexin.nada.kth.se> (retrieved <date>)`, then the license link, a note that the revision was made at Göteborgs universitet for Isof, and a link to this section. The date is the file's `Last-Modified` date, not the day of the lookup.
+
+**What this project changes.**
+
+- reformats entries as plain text and structured JSON, with English names for parts of speech and form labels;
+- puts the pronunciation and the inflected forms at the top of the first sense's notes, and constructions, explanations, opposites, compounds and expressions in each sense's notes;
+- numbers each sub-sense (Lexin's `Cycle`, shown with `°`) under its sense, as 1.1, 2.1, and puts its qualifier, such as "även", in parentheses before the definition;
+- uses Lexin's description of the word as the definition when a sense has none, as for interjections;
+- drops the `<i>` tags Lexin puts around mentioned words, and the `|` marks at compound boundaries;
+- turns an article that only points to another word ("hr, se herr") into a form of that word, so "hr" returns herr, labelled "another form".
+
+**Not included.** Pronunciation audio, pictures, animations, theme links, word frequency ranks and Lexin's internal ids. Lexin is a dictionary for learners, so the learner level returns the same senses as the full level.
+
+**Matching.** A lookup matches the forms each article lists in its search index, the way Lexin's own search does: the headword, its inflected and genitive forms, spelling variants, abbreviations, and compounds listed under another word. "aktiebolag" returns aktiebolag, then bolag, which lists it as a compound.
+
+**Refresh.** [`.github/workflows/lexin.yml`](../.github/workflows/lexin.yml) rebuilds the database on the 5th of each month from Isof's file. Isof does not say how often it updates the file. The license sets no refresh rule.
+
+**Open with the publisher.** None. CC BY 4.0 needs no permission. Questions go to sprakteknologi@isof.se.
