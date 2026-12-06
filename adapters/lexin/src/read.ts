@@ -4,6 +4,7 @@ import {
   formLabel,
   HEADWORD_LABEL,
   INFLECTED_LABEL,
+  ABBREVIATION_LABEL,
   sFormLabel,
   SPELLING_LABEL,
 } from "./labels.ts";
@@ -14,15 +15,27 @@ const ITALIC_MARKUP = /<\/?i>/g;
 
 export const RANK = { headword: 0, form: 1, compound: 2 } as const;
 
+type Rank = (typeof RANK)[keyof typeof RANK];
+
 export interface FormMatch {
   label: string;
-  rank: (typeof RANK)[keyof typeof RANK];
+  rank: Rank;
 }
 
 export interface Article {
   entry: StoredEntry;
   variant: number | undefined;
   forms: Map<string, FormMatch>;
+}
+
+export interface Target {
+  headword: string;
+  homonym: number | undefined;
+}
+
+export interface CrossReference {
+  word: string;
+  targets: Target[];
 }
 
 const SINGLE_LEXEME = "∙";
@@ -48,11 +61,23 @@ function comments(parent: XmlElement, type: string): string[] {
     .map(textOf);
 }
 
+function referencesOf(parent: XmlElement, type: string): XmlElement[] {
+  return elements(parent, "Reference").filter(
+    (reference) => reference.attributes.Type === type && (reference.attributes.Value ?? "") !== "",
+  );
+}
+
 function references(parent: XmlElement, type: string): string[] {
-  return elements(parent, "Reference")
-    .filter((reference) => reference.attributes.Type === type)
-    .map((reference) => withoutBars(reference.attributes.Value ?? ""))
-    .filter((value) => value.length > 0);
+  return referencesOf(parent, type).map((reference) => {
+    const value = withoutBars(reference.attributes.Value ?? "");
+    const spec = reference.attributes.Spec;
+    return spec ? `${value} (${spec})` : value;
+  });
+}
+
+function positiveNumber(text: string | undefined): number | undefined {
+  const number = Number.parseInt(text ?? "", 10);
+  return number > 0 ? number : undefined;
 }
 
 function variant(element: XmlElement): Variant {
@@ -93,11 +118,11 @@ function readSense(element: XmlElement, number: string): StoredSense {
 }
 
 function readSenses(lemma: XmlElement): StoredSense[] {
-  return elements(lemma, "Lexeme").flatMap((lexeme) => {
+  return elements(lemma, "Lexeme").flatMap((lexeme, position) => {
     const given = lexeme.attributes.Lexemeno ?? SINGLE_LEXEME;
-    const number = given === SINGLE_LEXEME ? "1" : given;
-    const cycles = elements(lexeme, "Cycle").map((cycle, position) =>
-      readSense(cycle, `${number}.${position + 1}`),
+    const number = given === SINGLE_LEXEME ? String(position + 1) : given;
+    const cycles = elements(lexeme, "Cycle").map((cycle, cyclePosition) =>
+      readSense(cycle, `${number}.${cyclePosition + 1}`),
     );
     return [readSense(lexeme, number), ...cycles];
   });
@@ -106,7 +131,7 @@ function readSenses(lemma: XmlElement): StoredSense[] {
 function untypedIndex(parent: XmlElement): string[] {
   return elements(parent, "Index")
     .filter((index) => index.attributes.Type === undefined)
-    .map((index) => index.attributes.Value ?? "")
+    .map((index) => withoutBars(index.attributes.Value ?? ""))
     .filter((value) => value.length > 0);
 }
 
@@ -126,62 +151,72 @@ function lemmaFormLabel(
   value: string,
   entry: StoredEntry,
   inflected: Map<string, Set<string>>,
-): string {
-  if (value === entry.headword) return HEADWORD_LABEL;
-  if (entry.spellings.some((spelling) => spelling.text === value)) return SPELLING_LABEL;
+): string[] {
+  if (value === entry.headword) return [HEADWORD_LABEL];
+  if (entry.spellings.some((spelling) => spelling.text === value)) return [SPELLING_LABEL];
+  if (entry.abbreviations.includes(value)) return [ABBREVIATION_LABEL];
   const labels = inflected.get(value);
-  if (labels) return [...labels].join(" or ");
+  if (labels) return [...labels];
   if (value.endsWith("s")) {
     const base = value.slice(0, -1);
-    if (base === entry.headword) return sFormLabel(entry.partOfSpeech, HEADWORD_LABEL);
+    if (base === entry.headword) return [sFormLabel(entry.partOfSpeech, HEADWORD_LABEL)];
     const baseLabels = inflected.get(base);
-    if (baseLabels) {
-      return [...baseLabels].map((label) => sFormLabel(entry.partOfSpeech, label)).join(" or ");
-    }
+    if (baseLabels) return [...baseLabels].map((label) => sFormLabel(entry.partOfSpeech, label));
   }
-  return INFLECTED_LABEL;
+  return [INFLECTED_LABEL];
 }
 
 function compoundLabel(value: string, entry: StoredEntry): string {
+  if (entry.senses.some((sense) => sense.abbreviations.includes(value))) return ABBREVIATION_LABEL;
   const compounds = entry.senses.flatMap((sense) => sense.compounds);
   return compounds.includes(value) ? COMPOUND_LABEL : COMPOUND_FORM_LABEL;
 }
 
 function readForms(lemma: XmlElement, entry: StoredEntry): Map<string, FormMatch> {
-  const forms = new Map<string, FormMatch>();
-  function add(text: string, match: FormMatch): void {
-    const known = forms.get(text);
-    if (known === undefined || match.rank < known.rank) {
-      forms.set(text, match);
-    } else if (match.rank === known.rank && !known.label.split(" or ").includes(match.label)) {
-      forms.set(text, { label: `${known.label} or ${match.label}`, rank: known.rank });
+  const found = new Map<string, { labels: Set<string>; rank: Rank }>();
+  function add(text: string, labels: string[], rank: Rank): void {
+    const known = found.get(text);
+    if (known === undefined || rank < known.rank) {
+      found.set(text, { labels: new Set(labels), rank });
+    } else if (rank === known.rank) {
+      for (const label of labels) known.labels.add(label);
     }
   }
 
-  add(entry.headword, { label: HEADWORD_LABEL, rank: RANK.headword });
+  add(entry.headword, [HEADWORD_LABEL], RANK.headword);
   const inflected = inflectionLabels(entry);
   for (const value of untypedIndex(lemma)) {
-    const label = lemmaFormLabel(value, entry, inflected);
-    add(value, { label, rank: label === HEADWORD_LABEL ? RANK.headword : RANK.form });
+    const labels = lemmaFormLabel(value, entry, inflected);
+    add(value, labels, labels.includes(HEADWORD_LABEL) ? RANK.headword : RANK.form);
   }
   for (const lexeme of elements(lemma, "Lexeme")) {
     for (const value of [lexeme, ...elements(lexeme, "Cycle")].flatMap(untypedIndex)) {
-      add(value, { label: compoundLabel(value, entry), rank: RANK.compound });
+      add(value, [compoundLabel(value, entry)], RANK.compound);
     }
   }
-  return forms;
+  return new Map(
+    [...found].map(([text, { labels, rank }]) => [text, { label: [...labels].join(" or "), rank }]),
+  );
 }
 
 export function headwordOf(articleXml: string): string {
   return withoutBars(/<Lemma\b[^>]*\sValue="([^"]*)"/.exec(articleXml)?.[1] ?? "(no headword)");
 }
 
-export function readArticle(articleXml: string): Article | undefined {
+export function readArticle(articleXml: string): Article | CrossReference {
   const article = parseElement(articleXml);
   const [lemma] = elements(article, "Lemma");
   if (lemma === undefined) throw new SyntaxError("no Lemma");
   const senses = readSenses(lemma);
-  if (senses.length === 0) return undefined;
+  if (senses.length === 0) {
+    return {
+      word: withoutBars(lemma.attributes.Value ?? ""),
+      targets: referencesOf(lemma, "see").map((reference) => ({
+        headword: withoutBars(reference.attributes.Value ?? ""),
+        homonym: positiveNumber(reference.attributes.Lemmano),
+      })),
+    };
+  }
 
   const [phonetic] = elements(lemma, "Phonetic");
   const entry = StoredEntry.parse({
@@ -206,10 +241,9 @@ export function readArticle(articleXml: string): Article | undefined {
   });
   if (entry.headword.length === 0) throw new SyntaxError("no Value");
 
-  const number = Number.parseInt(lemma.attributes.Variant ?? "", 10);
   return {
     entry,
-    variant: number > 0 ? number : undefined,
+    variant: positiveNumber(lemma.attributes.Variant),
     forms: readForms(lemma, entry),
   };
 }

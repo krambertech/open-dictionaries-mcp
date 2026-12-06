@@ -28,6 +28,11 @@ export const HEADWORDS = new Set([
   "accentuerar",
   "abbot",
   "glad",
+  "hr",
+  "herr",
+  "budkavel",
+  "budkavle",
+  "karakteristisk",
 ]);
 
 const FIXTURE = join(

@@ -44,6 +44,8 @@ const FORM: Record<string, string> = {
 
 export const HEADWORD_LABEL = "";
 export const SPELLING_LABEL = "a spelling variant";
+export const ABBREVIATION_LABEL = "an abbreviation";
+export const CROSS_REFERENCE_LABEL = "another form";
 export const INFLECTED_LABEL = "an inflected form";
 export const COMPOUND_LABEL = "a compound";
 export const COMPOUND_FORM_LABEL = "a form of a compound";

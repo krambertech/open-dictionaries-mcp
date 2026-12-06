@@ -1,4 +1,5 @@
-import { headwordOf, readArticle } from "./read.ts";
+import { CROSS_REFERENCE_LABEL } from "./labels.ts";
+import { type CrossReference, headwordOf, RANK, readArticle } from "./read.ts";
 import type { StoredEntry } from "./schemas.ts";
 
 export const TABLES = ["entry", "form", "meta"] as const;
@@ -75,7 +76,9 @@ export function buildSql(xml: string, release: string, statementBytes = STATEMEN
   const skipped: Skipped[] = [];
   let entryCount = 0;
   let formCount = 0;
-  let referenceCount = 0;
+  const crossReferences: CrossReference[] = [];
+  const idsByHeadword = new Map<string, { id: number; homonym: number }[]>();
+  const indexed = new Set<string>();
 
   for (const [articleXml] of xml.matchAll(ARTICLE)) {
     let article;
@@ -86,8 +89,8 @@ export function buildSql(xml: string, release: string, statementBytes = STATEMEN
       skipped.push({ word: headwordOf(articleXml), reason });
       continue;
     }
-    if (article === undefined) {
-      referenceCount += 1;
+    if (!("entry" in article)) {
+      crossReferences.push(article);
       continue;
     }
     const { entry, variant } = article;
@@ -102,9 +105,27 @@ export function buildSql(xml: string, release: string, statementBytes = STATEMEN
     }
     homonyms.set(entry.headword, used.add(homonym));
     entryCount += 1;
+    idsByHeadword.set(entry.headword, [
+      ...(idsByHeadword.get(entry.headword) ?? []),
+      { id: entryCount, homonym },
+    ]);
     for (const [text, { label, rank }] of article.forms) {
       formCount += 1;
+      indexed.add(`${text}\n${entryCount}`);
       forms.add(`(${literal(text)},${entryCount},${literal(label)},${rank})`);
+    }
+  }
+
+  for (const { word, targets } of crossReferences) {
+    for (const target of targets) {
+      const candidates = idsByHeadword.get(target.headword) ?? [];
+      for (const { id, homonym } of candidates) {
+        if (target.homonym !== undefined && target.homonym !== homonym) continue;
+        if (word.length === 0 || indexed.has(`${word}\n${id}`)) continue;
+        indexed.add(`${word}\n${id}`);
+        formCount += 1;
+        forms.add(`(${literal(word)},${id},${literal(CROSS_REFERENCE_LABEL)},${RANK.form})`);
+      }
     }
   }
 
@@ -124,5 +145,13 @@ export function buildSql(xml: string, release: string, statementBytes = STATEMEN
     ...TABLES.map((table) => `DROP TABLE IF EXISTS ${table};`),
     ...TABLES.map((table) => `ALTER TABLE ${table}_next RENAME TO ${table};`),
   ];
-  return { release, entryCount, formCount, referenceCount, skipped, load, swap };
+  return {
+    release,
+    entryCount,
+    formCount,
+    referenceCount: crossReferences.length,
+    skipped,
+    load,
+    swap,
+  };
 }

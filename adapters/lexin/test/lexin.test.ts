@@ -108,6 +108,33 @@ describe("Lexin lookup", () => {
     expect(entries.map((entry) => entry.headword)).toEqual(["Arbetsdomstolen", "art director"]);
     expect(entries[0]?.senses[0]?.partOfSpeech).toEqual(["proper noun"]);
     expect(entries[0]?.senses[0]?.notes).toContain("Abbreviation: AD");
+    expect(entries.map((entry) => entry.matchedForm?.label)).toEqual([
+      "an abbreviation",
+      "an abbreviation",
+    ]);
+  });
+
+  test("finds herr from hr, which only a cross-reference article names", async () => {
+    const entries = await fixtureLexin().lookup("hr", "full");
+
+    expect(entries.map((entry) => entry.headword)).toEqual(["herr"]);
+    expect(entries[0]?.matchedForm).toEqual({ form: "hr", label: "another form" });
+  });
+
+  test("finds budkavle from budkavel, without Lexin's compound bar", async () => {
+    const entries = await fixtureLexin().lookup("budkavel", "full");
+
+    expect(entries.map((entry) => entry.headword)).toEqual(["budkavle"]);
+    expect(allText(entries)).not.toContain("|");
+  });
+
+  test("names a form once when Lexin lists it under several inflections", async () => {
+    const entries = await fixtureLexin().lookup("karakteristiska", "full");
+
+    expect(entries[0]?.matchedForm).toEqual({
+      form: "karakteristiska",
+      label: "definite or plural",
+    });
   });
 
   test("lists the headword first, then entries that list it as a compound", async () => {

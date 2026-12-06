@@ -21,8 +21,8 @@ describe("Lexin build", () => {
     const build = fixtureBuild();
 
     expect(build.release).toBe(RELEASE);
-    expect(build.referenceCount).toBe(3);
-    expect(build.entryCount).toBe(ARTICLES - 3);
+    expect(build.referenceCount).toBe(5);
+    expect(build.entryCount).toBe(ARTICLES - 5);
     expect(build.skipped).toEqual([]);
   });
 
@@ -51,7 +51,7 @@ describe("Lexin build", () => {
     const broken = `<Article><Lemma Value="trasig" Type="subst."><Lexeme></Lemma></Article>`;
     const build = buildSql(`${broken}\n${FIXTURE_XML}`, RELEASE);
 
-    expect(build.entryCount).toBe(ARTICLES - 3);
+    expect(build.entryCount).toBe(ARTICLES - 5);
     expect(build.skipped).toEqual([
       { word: "trasig", reason: expect.stringMatching(/Unexpected/) },
     ]);

@@ -45,6 +45,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   );
   for (const { word, reason } of build.skipped) console.warn(`Skipped ${word}: ${reason}`);
   console.log(
-    `Lexin ${build.release}: ${build.entryCount} entries, ${build.formCount} forms, ${build.referenceCount} cross-references left out, ${build.skipped.length} skipped -> ${BUILD_DIR}`,
+    `Lexin ${build.release}: ${build.entryCount} entries, ${build.formCount} forms, ${build.referenceCount} cross-reference articles folded into forms, ${build.skipped.length} skipped -> ${BUILD_DIR}`,
   );
 }

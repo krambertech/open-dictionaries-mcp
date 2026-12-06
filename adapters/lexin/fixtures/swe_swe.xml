@@ -366,6 +366,38 @@
       </Lexeme>
     </Lemma>
   </Article>
+  <Article ArticleID="4000225" Sortkey="budkavel">
+    <Lemma ID="4000225" LemmaID="2890" Rank="99999" Type="subst." Value="budkavel" Variant="" VariantID="">
+      <Reference Type="see" Value="budkavle" />
+    </Lemma>
+  </Article>
+  <Article ArticleID="1020851" Sortkey="budkavle">
+    <Lemma ID="1020851" LemmaID="2891" Rank="17461" Type="subst." Value="bud|kavle" Variant="" VariantID="">
+      <Phonetic File="v2/127388_1.mp3">²bụ:dka:vle</Phonetic>
+      <Alternate Spec="eller">bud|kavel<Phonetic>²bụ:dka:vel</Phonetic>
+      </Alternate>
+      <Inflection Form="best.f.sing.">budkavlen<Alternate>budkaveln</Alternate>
+      </Inflection>
+      <Inflection Form="obest.f.pl.">budkavlar</Inflection>
+      <Inflection Form="best.f.pl.">budkavlarna</Inflection>
+      <Index Value="bud|kavel" />
+      <Index Value="budkavle" />
+      <Index Value="budkavlen" />
+      <Index Value="budkaveln" />
+      <Index Value="budkavlar" />
+      <Index Value="budkavlarna" />
+      <Index Value="bud|kavels" />
+      <Index Value="budkavles" />
+      <Index Value="budkavlens" />
+      <Index Value="budkavelns" />
+      <Index Value="budkavlars" />
+      <Index Value="budkavlarnas" />
+      <Lexeme ID="2897" Lexemeno="∙" VariantID="">
+        <Definition ID="9013811">stav som förr användes för att skicka bud (2) från man till man</Definition>
+        <Comment DoubleID="2010040" ID="1020857" Type="style">historiskt</Comment>
+      </Lexeme>
+    </Lemma>
+  </Article>
   <Article ArticleID="1035997" Sortkey="fil">
     <Lemma ID="1035997" LemmaID="281" Rank="3769" Type="subst." Value="fil" Variant="1" VariantID="4420">
       <Phonetic File="v2/148758_1.mp3">fi:l</Phonetic>
@@ -979,6 +1011,31 @@
       </Lexeme>
     </Lemma>
   </Article>
+  <Article ArticleID="1056178" Sortkey="herr">
+    <Lemma ID="1056178" LemmaID="3168" Rank="815" Type="subst." Value="herr" Variant="" VariantID="6887">
+      <Phonetic File="v2/181828_1.mp3">här:</Phonetic>
+      <Inflection Form="best.f.sing.">herrn</Inflection>
+      <Inflection Form="obest.f.pl.">herrar</Inflection>
+      <Inflection Form="best.f.pl.">herrarna</Inflection>
+      <Index Value="herr" />
+      <Index Value="herrn" />
+      <Index Value="herrar" />
+      <Index Value="herrarna" />
+      <Index Value="herrs" />
+      <Index Value="herrns" />
+      <Index Value="herrars" />
+      <Index Value="herrarnas" />
+      <Lexeme ID="7936" Lexemeno="∙" VariantID="6887">
+        <Comment ID="1056183" Type="def">titel på en man när man talar till eller om honom</Comment>
+        <Example ID="1056184" OldID="">Vill herr Andersson komma till receptionen?</Example>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1057485" Sortkey="hr">
+    <Lemma ID="1057485" LemmaID="3342" Rank="99999" Type="subst." Value="hr" Variant="" VariantID="7035">
+      <Reference Type="see" Value="herr" />
+    </Lemma>
+  </Article>
   <Article ArticleID="1057860" Sortkey="hus">
     <Lemma ID="1057860" LemmaID="3397" Rank="370" Type="subst." Value="hus" Variant="" VariantID="7077">
       <Phonetic File="v2/185690_1.mp3">hu:s</Phonetic>
@@ -1104,6 +1161,32 @@
         <Index Type="suffix" Value="husets" />
         <Index Type="suffix" Value="husen" />
         <Index Type="suffix" Value="husens" />
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1067721" Sortkey="karakteristisk">
+    <Lemma ID="1067721" LemmaID="1067" Rank="6960" Type="adj." Value="karakteristisk" Variant="" VariantID="8325">
+      <Phonetic File="v2/203772_1.mp3">karakterịs:tisk</Phonetic>
+      <Alternate Spec="eller">karaktäristisk<Phonetic File="v2/203772_1.mp3">karakterịs:tisk</Phonetic>
+      </Alternate>
+      <Inflection Form="tform">karakteristiskt<Alternate>karaktäristiskt</Alternate>
+      </Inflection>
+      <Inflection Form="aform">karakteristiska<Alternate>karaktäristiska</Alternate>
+      </Inflection>
+      <Index Value="karaktäristisk" />
+      <Index Value="karakteristisk" />
+      <Index Value="karakteristiskt" />
+      <Index Value="karaktäristiskt" />
+      <Index Value="karakteristiska" />
+      <Index Value="karaktäristiska" />
+      <Index Value="karakteristiskt" />
+      <Index Value="karakteristiska" />
+      <Index Value="karakteristiske" />
+      <Index Value="karaktäristiske" />
+      <Lexeme ID="9684" Lexemeno="∙" VariantID="8325">
+        <Definition ID="9020430">typisk för en person eller företeelse</Definition>
+        <Example ID="3010138" OldID="">ammoniak har en karakteristisk lukt</Example>
+        <Example ID="8008876" OldID="">det är karakteristiskt för honom att han genast bad om ursäkt</Example>
       </Lexeme>
     </Lemma>
   </Article>

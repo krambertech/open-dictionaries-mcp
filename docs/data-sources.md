@@ -145,11 +145,11 @@ The Isof page and its `metadata.xml` read "Creative Commons Attribution 4.0 Inte
 - numbers each sub-sense (Lexin's `Cycle`, shown with `°`) under its sense, as 1.1, 2.1, and puts its qualifier, such as "även", in parentheses before the definition;
 - uses Lexin's description of the word as the definition when a sense has none, as for interjections;
 - drops the `<i>` tags Lexin puts around mentioned words, and the `|` marks at compound boundaries;
-- leaves out articles that only point to another word ("akne, se acne"). The other word's entry lists the form, so a lookup still finds it.
+- turns an article that only points to another word ("hr, se herr") into a form of that word, so "hr" returns herr, labelled "another form".
 
 **Not included.** Pronunciation audio, pictures, animations, theme links, word frequency ranks and Lexin's internal ids. Lexin is a dictionary for learners, so the learner level returns the same senses as the full level.
 
-**Matching.** A lookup matches the forms each article lists in its search index, the way Lexin's own search does: the headword, its inflected and genitive forms, spelling variants, and compounds listed under another word. "aktiebolag" returns aktiebolag, then bolag, which lists it as a compound.
+**Matching.** A lookup matches the forms each article lists in its search index, the way Lexin's own search does: the headword, its inflected and genitive forms, spelling variants, abbreviations, and compounds listed under another word. "aktiebolag" returns aktiebolag, then bolag, which lists it as a compound.
 
 **Refresh.** [`.github/workflows/lexin.yml`](../.github/workflows/lexin.yml) rebuilds the database on the 5th of each month from Isof's file. Isof does not say how often it updates the file. The license sets no refresh rule.
 
