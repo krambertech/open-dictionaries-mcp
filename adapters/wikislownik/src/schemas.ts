@@ -52,7 +52,6 @@ export const StoredEntry = RawRecord.omit({ lang_code: true, forms: true });
 export type StoredEntry = z.infer<typeof StoredEntry>;
 
 export const EntryRow = z.object({
-  id: z.number().int(),
   homonym: z.number().int().positive(),
   body: z.string(),
   form: z.string(),

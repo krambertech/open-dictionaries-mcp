@@ -16,7 +16,7 @@ export interface WikislownikOptions {
 const NAME = "Wikisłownik";
 export const MAX_ENTRIES = 10;
 
-const LOOKUP_SQL = `SELECT entry.id AS id, entry.homonym AS homonym, entry.body AS body, form.text AS form, form.label AS label
+const LOOKUP_SQL = `SELECT entry.homonym AS homonym, entry.body AS body, form.text AS form, form.label AS label
 FROM form JOIN entry ON entry.id = form.id
 WHERE form.text = ?
 ORDER BY form.label = '${HEADWORD_LABEL}' DESC, entry.id
@@ -58,7 +58,6 @@ export function createWikislownik({ query }: WikislownikOptions): Dictionary {
         const matchedForm =
           row.label === HEADWORD_LABEL ? undefined : { form: row.form, label: row.label };
         const entry = toEntry(stored, {
-          id: row.id,
           homonym: row.homonym,
           release,
           ...(matchedForm ? { matchedForm } : {}),

@@ -30,7 +30,7 @@ function compare(left: SenseNumber, right: SenseNumber): number {
 }
 
 function rangeCovers(range: string, sense: SenseNumber): boolean {
-  const [from = "", to] = range.split("-").map((part) => part.trim());
+  const [from = "", to] = range.split(/[-–]/).map((part) => part.trim());
   const start = parseNumber(from);
   if (!start) return false;
   if (to === undefined) return start[1] === 0 ? start[0] === sense[0] : compare(start, sense) === 0;
@@ -101,16 +101,15 @@ function toSenses(entry: StoredEntry): Sense[] {
 export function toEntry(
   entry: StoredEntry,
   {
-    id,
     homonym,
     matchedForm,
     release,
-  }: { id: number; homonym: number; matchedForm?: MatchedForm; release: string },
+  }: { homonym: number; matchedForm?: MatchedForm; release: string },
 ): Entry | undefined {
   const senses = toSenses(entry);
   if (senses.length === 0) return undefined;
   return {
-    id: `wikislownik:${id}`,
+    id: `wikislownik:${entry.word}:${homonym}`,
     headword: entry.word,
     homonym,
     language: "pl",

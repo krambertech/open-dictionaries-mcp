@@ -3,6 +3,7 @@ import { RawRecord, StoredEntry } from "./schemas.ts";
 
 export const TABLES = ["entry", "form", "meta"] as const;
 export const STATEMENT_BYTES = 30_000;
+export const MAX_ROW_BYTES = 90_000;
 export const HEADWORD_LABEL = "";
 const encoder = new TextEncoder();
 
@@ -20,8 +21,13 @@ export function cleanForm(form: string): string[] {
   return form
     .replace(/\^\(.*?\)/g, "")
     .split(/\s*[/,]\s*|\s+(?:albo|także)\s+/)
-    .map((part) => part.trim().replace(/^(?:albo|także)\s+/, ""))
-    .filter((part) => part.length > 0 && !part.startsWith("-"));
+    .map((part) =>
+      part
+        .trim()
+        .replace(/^(?:albo|także)\s+/, "")
+        .replace(/^\(.*?\)\s*/, ""),
+    )
+    .filter((part) => /\p{L}/u.test(part) && !part.startsWith("-"));
 }
 
 function formLabels(record: RawRecord): Map<string, string> {
@@ -46,13 +52,29 @@ function toStored(record: RawRecord): StoredEntry {
   });
 }
 
-function polishRecord(line: string): RawRecord | undefined {
+export interface Skipped {
+  word: string;
+  reason: string;
+}
+
+function polishRecord(line: string): RawRecord | Skipped | undefined {
   if (!line.includes('"pl"')) return undefined;
   const json: unknown = JSON.parse(line);
   if (typeof json !== "object" || json === null || !("lang_code" in json)) return undefined;
   if (json.lang_code !== "pl") return undefined;
-  const record = RawRecord.parse(json);
-  return record.senses.some((sense) => sense.glosses.length > 0) ? record : undefined;
+  const parsed = RawRecord.safeParse(json);
+  if (!parsed.success) {
+    const word = "word" in json && typeof json.word === "string" ? json.word : "(no word)";
+    return { word, reason: parsed.error.issues.map((issue) => issue.path.join(".")).join(", ") };
+  }
+  return parsed.data.senses.some((sense) => sense.glosses.length > 0) ? parsed.data : undefined;
+}
+
+function homonymNumber(record: RawRecord, used: Set<number>): number {
+  const first = record.senses.find((sense) => sense.glosses.length > 0)?.sense_index;
+  const numbered = Number.parseInt(first ?? "", 10);
+  if (numbered > 0 && !used.has(numbered)) return numbered;
+  return Math.max(0, ...used) + 1;
 }
 
 function batch(table: string, columns: string, statementBytes: number) {
@@ -71,6 +93,7 @@ function batch(table: string, columns: string, statementBytes: number) {
 
   function add(row: string): void {
     const rowBytes = encoder.encode(row).length;
+    if (rowBytes > MAX_ROW_BYTES) throw new RangeError(`row of ${rowBytes} bytes`);
     if (values.length > 0 && size + rowBytes > statementBytes) flush();
     values.push(row);
     size += rowBytes;
@@ -83,6 +106,7 @@ export interface Build {
   release: string;
   entryCount: number;
   formCount: number;
+  skipped: Skipped[];
   load: string[];
   swap: string[];
 }
@@ -97,23 +121,37 @@ export async function buildSql(
   }
   const entries = batch("entry", "(id, homonym, body)", statementBytes);
   const forms = batch("form", "(text, id, label)", statementBytes);
-  const homonyms = new Map<string, number>();
+  const homonyms = new Map<string, Set<number>>();
+  const skipped: Skipped[] = [];
   let entryCount = 0;
   let formCount = 0;
 
   for await (const line of lines) {
     const record = polishRecord(line);
     if (!record) continue;
+    if ("reason" in record) {
+      skipped.push(record);
+      continue;
+    }
+    const used = homonyms.get(record.word) ?? new Set();
+    const homonym = homonymNumber(record, used);
+    const row = `(${entryCount + 1},${homonym},${literal(compactJson(toStored(record)))})`;
+    try {
+      entries.add(row);
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      skipped.push({ word: record.word, reason: error.message });
+      continue;
+    }
+    homonyms.set(record.word, used.add(homonym));
     entryCount += 1;
-    const homonym = (homonyms.get(record.word) ?? 0) + 1;
-    homonyms.set(record.word, homonym);
-    entries.add(`(${entryCount},${homonym},${literal(compactJson(toStored(record)))})`);
     for (const [text, label] of formLabels(record)) {
       formCount += 1;
       forms.add(`(${literal(text)},${entryCount},${literal(label)})`);
     }
   }
 
+  const index = `form_text_${release.replaceAll("-", "")}`;
   const load = [
     ...TABLES.map((table) => `DROP TABLE IF EXISTS ${table}_next;`),
     "CREATE TABLE entry_next (id INTEGER PRIMARY KEY, homonym INTEGER NOT NULL, body TEXT NOT NULL);",
@@ -122,11 +160,12 @@ export async function buildSql(
     `INSERT INTO meta_next (key, value) VALUES ('release', ${literal(release)});`,
     ...entries.flush(),
     ...forms.flush(),
+    `DROP INDEX IF EXISTS ${index};`,
+    `CREATE INDEX ${index} ON form_next (text);`,
   ];
   const swap = [
     ...TABLES.map((table) => `DROP TABLE IF EXISTS ${table};`),
     ...TABLES.map((table) => `ALTER TABLE ${table}_next RENAME TO ${table};`),
-    "CREATE INDEX form_text ON form (text);",
   ];
-  return { release, entryCount, formCount, load, swap };
+  return { release, entryCount, formCount, skipped, load, swap };
 }

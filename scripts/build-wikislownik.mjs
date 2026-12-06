@@ -62,7 +62,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     join(BUILD_DIR, "build.json"),
     `${JSON.stringify({ release: build.release, entryCount: build.entryCount, formCount: build.formCount })}\n`,
   );
+  for (const { word, reason } of build.skipped) console.warn(`Skipped ${word}: ${reason}`);
   console.log(
-    `Wikisłownik ${build.release}: ${build.entryCount} entries, ${build.formCount} forms -> ${BUILD_DIR}`,
+    `Wikisłownik ${build.release}: ${build.entryCount} entries, ${build.formCount} forms, ${build.skipped.length} skipped -> ${BUILD_DIR}`,
   );
 }

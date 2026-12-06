@@ -31,6 +31,11 @@ describe("Wikisłownik lookup", () => {
       ["kota", 1],
     ]);
     expect(entries[1]?.senses[0]?.definitions).toEqual(["rekrut, nowy uczeń"]);
+    expect(entries.map((entry) => entry.id)).toEqual([
+      "wikislownik:kot:1",
+      "wikislownik:kot:2",
+      "wikislownik:kota:1",
+    ]);
     expect(entries[2]?.matchedForm).toEqual({ form: "kot", label: "genitive plural" });
   });
 
@@ -184,6 +189,7 @@ describe("sense index ranges", () => {
     ["1.2-2.1", "1.9", true],
     ["1.2-2.1", "2.2", false],
     ["1.1, 1.3", "1.3", true],
+    ["1.1–3", "1.2", true],
     ["1", "1.7", true],
     ["1-2", "2.4", true],
     ["1-2", "3.1", false],
