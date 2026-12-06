@@ -30,7 +30,8 @@
     "cedict:load": "node scripts/load-cedict.mjs",
     "fixtures:record:wiktionary": "node scripts/record-wiktionary-fixtures.mjs",
     "wiktionary:build": "node scripts/build-wiktionary.mjs",
-    "wiktionary:load": "node scripts/load-wiktionary.mjs"
+    "wiktionary:load": "node scripts/load-wiktionary.mjs",
+    "icons:build": "node scripts/build-icons.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.4.0",

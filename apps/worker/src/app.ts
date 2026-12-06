@@ -14,6 +14,7 @@ import { createWiktionary, type EditionCode } from "@open-dictionaries/wiktionar
 import { createMcpHandler } from "agents/mcp/server";
 import { cacheTools, type LookupCache } from "./cache";
 import { landingPage } from "./landing";
+import { iconResponse, serverListing } from "./listing";
 import { limitTools, type LookupLimiter } from "./rate-limit";
 
 export const SONAVEEB_ROUTE = "/et/mcp";
@@ -108,10 +109,11 @@ export async function handle(
   { upstream, cache }: Platform,
 ): Promise<Response> {
   const url = new URL(request.url);
+  const pathname = withoutTrailingSlash(url.pathname);
 
-  if (url.pathname === "/health") return Response.json({ ok: true });
+  if (pathname === "/health") return Response.json({ ok: true });
 
-  const source = endpointFor(url.pathname, env, upstream);
+  const source = endpointFor(pathname, env, upstream);
   if (source) {
     const cached = cacheTools(source, {
       cache,
@@ -120,7 +122,8 @@ export async function handle(
     });
     const clientAddress = request.headers.get("cf-connecting-ip") ?? "unknown";
     const endpoint = limitTools(cached, env.LOOKUP_LIMITER, clientAddress);
-    const handler = createMcpHandler(() => createDictionaryServer(endpoint), {
+    const listing = serverListing(source, pathname, url.origin);
+    const handler = createMcpHandler(() => createDictionaryServer(endpoint, listing), {
       route: url.pathname,
     });
     return handler(request, env, ctx);
@@ -141,5 +144,9 @@ export async function handle(
     });
   }
 
-  return new Response("Not found", { status: 404 });
+  return iconResponse(request, pathname) ?? new Response("Not found", { status: 404 });
+}
+
+function withoutTrailingSlash(pathname: string): string {
+  return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
 }

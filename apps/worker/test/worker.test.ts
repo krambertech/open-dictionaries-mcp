@@ -257,6 +257,39 @@ describe("worker", () => {
     expect((await worker(`${ORIGIN}/nope`)).status).toBe(404);
   });
 
+  test("serves an endpoint pasted with a trailing slash", async () => {
+    expect(await toolsAt(`${SONAVEEB_ROUTE}/`)).toContain("lookup_word");
+  });
+
+  test("introduces each server by its dictionary's name, website and icons", async () => {
+    const client = new Client({ name: "test-client", version: "0.0.0" });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(`${ORIGIN}${SONAVEEB_ROUTE}`), { fetch: worker }),
+    );
+    const info = client.getServerVersion();
+    await client.close();
+    expect(info).toMatchObject({
+      name: "sonaveeb-dictionary",
+      title: "Sõnaveeb (Estonian dictionary)",
+      websiteUrl: `${ORIGIN}/`,
+      icons: [
+        { src: `${ORIGIN}/icons/et-512.png`, mimeType: "image/png", sizes: ["512x512"] },
+        { src: `${ORIGIN}/icons/et.svg`, mimeType: "image/svg+xml", sizes: ["any"] },
+      ],
+    });
+    for (const icon of info?.icons ?? []) {
+      const response = await worker(icon.src);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toBe(icon.mimeType);
+    }
+  });
+
+  test("serves a favicon for the domain", async () => {
+    const response = await worker(`${ORIGIN}/favicon.ico`);
+    expect(response.headers.get("content-type")).toBe("image/x-icon");
+    expect((await response.arrayBuffer()).byteLength).toBeGreaterThan(0);
+  });
+
   test("serves the Sõnaveeb MCP server over streamable HTTP", async () => {
     const client = new Client({ name: "test-client", version: "0.0.0" });
     await client.connect(

@@ -369,6 +369,7 @@ When views are built:
 | MCP transport | Streamable HTTP through `createMcpHandler` from `agents` 0.35, with an SDK v2 server factory (the stateless form). The package marks `McpAgent` as feature-frozen. |
 | SDKs | `@modelcontextprotocol/server` 2.x, `@modelcontextprotocol/ext-apps` 2.x, `zod` 4 |
 | Routes | `/` lists the dictionaries. `/et` is the Sõnaveeb page with setup steps and credits. `/et/mcp`, `/nb/mcp`, `/nn/mcp`, `/ja/mcp`, `/pl/mcp`, `/sv/mcp`, `/zh/mcp`, `/fr/mcp`, `/de/mcp` and `/es/mcp` are the MCP endpoints, one per dictionary. `/et/audio/{file}` proxies recordings. `/health` is the health check. |
+| Server listing | Each server introduces itself with a title such as "Sõnaveeb (Estonian dictionary)", a one-line description, `websiteUrl` set to `dict.lymi.app`, and two icons: `/icons/<code>-512.png` and `/icons/<code>.svg`. `/favicon.ico` serves the project mark. The icons live in `apps/worker/site-assets`, and `pnpm icons:build` renders them and embeds them in `apps/worker/src/icons.generated.ts`. A route works with or without a trailing slash. |
 | Plan | Workers Paid, for the CPU limit (see the CPU section). |
 | Secrets | `EKILEX_API_KEY` through `wrangler secret put`. It never leaves the Worker. Locally, the key is the 1Password item "Ekilex API key" (Personal vault, field `credential`), read with `op read`. |
 | Auth | None. The server is public and read-only. |
