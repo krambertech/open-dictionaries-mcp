@@ -42,6 +42,7 @@ export function createWikislownik({ query }: WikislownikOptions): Dictionary {
     slug: "wikislownik",
     name: NAME,
     languageName: "Polish",
+    matchesInflectedForms: true,
     async lookup(text) {
       const [rows, metaRows] = await Promise.all([
         rowsFor(text),

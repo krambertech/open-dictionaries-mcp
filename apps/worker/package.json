@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@open-dictionaries/core": "workspace:*",
+    "@open-dictionaries/jmdict": "workspace:*",
     "@open-dictionaries/ordbokene": "workspace:*",
     "@open-dictionaries/sonaveeb": "workspace:*",
     "@open-dictionaries/wikislownik": "workspace:*",

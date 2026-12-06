@@ -16,6 +16,10 @@
   ],
   "d1_databases": [
     {
+      "binding": "JMDICT",
+      "database_name": "jmdict",
+    },
+    {
       "binding": "WIKISLOWNIK",
       "database_name": "wikislownik",
     },

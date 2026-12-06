@@ -1,4 +1,8 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { buildSql } from "@open-dictionaries/jmdict";
 import { beforeEach, describe, expect, test } from "vitest";
 import detailsMaja from "../../../adapters/sonaveeb/fixtures/details_maja_eki.json" with { type: "json" };
 import bmConcepts from "../../../adapters/ordbokene/fixtures/bm/concepts.json" with { type: "json" };
@@ -10,8 +14,8 @@ import formMajas from "../../../adapters/sonaveeb/fixtures/form_majas.json" with
 import { fixtureQuery } from "../../../adapters/wikislownik/test/fixtures.ts";
 import {
   BOKMAL_ROUTE,
-  type Bindings,
   handle,
+  JMDICT_ROUTE,
   NYNORSK_ROUTE,
   SONAVEEB_ROUTE,
   WIKISLOWNIK_ROUTE,
@@ -20,6 +24,30 @@ import { ENTRY_TTL_SECONDS, type LookupCache, NO_ENTRY_TTL_SECONDS } from "../sr
 import { LOOKUPS_PER_MINUTE, type LookupLimiter } from "../src/rate-limit";
 
 const ORIGIN = "http://localhost:8787";
+
+type SqlQuery = (sql: string, params: string[]) => Promise<unknown[]>;
+
+function d1Over(query: SqlQuery): D1Database {
+  const prepare = (sql: string) => ({
+    bind: (...params: string[]) => ({
+      all: async () => ({ results: await query(sql, params) }),
+    }),
+  });
+  return { prepare } as unknown as D1Database;
+}
+
+function jmdictQuery(): SqlQuery {
+  const xml = readFileSync(
+    join(import.meta.dirname, "../../../adapters/jmdict/fixtures/JMdict_e.xml"),
+    "utf8",
+  );
+  const database = new DatabaseSync(":memory:");
+  const { load, swap } = buildSql(xml.split("\n"));
+  for (const statement of [...load, ...swap]) database.exec(statement);
+  return async (sql, params) => database.prepare(sql).all(...params);
+}
+
+const jmdict = d1Over(jmdictQuery());
 
 const ekilexRoutes: Record<string, unknown> = {
   "/api/form/search/tere": [],
@@ -60,14 +88,7 @@ class CountingLimiter implements LookupLimiter {
   }
 }
 
-const wikislownikQuery = await fixtureQuery();
-const wikislownikDatabase = {
-  prepare: (sql: string) => ({
-    bind: (...params: string[]) => ({
-      all: async () => ({ results: await wikislownikQuery(sql, params) }),
-    }),
-  }),
-} as unknown as Bindings["WIKISLOWNIK"];
+const wikislownik = d1Over(await fixtureQuery());
 
 let ekilexRequests: string[];
 let cache: MemoryCache;
@@ -105,8 +126,9 @@ function worker(input: string | URL | Request, init?: RequestInit, clientAddress
   } as unknown as ExecutionContext;
   const env = {
     EKILEX_API_KEY: "test-key",
+    JMDICT: jmdict,
     LOOKUP_LIMITER: limiter,
-    WIKISLOWNIK: wikislownikDatabase,
+    WIKISLOWNIK: wikislownik,
   };
   return handle(request, env, ctx, { upstream, cache });
 }
@@ -145,7 +167,13 @@ describe("worker", () => {
 
   test("shows every endpoint on the landing page", async () => {
     const text = await (await worker(`${ORIGIN}/`)).text();
-    for (const route of [SONAVEEB_ROUTE, BOKMAL_ROUTE, NYNORSK_ROUTE, WIKISLOWNIK_ROUTE]) {
+    for (const route of [
+      SONAVEEB_ROUTE,
+      BOKMAL_ROUTE,
+      NYNORSK_ROUTE,
+      JMDICT_ROUTE,
+      WIKISLOWNIK_ROUTE,
+    ]) {
       expect(text).toContain(`${ORIGIN}${route}`);
     }
   });
@@ -164,6 +192,14 @@ describe("worker", () => {
 
     expect(tools.map((tool) => tool.name)).toEqual(["lookup_word"]);
     expect(textOf(await lookup("tere"))).toBe('Sõnaveeb has no Estonian entry for "tere".');
+  });
+
+  test("serves JMdict from D1 over streamable HTTP", async () => {
+    const text = textOf(await lookupAt(JMDICT_ROUTE, "食べる"));
+
+    expect(text).toContain("## 食べる");
+    expect(text).toContain("Readings: たべる (common)");
+    expect(text).toContain("Source: JMdict_e 2026-12-05");
   });
 });
 
@@ -293,6 +329,13 @@ describe("rate limit", () => {
     const refused = await lookup("tere");
 
     expect(refused.isError).toBe(true);
+    expect(textOf(refused)).toContain("Too many lookups from this address");
+  });
+
+  test("limits JMdict lookups the same way", async () => {
+    for (let i = 0; i < LOOKUPS_PER_MINUTE; i++) await lookupAt(JMDICT_ROUTE, "食べる");
+    const refused = await lookupAt(JMDICT_ROUTE, "食べる");
+
     expect(textOf(refused)).toContain("Too many lookups from this address");
   });
 

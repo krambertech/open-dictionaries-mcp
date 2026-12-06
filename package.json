@@ -16,6 +16,9 @@
     "fixtures:record": "node scripts/record-fixtures.mjs",
     "pr:check": "node scripts/check-pr.mjs",
     "try": "node scripts/try.mjs",
+    "fixtures:record:jmdict": "node scripts/record-jmdict-fixture.mjs",
+    "jmdict:build": "node scripts/build-jmdict.mjs",
+    "jmdict:load": "node scripts/load-jmdict.mjs",
     "fixtures:record:wikislownik": "node scripts/record-wikislownik-fixture.mjs",
     "wikislownik:build": "node scripts/build-wikislownik.mjs",
     "wikislownik:load": "node scripts/load-wikislownik.mjs"

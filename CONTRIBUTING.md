@@ -6,7 +6,7 @@
 2. Run `pnpm install`.
 3. Run `pnpm verify`. It must pass before you change anything.
 
-Most work needs no API key: tests run against recorded responses in `adapters/sonaveeb/fixtures`.
+Most work needs no API key: tests run against recorded responses in `adapters/sonaveeb/fixtures` and an excerpt of JMdict in `adapters/jmdict/fixtures`. `pnpm fixtures:record:jmdict` records that excerpt again from the latest release.
 
 ## Get an Ekilex API key
 
@@ -23,7 +23,7 @@ Keep the key out of commits, issues and logs.
 1. Read [AGENTS.md](AGENTS.md) and [CODING_STANDARDS.md](CODING_STANDARDS.md). They apply to people and coding agents alike.
 2. Write a test that shows the behaviour, then the code.
 3. Run `pnpm verify`. `pnpm fix` formats and fixes what it can.
-4. To see what a client sees, start the Worker with `pnpm dev` and run `pnpm try maja`.
+4. To see what a client sees, start the Worker with `pnpm dev` and run `pnpm try maja`. For Japanese, run `pnpm jmdict:build` and `pnpm jmdict:load` once, then `pnpm try 食べる --url http://localhost:8787/ja/mcp`.
 
 ## Open a pull request
 

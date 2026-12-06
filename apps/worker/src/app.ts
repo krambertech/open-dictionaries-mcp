@@ -1,4 +1,5 @@
 import { createDictionaryServer, type Dictionary } from "@open-dictionaries/core";
+import { createJmdict } from "@open-dictionaries/jmdict";
 import { createOrdbokene, type DictionaryCode } from "@open-dictionaries/ordbokene";
 import { createSonaveeb, type Fetch } from "@open-dictionaries/sonaveeb";
 import { createWikislownik } from "@open-dictionaries/wikislownik";
@@ -10,6 +11,7 @@ import { limitLookups, type LookupLimiter } from "./rate-limit";
 export const SONAVEEB_ROUTE = "/et/mcp";
 export const BOKMAL_ROUTE = "/nb/mcp";
 export const NYNORSK_ROUTE = "/nn/mcp";
+export const JMDICT_ROUTE = "/ja/mcp";
 export const WIKISLOWNIK_ROUTE = "/pl/mcp";
 
 const ORDBOKENE_ROUTES = new Map<string, DictionaryCode>([
@@ -19,13 +21,43 @@ const ORDBOKENE_ROUTES = new Map<string, DictionaryCode>([
 
 export interface Bindings {
   EKILEX_API_KEY: string;
+  JMDICT: D1Database;
   LOOKUP_LIMITER: LookupLimiter;
-  WIKISLOWNIK: Pick<D1Database, "prepare">;
+  WIKISLOWNIK: D1Database;
 }
 
 export interface Platform {
   upstream: Fetch;
   cache: LookupCache;
+}
+
+function dictionaryFor(pathname: string, env: Bindings, upstream: Fetch): Dictionary | undefined {
+  if (pathname === SONAVEEB_ROUTE) {
+    return createSonaveeb({ apiKey: env.EKILEX_API_KEY, fetch: upstream });
+  }
+  const ordbok = ORDBOKENE_ROUTES.get(pathname);
+  if (ordbok) return createOrdbokene({ dictionary: ordbok, fetch: upstream });
+  if (pathname === JMDICT_ROUTE) {
+    return createJmdict({
+      query: async (sql, params) =>
+        (
+          await env.JMDICT.prepare(sql)
+            .bind(...params)
+            .all()
+        ).results,
+    });
+  }
+  if (pathname === WIKISLOWNIK_ROUTE) {
+    return createWikislownik({
+      query: async (sql, params) =>
+        (
+          await env.WIKISLOWNIK.prepare(sql)
+            .bind(...params)
+            .all()
+        ).results,
+    });
+  }
+  return undefined;
 }
 
 export async function handle(
@@ -38,27 +70,19 @@ export async function handle(
 
   if (url.pathname === "/health") return Response.json({ ok: true });
 
-  if (url.pathname === SONAVEEB_ROUTE) {
-    const source = createSonaveeb({ apiKey: env.EKILEX_API_KEY, fetch: upstream });
-    return serve(source, SONAVEEB_ROUTE, request, env, ctx, cache);
-  }
-
-  const ordbok = ORDBOKENE_ROUTES.get(url.pathname);
-  if (ordbok) {
-    const source = createOrdbokene({ dictionary: ordbok, fetch: upstream });
-    return serve(source, url.pathname, request, env, ctx, cache);
-  }
-
-  if (url.pathname === WIKISLOWNIK_ROUTE) {
-    const source = createWikislownik({
-      query: async (sql, params) =>
-        (
-          await env.WIKISLOWNIK.prepare(sql)
-            .bind(...params)
-            .all()
-        ).results,
+  const source = dictionaryFor(url.pathname, env, upstream);
+  if (source) {
+    const cached = cacheLookups(source, {
+      cache,
+      origin: url.origin,
+      waitUntil: (promise) => ctx.waitUntil(promise),
     });
-    return serve(source, WIKISLOWNIK_ROUTE, request, env, ctx, cache);
+    const clientAddress = request.headers.get("cf-connecting-ip") ?? "unknown";
+    const dictionary = limitLookups(cached, env.LOOKUP_LIMITER, clientAddress);
+    const handler = createMcpHandler(() => createDictionaryServer(dictionary), {
+      route: url.pathname,
+    });
+    return handler(request, env, ctx);
   }
 
   if (url.pathname === "/") {
@@ -66,28 +90,10 @@ export async function handle(
       sonaveeb: new URL(SONAVEEB_ROUTE, url),
       bokmal: new URL(BOKMAL_ROUTE, url),
       nynorsk: new URL(NYNORSK_ROUTE, url),
+      jmdict: new URL(JMDICT_ROUTE, url),
       wikislownik: new URL(WIKISLOWNIK_ROUTE, url),
     });
   }
 
   return new Response("Not found", { status: 404 });
-}
-
-function serve(
-  source: Dictionary,
-  route: string,
-  request: Request,
-  env: Bindings,
-  ctx: ExecutionContext,
-  cache: LookupCache,
-): Promise<Response> {
-  const cached = cacheLookups(source, {
-    cache,
-    origin: new URL(request.url).origin,
-    waitUntil: (promise) => ctx.waitUntil(promise),
-  });
-  const clientAddress = request.headers.get("cf-connecting-ip") ?? "unknown";
-  const dictionary = limitLookups(cached, env.LOOKUP_LIMITER, clientAddress);
-  const handler = createMcpHandler(() => createDictionaryServer(dictionary), { route });
-  return handler(request, env, ctx);
 }

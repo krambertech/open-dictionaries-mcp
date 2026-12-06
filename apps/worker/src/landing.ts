@@ -2,6 +2,7 @@ export interface Endpoints {
   sonaveeb: URL;
   bokmal: URL;
   nynorsk: URL;
+  jmdict: URL;
   wikislownik: URL;
 }
 
@@ -13,11 +14,13 @@ Add a dictionary to Claude, ChatGPT or any MCP client by pasting its URL.
 Sõnaveeb (Estonian): ${endpoints.sonaveeb.href}
 Bokmålsordboka (Norwegian Bokmål): ${endpoints.bokmal.href}
 Nynorskordboka (Norwegian Nynorsk): ${endpoints.nynorsk.href}
+JMdict (Japanese–English): ${endpoints.jmdict.href}
 Wikisłownik (Polish): ${endpoints.wikislownik.href}
 
 Dictionary data:
 - EKI ühendsõnastik, Eesti Keele Instituut, through Sõnaveeb and the Ekilex API. License: CC BY 4.0.
 - Bokmålsordboka and Nynorskordboka, Universitetet i Bergen og Språkrådet, ordbøkene.no. License: CC BY 4.0.
+- JMdict: this site uses the JMdict dictionary file. It is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the Group's licence (https://www.edrdg.org/edrdg/licence.html). Project: https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project. License: CC BY-SA 4.0.
 - Wikisłownik contributors, through Kaikki.org and wiktextract. License: CC BY-SA 4.0.
 `;
   return new Response(text, { headers: { "content-type": "text/plain; charset=utf-8" } });
