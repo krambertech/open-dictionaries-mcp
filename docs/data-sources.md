@@ -56,3 +56,29 @@ Every dictionary served here has a license that allows hosted, commercial reuse 
 **Not included.** Glosses in German, French, Russian and the other languages of the full JMdict file, which have separate copyright. KANJIDIC and ENAMDICT, which are separate files.
 
 **Open with EDRDG.** Nothing blocks hosted use. The licence suggests a donation when use brings a financial return; this project brings none today.
+
+## Ordbøkene (Norwegian Bokmål and Nynorsk)
+
+| | |
+|---|---|
+| Publisher | Universitetet i Bergen and Språkrådet, who own the dictionaries jointly |
+| Datasets | Bokmålsordboka (`bm`) and Nynorskordboka (`nn`) |
+| Access | Ordbøkene API, `https://ord.uib.no`, open, with no key |
+| License | CC BY 4.0, commercial use allowed, API data included ([Ordbøkene copyright page](https://ordbokene.no/nob/about/open-data)) |
+| Endpoints | `/nb/mcp` for Bokmålsordboka, `/nn/mcp` for Nynorskordboka |
+
+The copyright page, read on 2026-12-06, says anyone may use, share and build on the dictionaries, commercial use included, and that the license "gjelder både for direkte bruk av innhold og for data hentet gjennom API-et". It allows apps and services built on the API, commercial ones included, as long as they keep to CC BY 4.0. The license link on `ord.uib.no` points to a UiB page that now redirects elsewhere; the copyright page on ordbokene.no is the current text.
+
+**Credit line.** Ordbøkene asks for `Bokmålsordboka / Nynorskordboka, Universitetet i Bergen og Språkrådet, ordbøkene.no, CC-BY 4.0.` in the product that shows the content. Each tool answer ends with: `Source: Bokmålsordboka, Universitetet i Bergen og Språkrådet, via ordbøkene.no. CC BY 4.0. <link to the article> (retrieved <date>)`, with Nynorskordboka on `/nn/mcp`.
+
+**What this project changes.** This project:
+
+- shows each sense's explanations, examples and compound lists, numbered as ordbokene.no numbers them, and numbers a bulleted sub-sense under its parent, such as 1.1;
+- puts a cross-reference that stands above the numbered senses, such as "Se: rulle", in the notes of the first sense;
+- expands the dictionary's abbreviations with its own `concepts.json`, and writes superscripts, subscripts and fractions as plain characters;
+- adds English names for parts of speech, genders and inflected forms;
+- reformats entries as plain text and structured JSON.
+
+**Not included.** Fixed expressions (faste uttrykk), etymology, pronunciation and inflection tables. An article whose only content is fixed expressions returns no entry. A lookup reads at most 20 of the articles the search lists, homographs of the typed word first. Ordbøkene has no learner edition, so the learner level returns the same senses as the full level. Every article the API returns is served; ordbokene.no shows articles in every editorial status, so there is no publication flag to filter on.
+
+**Open with Ordbøkene.** Nothing blocks hosting. The API has no published rate limit; requests send a `User-Agent` with this project's URL, and answers are cached for a week. Questions and feedback go to ord@uib.no.

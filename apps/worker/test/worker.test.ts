@@ -5,8 +5,13 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { buildSql } from "@open-dictionaries/jmdict";
 import { beforeEach, describe, expect, test } from "vitest";
 import detailsMaja from "../../../adapters/sonaveeb/fixtures/details_maja_eki.json" with { type: "json" };
+import bmConcepts from "../../../adapters/ordbokene/fixtures/bm/concepts.json" with { type: "json" };
+import bmHus from "../../../adapters/ordbokene/fixtures/bm/article_24627_hus.json" with { type: "json" };
+import bmHuse from "../../../adapters/ordbokene/fixtures/bm/article_24650_huse.json" with { type: "json" };
+import bmSearchHuset from "../../../adapters/ordbokene/fixtures/bm/search_huset.json" with { type: "json" };
+import nnSearchMiss from "../../../adapters/ordbokene/fixtures/nn/search_xyzzyq.json" with { type: "json" };
 import formMajas from "../../../adapters/sonaveeb/fixtures/form_majas.json" with { type: "json" };
-import { handle, JMDICT_ROUTE, SONAVEEB_ROUTE } from "../src/app";
+import { BOKMAL_ROUTE, handle, JMDICT_ROUTE, NYNORSK_ROUTE, SONAVEEB_ROUTE } from "../src/app";
 import { ENTRY_TTL_SECONDS, type LookupCache, NO_ENTRY_TTL_SECONDS } from "../src/cache";
 import { LOOKUPS_PER_MINUTE, type LookupLimiter } from "../src/rate-limit";
 
@@ -37,6 +42,14 @@ const ekilexRoutes: Record<string, unknown> = {
   "/api/word/search/jää/eki": { totalCount: 0, words: [] },
   "/api/form/search/majas": formMajas,
   "/api/word/details/199880/eki": detailsMaja,
+};
+
+const ordRoutes: Record<string, unknown> = {
+  "/api/articles?w=huset&dict=bm&scope=ei": bmSearchHuset,
+  "/api/articles?w=xyzzyq&dict=nn&scope=ei": nnSearchMiss,
+  "/bm/concepts.json": bmConcepts,
+  "/bm/article/24627.json": bmHus,
+  "/bm/article/24650.json": bmHuse,
 };
 
 class MemoryCache implements LookupCache {
@@ -73,8 +86,14 @@ beforeEach(() => {
   pending = [];
 });
 
-const ekilex = async (input: string) => {
-  const path = decodeURIComponent(new URL(input).pathname);
+const upstream = async (input: string) => {
+  const url = new URL(input);
+  if (url.hostname === "ord.uib.no") {
+    const path = `${url.pathname}${url.search}`;
+    if (path in ordRoutes) return Response.json(ordRoutes[path]);
+    return new Response("unexpected", { status: 500 });
+  }
+  const path = decodeURIComponent(url.pathname);
   ekilexRequests.push(path);
   if (path in ekilexRoutes) return Response.json(ekilexRoutes[path]);
   return new Response("unexpected", { status: 500 });
@@ -90,15 +109,14 @@ function worker(input: string | URL | Request, init?: RequestInit, clientAddress
     props: {},
   } as unknown as ExecutionContext;
   const env = { EKILEX_API_KEY: "test-key", JMDICT: jmdict, LOOKUP_LIMITER: limiter };
-  return handle(request, env, ctx, { upstream: ekilex, cache });
+  return handle(request, env, ctx, { upstream, cache });
 }
 
-async function lookup(
-  query: string,
-  clientAddress?: string,
-  level = "full",
-  route = SONAVEEB_ROUTE,
-) {
+async function lookup(query: string, clientAddress?: string, level = "full") {
+  return lookupAt(SONAVEEB_ROUTE, query, clientAddress, level);
+}
+
+async function lookupAt(route: string, query: string, clientAddress?: string, level = "full") {
   const client = new Client({ name: "test-client", version: "0.0.0" });
   await client.connect(
     new StreamableHTTPClientTransport(new URL(`${ORIGIN}${route}`), {
@@ -126,9 +144,11 @@ describe("worker", () => {
     expect(await response.json()).toEqual({ ok: true });
   });
 
-  test("shows the Sõnaveeb endpoint on the landing page", async () => {
-    const response = await worker(`${ORIGIN}/`);
-    expect(await response.text()).toContain(`${ORIGIN}${SONAVEEB_ROUTE}`);
+  test("shows every endpoint on the landing page", async () => {
+    const text = await (await worker(`${ORIGIN}/`)).text();
+    for (const route of [SONAVEEB_ROUTE, BOKMAL_ROUTE, NYNORSK_ROUTE]) {
+      expect(text).toContain(`${ORIGIN}${route}`);
+    }
   });
 
   test("returns 404 for unknown paths", async () => {
@@ -148,11 +168,39 @@ describe("worker", () => {
   });
 
   test("serves JMdict from D1 over streamable HTTP", async () => {
-    const text = textOf(await lookup("食べる", undefined, "full", JMDICT_ROUTE));
+    const text = textOf(await lookupAt(JMDICT_ROUTE, "食べる"));
 
     expect(text).toContain("## 食べる");
     expect(text).toContain("Readings: たべる (common)");
     expect(text).toContain("Source: JMdict_e 2026-12-05");
+  });
+});
+
+describe("Ordbøkene endpoints", () => {
+  test.each([BOKMAL_ROUTE, NYNORSK_ROUTE])("serves the lookup tool at %s", async (route) => {
+    const client = new Client({ name: "test-client", version: "0.0.0" });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(`${ORIGIN}${route}`), { fetch: worker }),
+    );
+    const { tools } = await client.listTools();
+    await client.close();
+
+    expect(tools.map((tool) => tool.name)).toEqual(["lookup_word"]);
+  });
+
+  test("answers a Bokmål lookup with the base word and the Bokmålsordboka credit", async () => {
+    const text = textOf(await lookupAt(BOKMAL_ROUTE, "huset"));
+
+    expect(text).toContain('"huset" is definite singular of hus.');
+    expect(text).toContain(
+      "Source: Bokmålsordboka, Universitetet i Bergen og Språkrådet, via ordbøkene.no. CC BY 4.0. https://ordbokene.no/nob/bm/24627",
+    );
+  });
+
+  test("says when Nynorskordboka has no entry", async () => {
+    expect(textOf(await lookupAt(NYNORSK_ROUTE, "xyzzyq"))).toBe(
+      'Nynorskordboka has no Norwegian Nynorsk entry for "xyzzyq".',
+    );
   });
 });
 
@@ -226,9 +274,8 @@ describe("rate limit", () => {
   });
 
   test("limits JMdict lookups the same way", async () => {
-    for (let i = 0; i < LOOKUPS_PER_MINUTE; i++)
-      await lookup("食べる", undefined, "full", JMDICT_ROUTE);
-    const refused = await lookup("食べる", undefined, "full", JMDICT_ROUTE);
+    for (let i = 0; i < LOOKUPS_PER_MINUTE; i++) await lookupAt(JMDICT_ROUTE, "食べる");
+    const refused = await lookupAt(JMDICT_ROUTE, "食べる");
 
     expect(textOf(refused)).toContain("Too many lookups from this address");
   });

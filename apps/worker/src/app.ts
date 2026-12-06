@@ -1,5 +1,6 @@
 import { createDictionaryServer, type Dictionary } from "@open-dictionaries/core";
 import { createJmdict } from "@open-dictionaries/jmdict";
+import { createOrdbokene, type DictionaryCode } from "@open-dictionaries/ordbokene";
 import { createSonaveeb, type Fetch } from "@open-dictionaries/sonaveeb";
 import { createMcpHandler } from "agents/mcp/server";
 import { cacheLookups, type LookupCache } from "./cache";
@@ -7,7 +8,14 @@ import { landingPage } from "./landing";
 import { limitLookups, type LookupLimiter } from "./rate-limit";
 
 export const SONAVEEB_ROUTE = "/et/mcp";
+export const BOKMAL_ROUTE = "/nb/mcp";
+export const NYNORSK_ROUTE = "/nn/mcp";
 export const JMDICT_ROUTE = "/ja/mcp";
+
+const ORDBOKENE_ROUTES = new Map<string, DictionaryCode>([
+  [BOKMAL_ROUTE, "bm"],
+  [NYNORSK_ROUTE, "nn"],
+]);
 
 export interface Bindings {
   EKILEX_API_KEY: string;
@@ -24,6 +32,8 @@ function dictionaryFor(pathname: string, env: Bindings, upstream: Fetch): Dictio
   if (pathname === SONAVEEB_ROUTE) {
     return createSonaveeb({ apiKey: env.EKILEX_API_KEY, fetch: upstream });
   }
+  const ordbok = ORDBOKENE_ROUTES.get(pathname);
+  if (ordbok) return createOrdbokene({ dictionary: ordbok, fetch: upstream });
   if (pathname === JMDICT_ROUTE) {
     return createJmdict({
       query: async (sql, params) =>
@@ -64,8 +74,10 @@ export async function handle(
 
   if (url.pathname === "/") {
     return landingPage({
-      sonaveeb: new URL(SONAVEEB_ROUTE, request.url),
-      jmdict: new URL(JMDICT_ROUTE, request.url),
+      sonaveeb: new URL(SONAVEEB_ROUTE, url),
+      bokmal: new URL(BOKMAL_ROUTE, url),
+      nynorsk: new URL(NYNORSK_ROUTE, url),
+      jmdict: new URL(JMDICT_ROUTE, url),
     });
   }
 
