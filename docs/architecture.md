@@ -175,6 +175,46 @@ The Worker caches normalized entries, not raw Ekilex responses. Normalized entri
 
 **Plan on Workers Paid ($5 a month).** Word details for "maja" are 784 KB, even limited to dataset `eki`. Collocations make up 77% of that, and the API has no way to leave them out. Ekilex answers in about 0.25 s, which costs no CPU, but parsing 784 KB of JSON in a Worker will likely pass the free plan's 10 ms limit on every cache miss. The Paid plan allows 30 seconds. Measured on 2026-12-06 with `wrangler tail`: an uncached lookup takes 21 ms of CPU for "majas" and 22 ms for "läksin". A cache hit skips the parse. Keep `get_word_forms` on the small `/api/paradigm/details` endpoint (10 KB for "maja").
 
+## JMdict: a bulk download served from D1
+
+Status: approved 2026-12-06.
+
+JMdict has no API. EDRDG publishes the whole dictionary as one XML file, rebuilt daily. JMdict_e, the English part, is 10.6 MB gzipped and 63 MB of XML, with 219,396 entries, 234,231 kanji forms and 266,456 readings (release of 2026-12-05). The licence requires the server to update at least once a month.
+
+**Decision: load a prepared index into Cloudflare D1, and refresh it weekly from a scheduled GitHub Actions job.** Kateryna approved D1 with a monthly refresh on 2026-12-06; the schedule is weekly so that one failed run does not breach the licence.
+
+| Option | Why not |
+|---|---|
+| Bundle the data in the Worker | 63 MB of XML is far past the 10 MB Worker limit. A common-words subset would fit, but drops most of the dictionary and still needs a monthly redeploy. |
+| Workers KV, one key per form | About 500,000 keys, and every monthly refresh writes all of them. Exact-match only, so a later `search_words` needs a second index. |
+| R2, sharded JSON files | Lookups need a hand-made shard scheme. Nothing gains over a database. |
+| Parse the file in a Cron Trigger | The Worker would parse 63 MB and write 700,000 rows inside its CPU limit. A build job outside the Worker is simpler to run and to debug. |
+
+D1 is SQLite, so a lookup is one indexed query, and a later wildcard search is a `GLOB` on the same index. Measured on the 2026-12-05 release: the build takes 1.3 seconds and makes a 79 MB database with 500,687 forms, well inside D1's limits, and a lookup query takes 0.06 ms in local SQLite. The Worker already needs Workers Paid (see the CPU section). A refresh writes about 720,000 rows, so four a month write about 3 million, which the Paid plan's 50 million included row writes cover; the free plan's 100,000 a day would not.
+
+**Tables.** The build writes three tables into the `jmdict` database:
+
+- `entry (seq INTEGER PRIMARY KEY, body TEXT)`: one JMdict entry as compact JSON, in JMdict's own shape. Normalizing into `Entry` happens in the adapter at request time, so the fixture tests cover it.
+- `form (text TEXT, seq INTEGER)`, indexed on `text`: every kanji form and reading, search-only forms included, pointing at its entry.
+- `meta (key TEXT PRIMARY KEY, value TEXT)`: the release date from the file header, which becomes `retrievedAt` in the credit line.
+
+**A lookup.** The adapter takes a small `query(sql, params)` function, the way the Sõnaveeb adapter takes `fetch`, so tests run against SQLite in memory, loaded with the same SQL the build makes from the recorded fixture. The Worker passes a function over its `JMDICT` D1 binding. A lookup matches the query against every kanji form and reading, search-only forms included, and returns up to 10 entries: common words first (JMdict's `news1`, `ichi1`, `spec1`, `spec2` and `gai1` tags), then by the `nf` frequency band. CPU per lookup is a few kilobytes of JSON, well inside 10 ms. `level` has no effect, because JMdict has no learner senses.
+
+**Inflected forms are out of scope for v1.** JMdict lists dictionary forms only, so 食べた finds nothing and the tool says so. A later pull request can add a rule table that maps common verb and adjective forms back to the dictionary form, checked against each entry's part of speech, and returns the result as `matchedForm`.
+
+**Update path.**
+
+1. [`.github/workflows/jmdict.yml`](../.github/workflows/jmdict.yml) runs at 04:23 UTC every Monday, and by hand from the Actions tab.
+2. `pnpm jmdict:build` downloads `JMdict_e.gz` from EDRDG over HTTPS and writes a load file and a swap file of SQL to `.wrangler/jmdict`. Each statement stays under 30 KB, well inside D1's 100 KB limit.
+3. `pnpm jmdict:load --remote` refuses a build with fewer than 150,000 entries, or more than 5% fewer than the one served. It imports the load file into `entry_next`, `form_next` and `meta_next`, then runs the swap file, which drops the live tables, renames the new ones and indexes `form`.
+4. The job uses the same `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable as the deploy job. The token needs D1 edit rights.
+
+A remote `--file` import is all or nothing, so a failed import leaves the old data in place. But D1 does not answer queries while an import runs, so `/ja/mcp` answers "unavailable" while the 66 MB import runs, once a week. If that matters, load the rows in batched `--command` calls instead, which do not lock the database, and keep the swap file as it is.
+
+The binding has no `database_id` yet. Create the database with `wrangler d1 create jmdict`, or let the first deploy create it, then add its id to `apps/worker/wrangler.jsonc` and run the workflow once.
+
+Locally, `pnpm jmdict:build` followed by `pnpm jmdict:load` fills the local D1 that `pnpm dev` uses. `pnpm jmdict:build --file <path>` builds from a file already downloaded.
+
 ## Views
 
 Two views in v1, both in `packages/views`, both generic across dictionaries:
@@ -230,7 +270,7 @@ Each slice ends with something a person can use and a way to see that it works.
 | 4 | Word card view | Renders in Claude and ChatGPT. Claude Code still gets the full text. |
 | 5 | Forms table with audio | Audio plays inside the view in Claude. |
 | 6 | Landing pages, README, registry listings (official MCP registry, Smithery, Glama) | Searching "Sõnaveeb MCP" in those registries finds it. |
-| 7 | JMdict adapter | Japanese lookups work with no change to the tools or views, or the `Entry` revision is done. |
+| 7 | JMdict adapter at `/ja/mcp`, served from D1 | `pnpm try 食べる` returns 食べる with readings, senses and the EDRDG credit line. |
 
 Email EKI between slices 2 and 6, before sharing the URL publicly.
 
