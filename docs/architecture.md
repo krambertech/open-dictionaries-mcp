@@ -95,6 +95,7 @@ adapters/sonaveeb    Ekilex client, normalizer, recorded fixtures
 adapters/wikislownik Kaikki.org build to SQL, D1 lookup, normalizer, recorded fixtures
 adapters/cedict      CC-CEDICT build to SQL, D1 lookup, pinyin keys, recorded fixtures
 adapters/lexin       Isof XML build to SQL, D1 lookup, normalizer, recorded fixtures
+adapters/wiktionary  one adapter for the French, German and Spanish Wiktionary editions, same pipeline
 apps/worker          router, landing pages, cache, rate limit, wrangler.jsonc
 docs/                this document, dictionary notes, licensing notes
 ```
@@ -205,6 +206,26 @@ Lexin has no public API. Isof publishes Svenska ord, Lexin's Swedish dictionary,
 - **Refresh.** [`.github/workflows/lexin.yml`](../.github/workflows/lexin.yml) builds and loads monthly, with the deploy job's `CLOUDFLARE_API_TOKEN` secret, which needs D1 edit rights, and its `CLOUDFLARE_ACCOUNT_ID` variable.
 - **Before the first load** the tables do not exist, the query fails, and the tool reports Lexin as unavailable. The binding has no `database_id`; create the database with `wrangler d1 create lexin`, or let the first deploy create it, then run the workflow once.
 
+## Wiktionary editions: one adapter, one database each
+
+The French (Wiktionnaire), German and Spanish (Wikcionario) editions of Wiktionary come from the same Kaikki.org extraction as Wikisłownik, in the same shape. `adapters/wiktionary` serves all three. `createWiktionary({ edition, query })` takes the edition code; `EDITIONS` in [`editions.ts`](../adapters/wiktionary/src/editions.ts) holds what differs: the name, the language, the smallest build the load accepts, and how to read a form from the edition's tables.
+
+| Route | Edition | Binding | Database |
+|---|---|---|---|
+| `/fr/mcp` | Wiktionnaire | `WIKTIONARY_FR` | `wiktionary-fr` |
+| `/de/mcp` | German Wiktionary | `WIKTIONARY_DE` | `wiktionary-de` |
+| `/es/mcp` | Wikcionario | `WIKTIONARY_ES` | `wiktionary-es` |
+
+- **Tables.** The same `entry`, `form` and `meta` tables as Wikisłownik. A lookup is the same indexed query.
+- **Form-of pages.** Most records in these editions are pages for a single inflected form: 1.55 million of 2.1 million French records, 820,000 of 1 million German, 704,000 of 856,000 Spanish. The build stores none of them as entries. It reads each headword's own table first; a form-of page adds a `form` row only when no section of its headword lists that form, so "Bänke" stays with Bank "bench" and not Bank "bank". The label comes from the page's tags, or is "a form" when it has none. Holding the pages until every headword is read takes about 1.7 GB of memory for French.
+- **Forms.** Only single-word forms are kept. French and German conjugations carry the subject pronoun ("nous mangeons", "ich gehe"), which the build strips, taking French person and number from it. Spanish reflexive pronouns are stripped too. Compound tenses ("he comido") are left out: half the Spanish form rows were compound tenses, and the participle already finds the verb.
+- **Homonyms and ids.** These editions do not number homonyms the way Wikisłownik numbers sections. The homonym is the section's position among the word's sections, and the id is `<slug>:<word>:<homonym>`, such as `wiktionnaire:chat:2`.
+- **Matching.** The typed spelling first, then lower case, then a capital first letter ("haus" finds Haus), each also with a typographic apostrophe ("aujourd'hui" finds aujourd’hui).
+- **Build and load.** `pnpm wiktionary:build --edition <fr|de|es>` streams the edition's file and writes `load-1.sql`, `load-2.sql` and so on, `swap.sql` and `build.json` to `.wrangler/wiktionary-<code>`, writing statements to disk as it goes. Each load file stays under 200 MB, because local D1 drops a single file of 468 MB; remote imports take up to 5 GB. It splits the file on newlines only: Node's `readline` also breaks lines at U+2029, which appears inside some records. A record too large for one statement keeps fewer examples, then is skipped and named. `pnpm wiktionary:load --edition <code> [--remote]` checks the entry count against the edition's minimum and the 5% shrink rule, then runs the load files in order and the swap.
+- **Size.** Measured on the dumps of October and November 2026: French 566 MB, German 397 MB, Spanish 134 MB as SQLite, with load SQL of 468, 328 and 111 MB in all. D1 allows 10 GB per database and a 5 GB import, so each fits with room for the second copy during a load. [docs/data-sources.md](data-sources.md#wiktionary-editions) has the counts.
+- **Refresh.** [`.github/workflows/wiktionary.yml`](../.github/workflows/wiktionary.yml) runs one job per edition, one at a time, on the 6th of each month, after Wikisłownik on the 4th and Lexin on the 5th. A manual run can pick one edition. Each job uses the same `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable as the deploy job.
+- **Before the first load** the tables do not exist and the tool reports the edition as unavailable. The bindings have no `database_id` yet; create each database with `wrangler d1 create wiktionary-<code>` or let the first deploy create it, then run the workflow.
+
 ## CPU budget on Workers
 
 **Plan on Workers Paid ($5 a month).** Word details for "maja" are 784 KB, even limited to dataset `eki`. Collocations make up 77% of that, and the API has no way to leave them out. Ekilex answers in about 0.25 s, which costs no CPU, but parsing 784 KB of JSON in a Worker will likely pass the free plan's 10 ms limit on every cache miss. The Paid plan allows 30 seconds. Measured on 2026-12-06 with `wrangler tail`: an uncached lookup takes 21 ms of CPU for "majas" and 22 ms for "läksin". A cache hit skips the parse. Keep `get_word_forms` on the small `/api/paradigm/details` endpoint (10 KB for "maja").
@@ -292,7 +313,7 @@ Views follow the host's theme and styles, which MCP Apps passes to each view, an
 | Runtime | One Cloudflare Worker named `open-dictionaries-mcp`, on the custom domain `dict.lymi.app` in Lymi's Cloudflare zone. Its only link to Lymi is the zone: no shared code, secrets, cookies or deploys. Wrangler turns off the `workers.dev` URL once a custom domain is set, so `dict.lymi.app` is the only address. |
 | MCP transport | Streamable HTTP through `createMcpHandler` from `agents` 0.35, with an SDK v2 server factory (the stateless form). The package marks `McpAgent` as feature-frozen. |
 | SDKs | `@modelcontextprotocol/server` 2.x, `@modelcontextprotocol/ext-apps` 2.x, `zod` 4 |
-| Routes | `/` lists the dictionaries. `/et` is the Sõnaveeb page with setup steps and credits. `/et/mcp`, `/nb/mcp`, `/nn/mcp`, `/ja/mcp`, `/pl/mcp`, `/sv/mcp` and `/zh/mcp` are the MCP endpoints, one per dictionary. `/et/audio/{file}` proxies recordings. `/health` is the health check. |
+| Routes | `/` lists the dictionaries. `/et` is the Sõnaveeb page with setup steps and credits. `/et/mcp`, `/nb/mcp`, `/nn/mcp`, `/ja/mcp`, `/pl/mcp`, `/sv/mcp`, `/zh/mcp`, `/fr/mcp`, `/de/mcp` and `/es/mcp` are the MCP endpoints, one per dictionary. `/et/audio/{file}` proxies recordings. `/health` is the health check. |
 | Plan | Workers Paid, for the CPU limit (see the CPU section). |
 | Secrets | `EKILEX_API_KEY` through `wrangler secret put`. It never leaves the Worker. Locally, the key is the 1Password item "Ekilex API key" (Personal vault, field `credential`), read with `op read`. |
 | Auth | None. The server is public and read-only. |

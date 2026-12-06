@@ -5,6 +5,7 @@ import { createLexin } from "@open-dictionaries/lexin";
 import { createOrdbokene, type DictionaryCode } from "@open-dictionaries/ordbokene";
 import { createSonaveeb, type Fetch } from "@open-dictionaries/sonaveeb";
 import { createWikislownik } from "@open-dictionaries/wikislownik";
+import { createWiktionary, type EditionCode } from "@open-dictionaries/wiktionary";
 import { createMcpHandler } from "agents/mcp/server";
 import { cacheLookups, type LookupCache } from "./cache";
 import { landingPage } from "./landing";
@@ -17,10 +18,19 @@ export const JMDICT_ROUTE = "/ja/mcp";
 export const WIKISLOWNIK_ROUTE = "/pl/mcp";
 export const LEXIN_ROUTE = "/sv/mcp";
 export const CEDICT_ROUTE = "/zh/mcp";
+export const WIKTIONNAIRE_ROUTE = "/fr/mcp";
+export const GERMAN_WIKTIONARY_ROUTE = "/de/mcp";
+export const WIKCIONARIO_ROUTE = "/es/mcp";
 
 const ORDBOKENE_ROUTES = new Map<string, DictionaryCode>([
   [BOKMAL_ROUTE, "bm"],
   [NYNORSK_ROUTE, "nn"],
+]);
+
+const WIKTIONARY_ROUTES = new Map<string, EditionCode>([
+  [WIKTIONNAIRE_ROUTE, "fr"],
+  [GERMAN_WIKTIONARY_ROUTE, "de"],
+  [WIKCIONARIO_ROUTE, "es"],
 ]);
 
 export interface Bindings {
@@ -30,6 +40,15 @@ export interface Bindings {
   LEXIN: D1Database;
   LOOKUP_LIMITER: LookupLimiter;
   WIKISLOWNIK: D1Database;
+  WIKTIONARY_DE: D1Database;
+  WIKTIONARY_ES: D1Database;
+  WIKTIONARY_FR: D1Database;
+}
+
+function wiktionaryDatabase(edition: EditionCode, env: Bindings): D1Database {
+  if (edition === "fr") return env.WIKTIONARY_FR;
+  if (edition === "de") return env.WIKTIONARY_DE;
+  return env.WIKTIONARY_ES;
 }
 
 export interface Platform {
@@ -48,6 +67,20 @@ function dictionaryFor(pathname: string, env: Bindings, upstream: Fetch): Dictio
       query: async (sql, params) =>
         (
           await env.JMDICT.prepare(sql)
+            .bind(...params)
+            .all()
+        ).results,
+    });
+  }
+  const edition = WIKTIONARY_ROUTES.get(pathname);
+  if (edition) {
+    const database = wiktionaryDatabase(edition, env);
+    return createWiktionary({
+      edition,
+      query: async (sql, params) =>
+        (
+          await database
+            .prepare(sql)
             .bind(...params)
             .all()
         ).results,
@@ -120,6 +153,9 @@ export async function handle(
       wikislownik: new URL(WIKISLOWNIK_ROUTE, url),
       lexin: new URL(LEXIN_ROUTE, url),
       cedict: new URL(CEDICT_ROUTE, url),
+      wiktionnaire: new URL(WIKTIONNAIRE_ROUTE, url),
+      germanWiktionary: new URL(GERMAN_WIKTIONARY_ROUTE, url),
+      wikcionario: new URL(WIKCIONARIO_ROUTE, url),
     });
   }
 

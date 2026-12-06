@@ -14,15 +14,19 @@ import formMajas from "../../../adapters/sonaveeb/fixtures/form_majas.json" with
 import { fixtureQuery as cedictFixtureQuery } from "../../../adapters/cedict/test/fixtures.ts";
 import { fixtureQuery as lexinFixtureQuery } from "../../../adapters/lexin/test/fixtures.ts";
 import { fixtureQuery } from "../../../adapters/wikislownik/test/fixtures.ts";
+import { fixtureQuery as wiktionaryQuery } from "../../../adapters/wiktionary/test/fixtures.ts";
 import {
   BOKMAL_ROUTE,
+  GERMAN_WIKTIONARY_ROUTE,
   handle,
   JMDICT_ROUTE,
   LEXIN_ROUTE,
   CEDICT_ROUTE,
   NYNORSK_ROUTE,
   SONAVEEB_ROUTE,
+  WIKCIONARIO_ROUTE,
   WIKISLOWNIK_ROUTE,
+  WIKTIONNAIRE_ROUTE,
 } from "../src/app";
 import { ENTRY_TTL_SECONDS, type LookupCache, NO_ENTRY_TTL_SECONDS } from "../src/cache";
 import { LOOKUPS_PER_MINUTE, type LookupLimiter } from "../src/rate-limit";
@@ -104,6 +108,9 @@ class CountingLimiter implements LookupLimiter {
 const wikislownik = d1Over(await fixtureQuery());
 const lexin = d1Over(lexinFixtureQuery());
 const cedict = d1Over(cedictFixtureQuery());
+const wiktionaryFr = d1Over(await wiktionaryQuery("fr"));
+const wiktionaryDe = d1Over(await wiktionaryQuery("de"));
+const wiktionaryEs = d1Over(await wiktionaryQuery("es"));
 
 let ekilexRequests: string[];
 let cache: MemoryCache;
@@ -145,6 +152,9 @@ function worker(input: string | URL | Request, init?: RequestInit, clientAddress
     JMDICT: jmdict,
     LEXIN: lexin,
     CEDICT: cedict,
+    WIKTIONARY_DE: wiktionaryDe,
+    WIKTIONARY_ES: wiktionaryEs,
+    WIKTIONARY_FR: wiktionaryFr,
     LOOKUP_LIMITER: limiter,
     WIKISLOWNIK: wikislownik,
   };
@@ -216,6 +226,9 @@ describe("worker", () => {
       WIKISLOWNIK_ROUTE,
       LEXIN_ROUTE,
       CEDICT_ROUTE,
+      WIKTIONNAIRE_ROUTE,
+      GERMAN_WIKTIONARY_ROUTE,
+      WIKCIONARIO_ROUTE,
     ]) {
       expect(text).toContain(`${ORIGIN}${route}`);
     }
@@ -413,6 +426,50 @@ describe("CC-CEDICT", () => {
   test("says when CC-CEDICT has no entry", async () => {
     expect(textOf(await lookupAt(CEDICT_ROUTE, "电脑"))).toContain(
       'CC-CEDICT has no Chinese entry for "电脑".',
+    );
+  });
+});
+
+describe("Wiktionary editions", () => {
+  test.each([
+    [WIKTIONNAIRE_ROUTE, "French"],
+    [GERMAN_WIKTIONARY_ROUTE, "German"],
+    [WIKCIONARIO_ROUTE, "Spanish"],
+  ])("serves the lookup tool at %s for %s", async (route, language) => {
+    const client = new Client({ name: "test-client", version: "0.0.0" });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(`${ORIGIN}${route}`), { fetch: worker }),
+    );
+    const { tools } = await client.listTools();
+    await client.close();
+
+    expect(tools.map((tool) => tool.name)).toEqual(["lookup_word"]);
+    expect(tools[0]?.description).toContain(language);
+  });
+
+  test("answers a French inflected form with its headword and the Wiktionnaire credit", async () => {
+    const text = textOf(await lookupAt(WIKTIONNAIRE_ROUTE, "mangeons"));
+
+    expect(text).toContain(
+      '"mangeons" is first-person plural present indicative or present imperative of manger.',
+    );
+    expect(text).toContain(
+      "Source: Wiktionnaire dump of 2026-10-01, Wiktionnaire contributors, via Kaikki.org and wiktextract. CC BY-SA 4.0. https://fr.wiktionary.org/wiki/manger",
+    );
+  });
+
+  test("answers a German plural from the German Wiktionary database", async () => {
+    const text = textOf(await lookupAt(GERMAN_WIKTIONARY_ROUTE, "Häuser"));
+
+    expect(text).toContain(
+      '"Häuser" is nominative plural or genitive plural or accusative plural of Haus.',
+    );
+    expect(text).toContain("https://de.wiktionary.org/wiki/Haus");
+  });
+
+  test("says when Wikcionario has no Spanish entry", async () => {
+    expect(textOf(await lookupAt(WIKCIONARIO_ROUTE, "xyzzy"))).toBe(
+      'Wikcionario has no Spanish entry for "xyzzy".',
     );
   });
 });
