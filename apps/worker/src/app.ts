@@ -2,6 +2,7 @@ import { createDictionaryServer, type Dictionary } from "@open-dictionaries/core
 import { createJmdict } from "@open-dictionaries/jmdict";
 import { createOrdbokene, type DictionaryCode } from "@open-dictionaries/ordbokene";
 import { createSonaveeb, type Fetch } from "@open-dictionaries/sonaveeb";
+import { createWikislownik } from "@open-dictionaries/wikislownik";
 import { createMcpHandler } from "agents/mcp/server";
 import { cacheLookups, type LookupCache } from "./cache";
 import { landingPage } from "./landing";
@@ -11,6 +12,7 @@ export const SONAVEEB_ROUTE = "/et/mcp";
 export const BOKMAL_ROUTE = "/nb/mcp";
 export const NYNORSK_ROUTE = "/nn/mcp";
 export const JMDICT_ROUTE = "/ja/mcp";
+export const WIKISLOWNIK_ROUTE = "/pl/mcp";
 
 const ORDBOKENE_ROUTES = new Map<string, DictionaryCode>([
   [BOKMAL_ROUTE, "bm"],
@@ -21,6 +23,7 @@ export interface Bindings {
   EKILEX_API_KEY: string;
   JMDICT: D1Database;
   LOOKUP_LIMITER: LookupLimiter;
+  WIKISLOWNIK: D1Database;
 }
 
 export interface Platform {
@@ -39,6 +42,16 @@ function dictionaryFor(pathname: string, env: Bindings, upstream: Fetch): Dictio
       query: async (sql, params) =>
         (
           await env.JMDICT.prepare(sql)
+            .bind(...params)
+            .all()
+        ).results,
+    });
+  }
+  if (pathname === WIKISLOWNIK_ROUTE) {
+    return createWikislownik({
+      query: async (sql, params) =>
+        (
+          await env.WIKISLOWNIK.prepare(sql)
             .bind(...params)
             .all()
         ).results,
@@ -78,6 +91,7 @@ export async function handle(
       bokmal: new URL(BOKMAL_ROUTE, url),
       nynorsk: new URL(NYNORSK_ROUTE, url),
       jmdict: new URL(JMDICT_ROUTE, url),
+      wikislownik: new URL(WIKISLOWNIK_ROUTE, url),
     });
   }
 

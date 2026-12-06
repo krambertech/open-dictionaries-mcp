@@ -11,13 +11,32 @@ import bmHuse from "../../../adapters/ordbokene/fixtures/bm/article_24650_huse.j
 import bmSearchHuset from "../../../adapters/ordbokene/fixtures/bm/search_huset.json" with { type: "json" };
 import nnSearchMiss from "../../../adapters/ordbokene/fixtures/nn/search_xyzzyq.json" with { type: "json" };
 import formMajas from "../../../adapters/sonaveeb/fixtures/form_majas.json" with { type: "json" };
-import { BOKMAL_ROUTE, handle, JMDICT_ROUTE, NYNORSK_ROUTE, SONAVEEB_ROUTE } from "../src/app";
+import { fixtureQuery } from "../../../adapters/wikislownik/test/fixtures.ts";
+import {
+  BOKMAL_ROUTE,
+  handle,
+  JMDICT_ROUTE,
+  NYNORSK_ROUTE,
+  SONAVEEB_ROUTE,
+  WIKISLOWNIK_ROUTE,
+} from "../src/app";
 import { ENTRY_TTL_SECONDS, type LookupCache, NO_ENTRY_TTL_SECONDS } from "../src/cache";
 import { LOOKUPS_PER_MINUTE, type LookupLimiter } from "../src/rate-limit";
 
 const ORIGIN = "http://localhost:8787";
 
-function fixtureD1(): D1Database {
+type SqlQuery = (sql: string, params: string[]) => Promise<unknown[]>;
+
+function d1Over(query: SqlQuery): D1Database {
+  const prepare = (sql: string) => ({
+    bind: (...params: string[]) => ({
+      all: async () => ({ results: await query(sql, params) }),
+    }),
+  });
+  return { prepare } as unknown as D1Database;
+}
+
+function jmdictQuery(): SqlQuery {
   const xml = readFileSync(
     join(import.meta.dirname, "../../../adapters/jmdict/fixtures/JMdict_e.xml"),
     "utf8",
@@ -25,15 +44,10 @@ function fixtureD1(): D1Database {
   const database = new DatabaseSync(":memory:");
   const { load, swap } = buildSql(xml.split("\n"));
   for (const statement of [...load, ...swap]) database.exec(statement);
-  const prepare = (sql: string) => ({
-    bind: (...params: string[]) => ({
-      all: async () => ({ results: database.prepare(sql).all(...params) }),
-    }),
-  });
-  return { prepare } as unknown as D1Database;
+  return async (sql, params) => database.prepare(sql).all(...params);
 }
 
-const jmdict = fixtureD1();
+const jmdict = d1Over(jmdictQuery());
 
 const ekilexRoutes: Record<string, unknown> = {
   "/api/form/search/tere": [],
@@ -74,6 +88,8 @@ class CountingLimiter implements LookupLimiter {
   }
 }
 
+const wikislownik = d1Over(await fixtureQuery());
+
 let ekilexRequests: string[];
 let cache: MemoryCache;
 let limiter: CountingLimiter;
@@ -108,7 +124,12 @@ function worker(input: string | URL | Request, init?: RequestInit, clientAddress
     passThroughOnException: () => {},
     props: {},
   } as unknown as ExecutionContext;
-  const env = { EKILEX_API_KEY: "test-key", JMDICT: jmdict, LOOKUP_LIMITER: limiter };
+  const env = {
+    EKILEX_API_KEY: "test-key",
+    JMDICT: jmdict,
+    LOOKUP_LIMITER: limiter,
+    WIKISLOWNIK: wikislownik,
+  };
   return handle(request, env, ctx, { upstream, cache });
 }
 
@@ -146,7 +167,13 @@ describe("worker", () => {
 
   test("shows every endpoint on the landing page", async () => {
     const text = await (await worker(`${ORIGIN}/`)).text();
-    for (const route of [SONAVEEB_ROUTE, BOKMAL_ROUTE, NYNORSK_ROUTE]) {
+    for (const route of [
+      SONAVEEB_ROUTE,
+      BOKMAL_ROUTE,
+      NYNORSK_ROUTE,
+      JMDICT_ROUTE,
+      WIKISLOWNIK_ROUTE,
+    ]) {
       expect(text).toContain(`${ORIGIN}${route}`);
     }
   });
@@ -201,6 +228,38 @@ describe("Ordbøkene endpoints", () => {
     expect(textOf(await lookupAt(NYNORSK_ROUTE, "xyzzyq"))).toBe(
       'Nynorskordboka has no Norwegian Nynorsk entry for "xyzzyq".',
     );
+  });
+});
+
+describe("Wikisłownik", () => {
+  test("serves the Polish MCP server at /pl/mcp", async () => {
+    const client = new Client({ name: "test-client", version: "0.0.0" });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(`${ORIGIN}${WIKISLOWNIK_ROUTE}`), {
+        fetch: worker,
+      }),
+    );
+    const { tools } = await client.listTools();
+    await client.close();
+
+    expect(tools.map((tool) => tool.name)).toEqual(["lookup_word"]);
+    expect(tools[0]?.description).toContain("Polish");
+  });
+
+  test("answers an inflected form with its headword and the Wikisłownik credit", async () => {
+    const text = textOf(await lookupAt(WIKISLOWNIK_ROUTE, "psa"));
+
+    expect(text).toContain('"psa" is genitive singular or accusative singular of pies.');
+    expect(text).toContain("Canis familiaris, zwierzę domowe");
+    expect(text).toContain(
+      "Source: Wikisłownik dump of 2026-10-01, Wikisłownik contributors, via Kaikki.org and wiktextract. CC BY-SA 4.0. https://pl.wiktionary.org/wiki/pies",
+    );
+  });
+
+  test("says when Wikisłownik has no Polish entry", async () => {
+    const text = textOf(await lookupAt(WIKISLOWNIK_ROUTE, "xyzzy"));
+
+    expect(text).toBe('Wikisłownik has no Polish entry for "xyzzy".');
   });
 });
 

@@ -92,6 +92,7 @@ One repository, pnpm workspaces, TypeScript throughout.
 packages/core        Entry types (zod), tool definitions, text renderer, attribution
 packages/views       word-card and forms-table views, built to single HTML files (slice 4)
 adapters/sonaveeb    Ekilex client, normalizer, recorded fixtures
+adapters/wikislownik Kaikki.org build to SQL, D1 lookup, normalizer, recorded fixtures
 apps/worker          router, landing pages, cache, rate limit, wrangler.jsonc
 docs/                this document, dictionary notes, licensing notes
 ```
@@ -171,6 +172,17 @@ The Worker caches normalized entries, not raw Ekilex responses. Normalized entri
 - **Rate limits:** the Workers rate-limiting binding `LOOKUP_LIMITER` caps each client IP at 60 lookups a minute, counted per Cloudflare location. Cache hits count too. Past the limit the tool answers with an error that tells the model to wait a minute. A global cap on Ekilex calls waits for EKI's answer about acceptable load.
 - **Identification:** every Ekilex request should send a `User-Agent` with the project name and a contact URL, so EKI can tell the traffic apart and reach the maintainers. Not built yet.
 
+## Wikisłownik: a bulk download served from D1
+
+Wikisłownik has no API to call per lookup. Kaikki.org publishes its wiktextract extraction as one gzipped JSON-lines file (138 MB, all languages). The Polish records are loaded into the D1 database `wikislownik`, bound to the Worker as `WIKISLOWNIK`.
+
+- **Tables.** `entry (id, homonym, body)` holds each Polish record as compact JSON, with forms dropped and translations cut to eight languages. `form (text, id, label)` maps every headword and inflected form to its entries; `label` is empty for the headword and names the form otherwise ("genitive singular or accusative singular"). `meta` holds the dump date. The 2026-10-01 dump gives 126,183 entries, 1.57 million forms and a 227 MB SQLite file. A lookup is one indexed query.
+- **Matching.** The query is matched exactly. When nothing matches and the query has capitals, it is matched again in lower case, so a sentence-initial "Psa" finds pies. Headword matches come first, then form matches, at most 10 entries.
+- **Build and load.** `pnpm wikislownik:build` streams the file, keeps `lang_code` `pl`, and writes `load.sql` and `swap.sql` to `.wrangler/wikislownik`. It reads the dump date from the Kaikki.org index page. A record that fails the schema, or is too large for one D1 statement, is skipped and named in the build output. `pnpm wikislownik:load [--remote]` runs both files through `wrangler d1 execute`. The load fills and indexes `*_next` tables, and the swap renames them, so a failed load leaves the served tables untouched. D1 may still refuse queries while a large file imports, so expect a few minutes of "unavailable" during each refresh. During the load the database holds two copies, about 450 MB, which fits Workers Paid but not the free plan's 500 MB with JMdict beside it. The load refuses a build under 100,000 entries or more than 5% smaller than the one served.
+- **Homonyms and ids.** Wikisłownik numbers each section of a page (1.1, 2.1, …). The homonym is that section number, and the entry id is `wikislownik:<word>:<homonym>`, so ids survive a rebuild.
+- **Refresh.** [`.github/workflows/wikislownik.yml`](../.github/workflows/wikislownik.yml) builds and loads monthly. It uses the deploy job's `CLOUDFLARE_API_TOKEN` secret, which needs D1 edit rights, and its `CLOUDFLARE_ACCOUNT_ID` variable.
+- **Before the first load** the tables do not exist, the query fails, and the tool reports Wikisłownik as unavailable.
+
 ## CPU budget on Workers
 
 **Plan on Workers Paid ($5 a month).** Word details for "maja" are 784 KB, even limited to dataset `eki`. Collocations make up 77% of that, and the API has no way to leave them out. Ekilex answers in about 0.25 s, which costs no CPU, but parsing 784 KB of JSON in a Worker will likely pass the free plan's 10 ms limit on every cache miss. The Paid plan allows 30 seconds. Measured on 2026-12-06 with `wrangler tail`: an uncached lookup takes 21 ms of CPU for "majas" and 22 ms for "läksin". A cache hit skips the parse. Keep `get_word_forms` on the small `/api/paradigm/details` endpoint (10 KB for "maja").
@@ -242,7 +254,7 @@ Views follow the host's theme and styles, which MCP Apps passes to each view, an
 | Runtime | One Cloudflare Worker named `open-dictionaries-mcp`, on the custom domain `dict.lymi.app` in Lymi's Cloudflare zone. Its only link to Lymi is the zone: no shared code, secrets, cookies or deploys. Wrangler turns off the `workers.dev` URL once a custom domain is set, so `dict.lymi.app` is the only address. |
 | MCP transport | Streamable HTTP through `createMcpHandler` from `agents` 0.35, with an SDK v2 server factory (the stateless form). The package marks `McpAgent` as feature-frozen. |
 | SDKs | `@modelcontextprotocol/server` 2.x, `@modelcontextprotocol/ext-apps` 2.x, `zod` 4 |
-| Routes | `/` lists the dictionaries. `/et` is the Sõnaveeb page with setup steps and credits. `/et/mcp` is the MCP endpoint. `/et/audio/{file}` proxies recordings. `/health` is the health check. |
+| Routes | `/` lists the dictionaries. `/et` is the Sõnaveeb page with setup steps and credits. `/et/mcp`, `/nb/mcp`, `/nn/mcp`, `/ja/mcp` and `/pl/mcp` are the MCP endpoints, one per dictionary. `/et/audio/{file}` proxies recordings. `/health` is the health check. |
 | Plan | Workers Paid, for the CPU limit (see the CPU section). |
 | Secrets | `EKILEX_API_KEY` through `wrangler secret put`. It never leaves the Worker. Locally, the key is the 1Password item "Ekilex API key" (Personal vault, field `credential`), read with `op read`. |
 | Auth | None. The server is public and read-only. |
