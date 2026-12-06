@@ -66,6 +66,16 @@ function wiktionaryDatabase(edition: EditionCode, env: Bindings): D1Database {
   return env.WIKTIONARY_ES;
 }
 
+function queryD1(database: D1Database) {
+  return async (sql: string, params: readonly unknown[]) =>
+    (
+      await database
+        .prepare(sql)
+        .bind(...params)
+        .all()
+    ).results;
+}
+
 export interface Platform {
   upstream: Fetch;
   cache: LookupCache;
@@ -91,73 +101,24 @@ function routeFor(pathname: string, env: Bindings, upstream: Fetch): Route | und
     };
   }
   if (pathname === JMDICT_ROUTE) {
-    return {
-      source: createJmdict({
-        query: async (sql, params) =>
-          (
-            await env.JMDICT.prepare(sql)
-              .bind(...params)
-              .all()
-          ).results,
-      }),
-      site: JMDICT,
-    };
+    return { source: createJmdict({ query: queryD1(env.JMDICT) }), site: JMDICT };
   }
   const wiktionary = WIKTIONARY_ROUTES.get(pathname);
   if (wiktionary) {
     const database = wiktionaryDatabase(wiktionary.edition, env);
     return {
-      source: createWiktionary({
-        edition: wiktionary.edition,
-        query: async (sql, params) =>
-          (
-            await database
-              .prepare(sql)
-              .bind(...params)
-              .all()
-          ).results,
-      }),
+      source: createWiktionary({ edition: wiktionary.edition, query: queryD1(database) }),
       site: wiktionary.site,
     };
   }
   if (pathname === WIKISLOWNIK_ROUTE) {
-    return {
-      source: createWikislownik({
-        query: async (sql, params) =>
-          (
-            await env.WIKISLOWNIK.prepare(sql)
-              .bind(...params)
-              .all()
-          ).results,
-      }),
-      site: WIKISLOWNIK,
-    };
+    return { source: createWikislownik({ query: queryD1(env.WIKISLOWNIK) }), site: WIKISLOWNIK };
   }
   if (pathname === LEXIN_ROUTE) {
-    return {
-      source: createLexin({
-        query: async (sql, params) =>
-          (
-            await env.LEXIN.prepare(sql)
-              .bind(...params)
-              .all()
-          ).results,
-      }),
-      site: LEXIN,
-    };
+    return { source: createLexin({ query: queryD1(env.LEXIN) }), site: LEXIN };
   }
   if (pathname === CEDICT_ROUTE) {
-    return {
-      source: createCedict({
-        query: async (sql, params) =>
-          (
-            await env.CEDICT.prepare(sql)
-              .bind(...params)
-              .all()
-          ).results,
-      }),
-      site: CEDICT,
-    };
+    return { source: createCedict({ query: queryD1(env.CEDICT) }), site: CEDICT };
   }
   return undefined;
 }
