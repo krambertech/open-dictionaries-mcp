@@ -119,6 +119,7 @@ A `FormTable` type for `get_word_forms` arrives with slice 3.
 - `onReadings`, `kunReadings` and `nameReadings` keep the source's notation: katakana for on, hiragana for kun with `.` before okurigana and `-` for an affix.
 - `grade` keeps KANJIDIC2's numbers (1 to 6, 8, 9, 10) and the renderer names them, such as "jōyō kanji, taught in secondary school". `oldJlptLevel` is the four-level test used before 2010; no official kanji list exists for N1 to N5, so the field is not mapped to them. `frequencyRank` is the rank among the 2,500 kanji most used in newspapers.
 - Each `Kanji` carries its own `Attribution`, linked to that kanji on the source's own site.
+- `lookup_kanji` puts the query in NFC, drops whitespace, variation selectors and other invisible characters, and asks the source once for each distinct character left. It shows the answers in the order asked, ignores any character the source returns that was not asked for, and lists the rest as missing. A source can answer in any order.
 
 The awkward part is the mapping. Ekilex models a word as lexemes, each linked to a meaning, across many datasets. In v1 a `Sense` is one lexeme from dataset `eki`, with its meaning's definitions attached. The JMdict adapter tested whether this format holds for a language with readings, kanji, and no paradigms. It needed one revision, on 2026-12-06: `writings`, `readings`, sense `restrictedTo`, `notes` and `domains`, and a share-alike license. The JMdict adapter maps its fields this way:
 

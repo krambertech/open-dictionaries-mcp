@@ -1,6 +1,12 @@
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { describe, expect, test } from "vitest";
-import { createDictionaryServer, type Dictionary, type Kanji } from "../src";
+import {
+  createDictionaryServer,
+  type Dictionary,
+  DictionaryUnavailable,
+  type Kanji,
+  MAX_KANJI_QUERY,
+} from "../src";
 
 const source = {
   name: "KANJIDIC2",
@@ -44,9 +50,13 @@ const HI_TEXT = [
   "Names: あき",
   "Strokes: 4",
   "Grade: kyōiku kanji, taught in elementary school grade 1",
-  "JLPT: level 4 of the four-level test used before 2010",
-  "Frequency: 1 of the 2,500 kanji most used in newspapers",
+  "JLPT: level 4 of the four-level test used before 2010 (1 hardest, 4 easiest)",
+  "Frequency: rank 1 of the 2,500 kanji most used in newspapers (1 is the most used)",
 ].join("\n");
+
+function withKanjiSource(lookup: (characters: readonly string[]) => Promise<Kanji[]>): Dictionary {
+  return { ...dictionaryWithKanji([]), kanji: { name: "KANJIDIC2", lookup } };
+}
 
 function dictionaryWithKanji(known: Kanji[]): Dictionary & { asked: string[][] } {
   const asked: string[][] = [];
@@ -139,6 +149,54 @@ describe("lookup_kanji", () => {
     expect(first).toContain("wwwjdic?1MKU65e5");
     expect(second).toMatch(/^鬱\n/);
     expect(second).toContain("wwwjdic?1MKU9b31");
+  });
+
+  test("ignores variation selectors and invisible characters, and composes the query", async () => {
+    const dictionary = dictionaryWithKanji([hi]);
+    const { structured } = await lookupKanji(dictionary, "日\u{E0100}\uFE0E\u200B日");
+
+    expect(dictionary.asked).toEqual([["日"]]);
+    expect(structured).toMatchObject({ kanji: [hi], missing: [] });
+
+    const compatibility = dictionaryWithKanji([]);
+    await lookupKanji(compatibility, "\uF91D");
+    expect(compatibility.asked).toEqual([["\u6B04"]]);
+  });
+
+  test("does not ask the source when nothing but invisible characters is left", async () => {
+    const dictionary = dictionaryWithKanji([hi]);
+    const { structured, text } = await lookupKanji(dictionary, "\u200B");
+
+    expect(dictionary.asked).toEqual([]);
+    expect(structured).toMatchObject({ kanji: [], missing: [] });
+    expect(text).toContain("has no kanji in");
+  });
+
+  test("keeps the order asked for and drops kanji nobody asked for", async () => {
+    const dictionary = withKanjiSource(async () => [rare, { ...hi, character: "曰" }, hi]);
+    const { structured } = await lookupKanji(dictionary, "日鬱");
+
+    expect(structured).toMatchObject({ kanji: [hi, rare], missing: [] });
+  });
+
+  test("reports an error when the source is unavailable", async () => {
+    const dictionary = withKanjiSource(async () => {
+      throw new DictionaryUnavailable("KANJIDIC2", 503);
+    });
+    const client = await connect(dictionary);
+    const result = await client.callTool({ name: "lookup_kanji", arguments: { characters: "日" } });
+
+    expect(result.isError).toBe(true);
+  });
+
+  test(`refuses more than ${MAX_KANJI_QUERY} characters`, async () => {
+    const client = await connect(dictionaryWithKanji([hi]));
+    const result = await client.callTool({
+      name: "lookup_kanji",
+      arguments: { characters: "日".repeat(MAX_KANJI_QUERY + 1) },
+    });
+
+    expect(result.isError).toBe(true);
   });
 
   test("says plainly when the query has no kanji", async () => {

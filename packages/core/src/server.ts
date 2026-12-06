@@ -40,8 +40,11 @@ export function createDictionaryServer(dictionary: Dictionary): McpServer {
 
 export const MAX_KANJI_QUERY = 20;
 
+const NOT_A_CHARACTER = /[\s\p{Cf}\u180B-\u180D\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/u;
+
 function distinctCharacters(text: string): string[] {
-  return [...new Set(Array.from(text).filter((character) => !/\s/u.test(character)))];
+  const characters = Array.from(text.normalize("NFC"));
+  return [...new Set(characters.filter((character) => !NOT_A_CHARACTER.test(character)))];
 }
 
 function registerKanjiTool(server: McpServer, kanjiDictionary: KanjiDictionary): void {
@@ -59,12 +62,16 @@ function registerKanjiTool(server: McpServer, kanjiDictionary: KanjiDictionary):
     },
     async ({ characters }) => {
       const wanted = distinctCharacters(characters);
-      const kanji = await kanjiDictionary.lookup(wanted);
-      const found = new Set(kanji.map((item) => item.character));
+      const answered = new Map(
+        (wanted.length > 0 ? await kanjiDictionary.lookup(wanted) : []).map((item) => [
+          item.character,
+          item,
+        ]),
+      );
       const result = {
         query: characters,
-        kanji,
-        missing: wanted.filter((character) => !found.has(character)),
+        kanji: wanted.flatMap((character) => answered.get(character) ?? []),
+        missing: wanted.filter((character) => !answered.has(character)),
       };
       return {
         content: [{ type: "text", text: renderKanjiLookup(kanjiDictionary, result) }],
