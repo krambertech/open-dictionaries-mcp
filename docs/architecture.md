@@ -1,30 +1,30 @@
 # Architecture: open dictionary MCP server, starting with Sõnaveeb
 
-Status: slice 1 built and deployed to `https://dict.lymi.app/et/mcp`, 2026-12-06. The repository is `open-dictionaries-mcp`.
+Status: slice 1 built and deployed to `https://dict.lymi.app/et/mcp`, 2026-12-06. Per-dictionary answers and Sõnaveeb's four tools designed and built on 2026-12-06. The repository is `open-dictionaries-mcp`.
 
 ## Summary
 
 The project is one public MCP server for each dictionary, all running in one Cloudflare Worker. Anyone adds a dictionary by pasting its URL, for example `https://dict.lymi.app/et/mcp`, with no account and no API key of their own. The Worker calls the Ekilex API with the project's key, keeps only what Sõnaveeb publishes, and caches the result.
 
-A shared core defines one dictionary-neutral entry format. Each dictionary is an adapter that maps its source data to that format. Tools, text output, and the interactive views are written once against the format, so the second dictionary is mostly one new adapter.
+Each dictionary owns its answers. It declares its own tools, each with its own typed answer schema and its own text rendering, so it can return everything its source publishes. A shared core supplies the MCP server, the attribution, the learner and full levels, caching, rate limits and a small set of card primitives that every rendering is built from. People use one dictionary at a time, so nothing needs one answer shape for all of them.
 
-Every tool answers in plain text first. Clients that support MCP Apps (Claude, ChatGPT, VS Code, Cursor, Goose) also render a word card or a paradigm table.
+Every tool answers in plain text first, with the typed answer next to it as `structuredContent`.
 
 ## Goals and non-goals
 
 Goals for v1:
 
 - A person adds the server by URL and it works, with no sign-in.
-- Answers carry EKI's data accurately, with the attribution CC BY 4.0 requires.
+- Answers carry the source's data accurately, with the attribution its license requires.
 - The text output is complete on its own, so text-only clients such as Claude Code lose nothing important.
-- Views show a word card and a paradigm table with native-speaker audio.
-- Adding a dictionary means writing one adapter, not touching tools or views.
+- Each dictionary returns everything its source publishes, in a shape that fits that source.
+- One tool definition feeds the MCP server, the tests and the dictionary's docs page.
 
 Not in v1:
 
 - Writing to Ekilex. Every tool is read-only.
 - Term bases and specialist dictionaries. Their authors hold the copyright, so v1 uses only the EKI combined dictionary.
-- Flashcards. That is Lymi's job. The word card can hand a word to the chat, and Lymi's own connector saves it.
+- Flashcards. That is Lymi's job.
 - A local stdio package. Possible later from the same code.
 - User accounts, history, or personalisation.
 
@@ -36,26 +36,23 @@ flowchart LR
   subgraph worker["Cloudflare Worker: dict"]
     router["router<br/>/ · /et · /et/mcp"]
     handler["createMcpHandler<br/>(stateless, Streamable HTTP)"]
-    tools["core tools<br/>lookup_word · get_word_forms · search_words"]
-    adapter["adapters/sonaveeb<br/>Ekilex client + normalizer"]
-    views["ui:// resources<br/>word-card · forms-table"]
+    server["core: createDictionaryServer<br/>registers each tool"]
+    wrap["worker: limitTools, cacheTools"]
+    endpoint["adapters/sonaveeb: createSonaveeb<br/>lookup_word · get_word_forms<br/>get_collocations · get_related_words"]
   end
-  cache[("Cache API<br/>normalized entries, audio")]
+  cache[("Cache API<br/>typed answers")]
   ekilex["Ekilex API<br/>ekilex.ee/api"]
-  audio["Sõnaveeb audio<br/>sonaveeb.ee/files/audio"]
 
   client -- "POST /et/mcp" --> router
   router -- "MCP request" --> handler
-  handler -- "tools/call" --> tools
-  handler -- "resources/read" --> views
-  tools -- "getEntry, getForms, search" --> adapter
-  adapter -- "read and write" --> cache
-  adapter -- "GET with ekilex-api-key" --> ekilex
-  client -. "view plays GET /et/audio/{file}" .-> router
-  router -- "fetch on cache miss" --> audio
+  handler -- "tools/call" --> server
+  server -- "tool.call(input)" --> wrap
+  wrap -- "read and write" --> cache
+  wrap -- "on a miss" --> endpoint
+  endpoint -- "GET with ekilex-api-key" --> ekilex
 ```
 
-The Worker holds no state between requests. There are no Durable Objects and no database in v1. The only stored data is the edge cache.
+The Worker holds no state between requests. There are no Durable Objects. The only stored data is the edge cache and the D1 databases of the dictionaries loaded from bulk downloads.
 
 ## A lookup, step by step
 
@@ -69,88 +66,143 @@ sequenceDiagram
   participant E as Ekilex API
 
   C->>W: tools/call lookup_word {query: "majas"}
-  W->>K: get et:lookup:majas
+  W->>W: parse input: {query: "majas", level: "full"}
+  W->>K: match /cache/v2/sonaveeb/lookup_word?query=majas&level=full
   K-->>W: miss
   W->>E: GET /api/form/search/majas
   E-->>W: [{wordId: 199880, wordValue: "maja"}]
   W->>E: GET /api/word/details/199880/eki
   E-->>W: WordDetails, 784 KB (lexemes, meanings, usages, collocations)
-  W->>W: normalize: keep public items, map to Entry
-  W->>K: put et:lookup:majas, et:entry:199880 (7 days)
-  W-->>C: text + structuredContent + _meta.ui (word-card)
-  C->>W: resources/read ui://dict/word-card
-  W-->>C: word-card HTML (static, from the bundle)
+  W->>W: keep what Sõnaveeb shows, map to WordLookup
+  W->>K: put the WordLookup (7 days)
+  W-->>C: Markdown text + structuredContent (WordLookup)
 ```
 
-Form search handles inflected forms and base forms alike. Tested on 2026-12-06: "majas" returns maja, "läksin" returns minema, and "vist" returns both homonyms, so `lookup_word` must expect several word IDs. Words with no paradigm, such as phrases, may not come back from form search. For those, `lookup_word` falls back to `/api/word/search/{word}/eki`. A fixture test covers the fallback; it has not been seen live yet.
+Form search handles inflected forms and base forms alike. Tested on 2026-12-06: "majas" returns maja, "läksin" returns minema, and "vist" returns both homonyms, so every Sõnaveeb tool expects several word IDs. Words with no paradigm, such as phrases, may not come back from form search. For those, the tools fall back to `/api/word/search/{word}/eki`. A fixture test covers the fallback; it has not been seen live yet.
 
 ## Repository layout
 
 One repository, pnpm workspaces, TypeScript throughout.
 
 ```
-packages/core        Entry types (zod), tool definitions, text renderer, attribution
-packages/views       word-card and forms-table views, built to single HTML files (slice 4)
-adapters/sonaveeb    Ekilex client, normalizer, recorded fixtures
-adapters/wikislownik Kaikki.org build to SQL, D1 lookup, normalizer, recorded fixtures
-adapters/cedict      CC-CEDICT build to SQL, D1 lookup, pinyin keys, recorded fixtures
-adapters/lexin       Isof XML build to SQL, D1 lookup, normalizer, recorded fixtures
+packages/core        tool definition, MCP server, card primitives, Entry, attribution, levels
+adapters/sonaveeb    Ekilex client, answer schemas, normalizer, renderer, four tools, fixtures
+adapters/jmdict      JMdict and KANJIDIC2 from D1, normalizer to Entry, fixtures
+adapters/ordbokene   Ordbøkene API client, normalizer to Entry, fixtures
+adapters/wikislownik Kaikki.org build to SQL, D1 lookup, normalizer to Entry, fixtures
+adapters/cedict      CC-CEDICT build to SQL, D1 lookup, pinyin keys, fixtures
+adapters/lexin       Isof XML build to SQL, D1 lookup, normalizer to Entry, fixtures
 adapters/wiktionary  one adapter for the French, German and Spanish Wiktionary editions, same pipeline
 apps/worker          router, landing pages, cache, rate limit, wrangler.jsonc
 docs/                this document, dictionary notes, licensing notes
 ```
 
-`packages/core` knows nothing about Ekilex. `adapters/sonaveeb` knows nothing about MCP. The Worker wires them together. That split is what makes the second dictionary cheap. `no-restricted-imports` overrides in [`.oxlintrc.json`](../.oxlintrc.json) enforce it.
+`packages/core` knows nothing about Ekilex or D1. The adapters know nothing about MCP or the Worker. The Worker wires them together. `no-restricted-imports` overrides in [`.oxlintrc.json`](../.oxlintrc.json) enforce it.
+
+## Answers: what is shared and what each dictionary owns
+
+Decided on 2026-12-06: each dictionary owns the shape of its answers. The first plan had one dictionary-neutral `Entry` and one word card for every dictionary. Each new source showed what that costs: data it publishes either went missing or landed in a field that means something else (see [What the other dictionaries would gain](#what-the-other-dictionaries-would-gain)). A shared shape would pay off if one person compared several dictionaries in one answer. They do not: a person adds the endpoint for the language they are learning and uses that one. So the shape follows the source, and only the pieces that really are the same are shared.
+
+**Shared, in `packages/core`:**
+
+- The MCP server. [`createDictionaryServer`](../packages/core/src/server.ts) registers every tool of an endpoint with its title, description, input and output schemas, and the annotations `readOnlyHint: true` and `openWorldHint: true`.
+- `Attribution` and `renderSource`, the credit line every answer ends with.
+- `Level`: `full` or `learner`, for sources that publish a learner edition.
+- The rule to show only what the source publishes (see [Show only what Sõnaveeb shows](#show-only-what-sõnaveeb-shows)).
+- Caching and rate limits, in `apps/worker`, which wrap any tool without knowing its answer.
+- Card primitives, in [`packages/core/src/card.ts`](../packages/core/src/card.ts). A card is a list of blocks, and `renderCard` turns it into Markdown:
+
+  | Block | Holds | Renders as |
+  |---|---|---|
+  | `headword` | the word, its homonym number, readings and labels | `## maja` |
+  | `sense` | a number, definitions and details: lines, tag lists and examples | `1. definition` with indented detail lines |
+  | `examples` | example sentences, each with an optional translation | `Examples: text (translation) · …` |
+  | `tags` | a label and words, each with its own labels | `Synonyms: hoone (harv), …` |
+  | `forms` | a forms table: columns, and rows of cells; a cell has the form, an optional pronunciation and an optional audio URL | a Markdown table, variants joined with ` ~ ` |
+  | `line` | one sentence | the sentence |
+  | `source` | an `Attribution` | the credit line |
+
+  A dictionary composes these in its own order. It does not have to use them, but text built from them reads the same across dictionaries, and a future view can draw the same blocks.
+
+**Owned by each dictionary, in its adapter:**
+
+- Its typed answer schemas, in zod. Sõnaveeb's are in [`adapters/sonaveeb/src/answers.ts`](../adapters/sonaveeb/src/answers.ts).
+- Its text rendering, built from the card primitives. Sõnaveeb's is in [`render.ts`](../adapters/sonaveeb/src/render.ts).
+- Its tool list: which questions the source can answer, and with what input.
+
+## How a dictionary declares its tools
+
+A dictionary is a `DictionaryEndpoint`: a slug, a name, the language name and a list of tools. Each tool comes from [`defineTool`](../packages/core/src/tool.ts), which takes one typed spec:
+
+| Field | Used by |
+|---|---|
+| `name`, `title`, `description` | the MCP server, the docs page |
+| `input`: a zod object | the MCP server's input schema, the cache key, the docs page (as JSON Schema) |
+| `output`: a zod object | the MCP server's output schema, the cache, which drops an entry that no longer parses |
+| `examples`: arguments and what they show | the docs page, and the tests, which call every example and expect it to find something |
+| `run(input)` | the source lookup, returning the typed answer |
+| `render(answer)` | the Markdown text |
+| `found(answer)` | the cache lifetime: 7 days when found, 1 day when not |
+
+`defineTool` checks the input against `input`, calls `run`, and returns the text, the typed answer as `structuredContent`, and `found`. Everything after that sees only `DictionaryTool`, so the server, the cache and the rate limit treat every tool the same way.
+
+[`toolCatalog(endpoint)`](../packages/core/src/tool.ts) returns the same definitions as plain data for the docs: each tool's name, title, description, input as JSON Schema, and examples. The per-dictionary docs page reads it, so a tool's documentation cannot drift from the tool. The page itself belongs to the website work.
+
+**Dictionaries still on `Entry`.** JMdict, Ordbøkene, Wikisłownik, CC-CEDICT, Lexin and the three Wiktionary editions keep the shared `Entry` for now. [`entryEndpoint(dictionary)`](../packages/core/src/entry-tools.ts) turns any `Dictionary` into an endpoint with `lookup_word`, and `lookup_kanji` where the dictionary has kanji, with the same input, output and text as before. Moving one of them to its own answers is a change to its adapter only.
 
 ## The shared entry format
 
-Tools and views read only this format. The adapter is the only code that sees Ekilex's shapes. The zod schemas in [`packages/core/src/entry.ts`](../packages/core/src/entry.ts) are the definition; the types come from them.
+`Entry` is the answer of `lookup_word` on every dictionary that has not moved to its own answers. The zod schemas in [`packages/core/src/entry.ts`](../packages/core/src/entry.ts) are the definition; the types come from them.
 
 - An `Entry` is one headword and homonym number, with one or more senses and an `Attribution`.
-- A `Sense` carries its number ("1", "1.2"), definitions, part of speech, register labels, CEFR level, examples, synonyms and translations. Definitions are a list because Sõnaveeb keeps a separate learner definition next to the full one.
-- `writings` and `readings` list every spelling, the headword included. JMdict fills them with kanji forms and kana readings, CC-CEDICT with simplified and traditional forms and pinyin; Sõnaveeb leaves them empty. Each has its labels, such as "ateji", and `common`, which the adapter derives from the source's frequency tags. `priority` keeps those tags as published, such as `ichi1` and `nf25`, for clients that rank or filter by frequency.
+- A `Sense` carries its number ("1", "1.2"), definitions, part of speech, register labels, CEFR level, examples, synonyms and translations.
+- `writings` and `readings` list every spelling, the headword included. JMdict fills them with kanji forms and kana readings, CC-CEDICT with simplified and traditional forms and pinyin. Each has its labels, such as "ateji", and `common`, which the adapter derives from the source's frequency tags. `priority` keeps those tags as published, such as `ichi1` and `nf25`.
 - A reading's `readsWritings` is false when it is not a true reading of the kanji, such as a katakana loanword spelling. Its `appliesTo` names the written forms it belongs to, and is missing when it belongs to all of them.
-- A sense's `restrictedTo` limits it to some writings or readings, kept apart because a kanji form and a reading can share their text. `notes` carries the source's remarks on usage. `domains` holds subject labels such as "food, cooking", apart from `register` labels such as "colloquial".
-- `matchedForm` is set when the query was an inflected form: "majas" is the singular inessive of maja.
-- `Attribution` names the dictionary, publisher, dataset and system ("Ekilex"), the license, a link to the word on the source's own site, and the retrieval date, as EKI's citation format asks. `system` is optional for sources read from a file, and `notice` carries wording a licence requires word for word, such as EDRDG's.
-- Collocations are left out of v1. They are 77% of the details payload and would crowd the text answer.
+- A sense's `restrictedTo` limits it to some writings or readings. `notes` carries the source's remarks on usage. `domains` holds subject labels such as "food, cooking", apart from `register` labels such as "colloquial".
+- `matchedForm` is set when the query was an inflected form.
+- `Attribution` names the dictionary, publisher, dataset and system, the license, a link to the word on the source's own site, and the retrieval date. `system` is optional for sources read from a file, and `notice` carries wording a licence requires word for word, such as EDRDG's.
 
-A `FormTable` type for `get_word_forms` arrives with slice 3.
-
-**A kanji is not an `Entry`.** An `Entry` is a word with senses, and every tool, cache key and test assumes that. A kanji has readings by type (on, kun, name), meanings without senses, and facts about the character itself: stroke count, school grade, JLPT level and frequency. Folding that into `Entry` would leave most of its fields empty and give `lookup_word` two kinds of answer. Decided on 2026-12-06: [`packages/core/src/kanji.ts`](../packages/core/src/kanji.ts) defines its own `Kanji` schema, and a `Dictionary` offers kanji through an optional `kanji` lookup. The server lists `lookup_kanji` only on an endpoint whose dictionary has one, so `/et/mcp` and the others keep a single tool.
+**A kanji is not an `Entry`.** A kanji has readings by type (on, kun, name), meanings without senses, and facts about the character itself: stroke count, school grade, JLPT level and frequency. Decided on 2026-12-06: [`packages/core/src/kanji.ts`](../packages/core/src/kanji.ts) defines its own `Kanji` schema, and a `Dictionary` offers kanji through an optional `kanji` lookup. `entryEndpoint` lists `lookup_kanji` only on an endpoint whose dictionary has one. This was the first answer shaped by its source; the per-dictionary design generalises it.
 
 - `onReadings`, `kunReadings` and `nameReadings` keep the source's notation: katakana for on, hiragana for kun with `.` before okurigana and `-` for an affix.
-- `grade` keeps KANJIDIC2's numbers (1 to 6, 8, 9, 10) and the renderer names them, such as "jōyō kanji, taught in secondary school". `oldJlptLevel` is the four-level test used before 2010; no official kanji list exists for N1 to N5, so the field is not mapped to them. `frequencyRank` is the rank by use in newspapers; about 2,500 kanji are ranked, and a tie puts the last at 2,501.
+- `grade` keeps KANJIDIC2's numbers (1 to 6, 8, 9, 10) and the renderer names them. `oldJlptLevel` is the four-level test used before 2010; no official kanji list exists for N1 to N5. `frequencyRank` is the rank by use in newspapers.
 - Each `Kanji` carries its own `Attribution`, linked to that kanji on the source's own site.
-- `lookup_kanji` drops whitespace, variation selectors and other invisible characters, composes a character typed with combining marks, and asks the source once for each distinct character left. It does not put a single character in NFC: NFC maps each CJK compatibility ideograph, such as 神 U+FA19, to its unified form, and KANJIDIC2 lists 75 of them as kanji of their own with their own grades. It shows the answers in the order asked, ignores any character the source returns that was not asked for, and lists the rest as missing. A source can answer in any order.
+- `lookup_kanji` drops whitespace, variation selectors and other invisible characters, composes a character typed with combining marks, and asks the source once for each distinct character left. It does not put a single character in NFC: NFC maps each CJK compatibility ideograph, such as 神 U+FA19, to its unified form, and KANJIDIC2 lists 75 of them as kanji of their own. It shows the answers in the order asked and lists the rest as missing.
 
-The awkward part is the mapping. Ekilex models a word as lexemes, each linked to a meaning, across many datasets. In v1 a `Sense` is one lexeme from dataset `eki`, with its meaning's definitions attached. The JMdict adapter tested whether this format holds for a language with readings, kanji, and no paradigms. It needed one revision, on 2026-12-06: `writings`, `readings`, sense `restrictedTo`, `notes` and `domains`, and a share-alike license. The JMdict adapter maps its fields this way:
+The JMdict adapter maps its fields this way:
 
-- English glosses go in `definitions`, because they are the meaning a reader looks for, not translations of a definition.
+- English glosses go in `definitions`, because they are the meaning a reader looks for.
 - `misc` and `dial` tags go in `register`, `field` tags in `domains`, and `s_inf` in `notes`. Labels come from the file's own DTD.
 - JMdict has no homonym numbers, so `homonym` is the entry's position among the results that share its headword.
 - Cross-references, antonyms and loanword sources are left out of the first version.
 
-## Tools
+### What the other dictionaries would gain
 
-Three read-only tools in v1, and `lookup_kanji` where the dictionary has kanji. Each one has a `title`, `readOnlyHint: true`, and `openWorldHint: true`, which the Claude directory review checks.
+`Entry` loses four kinds of data. Each dictionary can recover them by moving to its own answers, one adapter at a time.
 
-| Tool | Input | Returns | View |
+| Loss | Where it shows | What a dictionary's own answer would hold |
+|---|---|---|
+| Grammar features sit in `partOfSpeech` | Ordbøkene adds noun gender ("masculine or feminine"); Wikisłownik and the Wiktionary editions add every entry tag, such as gender, aspect or "Anglicism" | Part of speech apart from gender, aspect and the other features, each with its own field |
+| Topic and untranslated labels land in `register`, while `domains` stays empty | Wikisłownik and the Wiktionary editions put every `tags` and `raw_tags` value in `register`, so subject labels such as "Curling", "Félinologie", "Derecho" and Polish "środ." sit next to "colloquial"; Lexin and Ordbøkene leave `domains` empty | Registers, subject areas and usage notes as separate lists, with the source's own label text |
+| Structured data flattened into `notes` | Lexin's pronunciation, inflected forms, compounds, constructions and set expressions; Ordbøkene's compound lists; CC-CEDICT's measure words | Lexin: pronunciation on the headword, a forms table, compounds and idioms as lists or a `get_related_words` tool. CC-CEDICT: measure words as a list on the sense. Ordbøkene: compounds as a list, and the set phrases (sub-articles) it now leaves out |
+| No field for forms, pronunciation or audio | Lexin, Ordbøkene, Wikisłownik and the Wiktionary editions publish inflected forms, used today only to find the word; Lexin and the Wiktionary editions publish pronunciation; Lexin and Sõnaveeb have audio | A `get_word_forms` tool built on the `forms` block, a pronunciation on the headword block, and audio in a form cell once the license allows it |
+
+## Sõnaveeb's tools
+
+Sõnaveeb is the first dictionary on its own answers. It offers four read-only tools, each defined in [`adapters/sonaveeb/src/index.ts`](../adapters/sonaveeb/src/index.ts). Every tool takes any form of a word and finds the base word by form search.
+
+| Tool | Input | Returns | Ekilex calls |
 |---|---|---|---|
-| `lookup_word` | `query`: any form of a word. Optional `level: "learner"`. | All matching entries with senses, examples, translations, and the matched form ("majas" is maja, singular inessive). | word card |
-| `get_word_forms` | `entryId` from `lookup_word`, or `word` | The full paradigm with Estonian and English case labels, and audio where EKI has it. | forms table |
-| `search_words` | `pattern` with `*` and `?` | Up to 50 headwords with IDs. For "words starting with", rhymes, and spelling checks. | none |
-| `lookup_kanji` | `characters`: one or more kanji, up to 20 characters | Each distinct kanji with its readings, meanings, stroke count, grade, old JLPT level and frequency rank, and the characters the source has no entry for. Only on dictionaries that describe kanji. | none |
+| `lookup_word` | `query`, `level` (`full` or `learner`) | For each word: the matched form ("majas" is the singular inessive of maja), a note on its forms, and numbered senses with definitions, part of speech, registers, CEFR level, government ("kuhu?"), grammar notes, where-to forms ("majja"), examples, synonyms with their registers, translations by language, and the number of collocations and related words, which point to the other tools | form search, word details |
+| `get_word_forms` | `query` | Each paradigm: inflection type, main forms, and every form with its morphological code, English and Estonian label, and EKI's stress and stem marks ("m`ajja") | form search, word search, paradigm details |
+| `get_collocations` | `query` | For each sense: collocations grouped by the neighbouring word's part of speech and relation ("with an adjective": uus maja), with examples | form search, word details |
+| `get_related_words` | `query`, `level` | Set expressions, compounds that start or end with the word, derived words, similar words and possible equivalents in other languages, in Sõnaveeb's order | form search, word details |
 
-Every result has three parts:
+Collocations and related words have their own tools because they are long: maja has 58 collocations in its first sense and over 200 related words. `lookup_word` gives their counts, so the model knows to ask.
 
-1. `content`: complete Markdown text, ending with the attribution line. This is what the model reads and what text-only clients show.
-2. `structuredContent`: the `Entry` or `FormTable`, for the view.
-3. `_meta.ui.resourceUri`: the view to render, when there is one.
+Not served yet: etymology, the lexemes' constructs and secondary collocations, the morphological comment at learner level, and a wildcard `search_words`. `find_estonian_word`, which would take an English or Russian word and return Estonian headwords through `/api/meaning/search`, is still a candidate.
 
-Tool descriptions say when to call the tool, in the model's terms: "Use when the user asks what an Estonian word means, or gives an inflected form and wants the base word." Keep them short. The model reads every description on every turn.
-
-Next candidate after v1: `find_estonian_word`, which takes an English or Russian word and returns Estonian headwords through `/api/meaning/search`. It helps learners writing in Estonian. It waits until the first three tools prove out.
+**Audio.** Paradigm forms carry an `audioFile`. It is not served until EKI confirms the recordings' license. When it is, the form's `audio` URL goes in the `FormCell.audio` of the forms table, served through a Worker proxy (see [Views](#views)).
 
 ## Show only what Sõnaveeb shows
 
@@ -161,26 +213,39 @@ Next candidate after v1: `find_estonian_word`, which takes an English or Russian
 - `createdBy` and `modifiedBy`, which are EKI staff names.
 - Datasets other than `eki`, including term bases with their own authors' copyright.
 
-The rule: keep an item only when `public` is true and `wwUnif` is true. In learner mode, require `wwLite` instead. Apply the rule to each item separately, not only to the lexeme. In "maja", sense 1 has `wwLite: true` but most of its example sentences do not, so learner mode shows the sense with fewer examples. Translations carry `lexemePublic` instead, and some are false.
+The rule, checked on each item separately: keep an item when `public` is true and `wwUnif` is true; at the learner level, require `wwLite` instead. In "maja", sense 1 has `wwLite: true` but most of its example sentences do not, so the learner level shows the sense with fewer examples. Translations carry `lexemePublic` instead, and some are false.
+
+Some items carry the flags differently. Each case below was checked against Sõnaveeb's own pages for maja and minema on 2026-12-06:
+
+| Item | Rule | Why |
+|---|---|---|
+| Lexemes, definitions, examples | `public` and `wwUnif`, or `wwLite` for learners | The rule as stated |
+| Translations | `lexemePublic` | Translations carry no `public` flag |
+| Government, grammar notes, where-to forms, related words | `wwUnif`, or `wwLite` for learners, without `public` | Ekilex sends `public: false` on every one of them, and Sõnaveeb shows them all. Requiring `public` would drop "kuhu?" from minema and every compound of maja |
+| Synonyms | `lexemePublic`; at the full level, also Estonian words of type `MEANING_REL` | Ekilex sends `lexemePublic: false` on every `MEANING_REL` word in maja and minema, and Sõnaveeb's full view shows them all. The learner view shows a shorter list that the API data does not reproduce, so the learner level keeps only `lexemePublic` words, which in those two words means none |
+| Collocations | All, from lexemes shown at the full level | Collocations carry no flags. They come from a separate dataset, "Eesti keele naabersõnade sõnastik 2019", which Sõnaveeb shows in full. The learner view shows none, so `get_collocations` has no level |
+| Word forms | The main paradigm, without secondary paradigms or forms marked `??`, and only for a word that word search in dataset `eki` returns with `wordPublic: true` | Sõnaveeb shows the same table. A word found by form search but missing from `eki` or unpublished there has no Sõnaveeb page. The word-level `public` field is false even for maja, so it is not used |
 
 What the real responses showed (2026-12-06, "maja", dataset `eki`):
 
 - Six senses (1, 1.1 to 1.4, and 2). All are public and `wwUnif`. Senses 1 and 1.2 are also `wwLite`, and sense 1 has proficiency level `A1`.
-- Translations are in `synonymLangGroups`, not `meaningWords`: Russian, English, French, and Ukrainian. "maja" gives "house" and "building" in English.
-- `valuePrese` holds markup such as `<eki-stress>о</eki-stress>` for stress marks. Text output uses `value`. Views may use `valuePrese` after sanitising it.
-- Paradigm forms carry `displayForm` with Ekilex's own stress and stem marks ("maja[s", "m`ajja"). The forms table uses `value` and keeps `displayForm` for a later pronunciation hint.
+- Translations are in `synonymLangGroups`, not `meaningWords`: Russian, English, French, and Ukrainian.
+- `valuePrese` holds markup such as `<eki-stress>о</eki-stress>` for stress marks. Text output uses `value`.
+- Paradigm forms carry `displayForm` with Ekilex's own stress and stem marks ("maja[s", "m`ajja"). `get_word_forms` returns it as the form's `pronunciation` and shows it in the text when it has a stress mark.
 - No `forums` entries came back for "maja", but the field exists on words and meanings, so the normalizer still drops it.
 
-Tests for this rule use recorded responses that contain non-public items, so a regression fails the build.
+Known differences from Sõnaveeb: the learner view renumbers senses (maja's 1.2 shows as 1.1) and the tools keep Ekilex's numbers; the learner view's synonyms are mostly not shown.
+
+Tests for these rules use recorded responses that contain non-public items, so a regression fails the build.
 
 ## Caching and load on EKI
 
-The Worker caches normalized entries, not raw Ekilex responses. Normalized entries are a fraction of the size, so a cache hit costs little CPU. [`apps/worker/src/cache.ts`](../apps/worker/src/cache.ts) wraps any `Dictionary`, so every adapter gets the cache without knowing about it.
+The Worker caches each tool's typed answer, not raw Ekilex responses. Answers are a fraction of the size, so a cache hit costs little CPU. [`apps/worker/src/cache.ts`](../apps/worker/src/cache.ts) wraps every tool of an endpoint, so every dictionary gets the cache without knowing about it.
 
 - **Where:** the Workers Cache API. It is free and has no write limit. It is per data center, so the first request in each region misses. It does nothing on `workers.dev` hosts, so caching needs the custom domain. KV is the fallback if the hit rate is poor, but its free tier allows only 1,000 writes a day.
-- **Keys:** one per lookup: a cache version, the dictionary slug, the level, and the query, under the Worker's own host. The query is trimmed and put in Unicode NFC before both the key and the source lookup, so a decomposed "jää" from a macOS client is the same lookup. Case is kept, because a capitalised word can be a different headword. Raise `CACHE_VERSION` when `Entry` or the publication filter changes, so no stale entry outlives the deploy. A cached answer that no longer parses as `Entry` counts as a miss.
-- **Lifetime:** 7 days for a lookup that found entries, 1 day for one that found none. EKI edits continuously, but a week-old definition is fine for this use, and `retrievedAt` shows the date. A lookup that fails with `DictionaryUnavailable` is not cached.
-- **Rate limits:** the Workers rate-limiting binding `LOOKUP_LIMITER` caps each client IP at 60 lookups a minute, counted per Cloudflare location. Cache hits count too. Past the limit the tool answers with an error that tells the model to wait a minute. A global cap on Ekilex calls waits for EKI's answer about acceptable load.
+- **Keys:** `/cache/<version>/<slug>/<tool>?<input>` under the Worker's own host, built from the input after its schema has parsed it, defaults included. `WordQuery` trims the query and puts it in Unicode NFC, so a decomposed "jää" from a macOS client is the same lookup. Case is kept, because a capitalised word can be a different headword. Raise `CACHE_VERSION` when an answer schema or a publication rule changes, so no stale answer outlives the deploy. A cached answer that no longer parses as the tool's output counts as a miss.
+- **Lifetime:** 7 days for an answer that found something, 1 day for one that found nothing; the tool's `found` decides. EKI edits continuously, but a week-old definition is fine for this use, and `retrievedAt` shows the date. A call that fails with `DictionaryUnavailable` is not cached.
+- **Rate limits:** the Workers rate-limiting binding `LOOKUP_LIMITER` caps each client IP at 60 tool calls a minute across all tools, counted per Cloudflare location. Cache hits count too. Past the limit the tool answers with an error that tells the model to wait a minute. A global cap on Ekilex calls waits for EKI's answer about acceptable load.
 - **Identification:** every Ekilex request should send a `User-Agent` with the project name and a contact URL, so EKI can tell the traffic apart and reach the maintainers. Not built yet.
 
 ## Wikisłownik: a bulk download served from D1
@@ -228,7 +293,7 @@ The French (Wiktionnaire), German and Spanish (Wikcionario) editions of Wiktiona
 
 ## CPU budget on Workers
 
-**Plan on Workers Paid ($5 a month).** Word details for "maja" are 784 KB, even limited to dataset `eki`. Collocations make up 77% of that, and the API has no way to leave them out. Ekilex answers in about 0.25 s, which costs no CPU, but parsing 784 KB of JSON in a Worker will likely pass the free plan's 10 ms limit on every cache miss. The Paid plan allows 30 seconds. Measured on 2026-12-06 with `wrangler tail`: an uncached lookup takes 21 ms of CPU for "majas" and 22 ms for "läksin". A cache hit skips the parse. Keep `get_word_forms` on the small `/api/paradigm/details` endpoint (10 KB for "maja").
+**Plan on Workers Paid ($5 a month).** Word details for "maja" are 784 KB, even limited to dataset `eki`. Collocations make up 77% of that, and the API has no way to leave them out. Ekilex answers in about 0.25 s, which costs no CPU, but parsing 784 KB of JSON in a Worker will likely pass the free plan's 10 ms limit on every cache miss. The Paid plan allows 30 seconds. Measured on 2026-12-06 with `wrangler tail`: an uncached lookup takes 21 ms of CPU for "majas" and 22 ms for "läksin". A cache hit skips the parse. `get_word_forms` uses the small `/api/paradigm/details` endpoint (10 KB for "maja"). `lookup_word`, `get_collocations` and `get_related_words` each parse the full word details, which are 2.4 MB for "minema"; measure their CPU with `wrangler tail` after the deploy.
 
 ## JMdict: a bulk download served from D1
 
@@ -288,23 +353,13 @@ CC-CEDICT has no API. MDBG publishes the whole dictionary as one text file, one 
 
 ## Views
 
-Two views in v1, both in `packages/views`, both generic across dictionaries:
+Not built. The earlier plan was two generic views, a word card and a forms table, drawn from `Entry` for every dictionary. That plan is replaced: a view draws card blocks, not an answer type. A dictionary's renderer already builds its card from the primitives in [`card.ts`](../packages/core/src/card.ts), so a future view can take the same blocks as `structuredContent` beside the answer and draw a headword, numbered senses, tag lists, examples, a forms table and the credit line for any dictionary, without knowing its answer schema.
 
-- `ui://dict/word-card`: headword, part of speech, numbered senses with examples, translations, a "Forms" button, and the attribution footer.
-- `ui://dict/forms-table`: the paradigm as an accessible table, each form with a play button when audio exists.
+When views are built:
 
-Each view is plain TypeScript and CSS with no framework, built with Vite and `vite-plugin-singlefile` into one HTML file. The Worker bundle includes the files as strings, and `registerAppResource` from `@modelcontextprotocol/ext-apps` serves them. A small bundle matters because the host loads the view on every render. If the views grow, revisit Preact.
-
-The views get their data from the tool result. They make no requests of their own, with two exceptions:
-
-1. Audio plays from the Worker at `/et/audio/{audioFile}`. The view declares the Worker's own host in `_meta.ui.csp`.
-2. The "Forms" button calls `get_word_forms` on this server through the MCP Apps bridge.
-
-The Worker proxies audio instead of linking to EKI directly. Sõnaveeb serves each recording at `https://sonaveeb.ee/files/audio/{audioFile}`, for example `h_10753.mp3` for "maja". The response is MP3 data but has the header `Content-Type: application/json`, which an `<audio>` element may refuse. The proxy sets `audio/mpeg`, caches each file for 30 days, and keeps EKI's server out of the view's allowlist.
-
-A "Save as flashcard" button is a candidate for v2. The view would send a message to the chat, and the model would call whatever flashcard connector the person has, such as Lymi. The dictionary server itself never talks to Lymi.
-
-Views follow the host's theme and styles, which MCP Apps passes to each view, and support light and dark. Check the exact fields in the ext-apps 2.x docs when building slice 4.
+- Each view is plain TypeScript and CSS with no framework, built into one HTML file, and served with `registerAppResource` from `@modelcontextprotocol/ext-apps`. The text answer stays complete on its own for text-only clients.
+- Audio, once EKI confirms its license, plays from the Worker at `/et/audio/{audioFile}`, the URL in `FormCell.audio`. Sõnaveeb serves each recording at `https://sonaveeb.ee/files/audio/{audioFile}`, for example `h_10753.mp3` for "maja", with the header `Content-Type: application/json`, which an `<audio>` element may refuse. The proxy sets `audio/mpeg`, caches each file for 30 days, and keeps EKI's server out of the view's allowlist.
+- A "Save as flashcard" button is a candidate. The view would send a message to the chat, and the model would call whatever flashcard connector the person has, such as Lymi. The dictionary server itself never talks to Lymi.
 
 ## Hosting
 
@@ -324,10 +379,10 @@ The Worker is separate from Lymi's app: separate deploy, separate secrets, no sh
 
 ## Testing
 
-- **Normalizer.** Real Ekilex responses, recorded with `pnpm fixtures:record` and committed, with behaviour tests of the resulting `Entry`. The fixture set covers a homonym ("tee"), an inflected form ("majas"), a verb ("minema"), a word with non-public items, and a learner-level word. The fixtures are CC BY 4.0 data, so their folder carries the attribution.
-- **Ekilex contract.** `pnpm test:contract` calls the live API for maja, läksin and vist. CI runs it weekly and fails when a field the normalizer depends on disappears.
-- **MCP.** An in-process MCP client calls each tool and checks `content`, `structuredContent`, and `_meta.ui`. Run MCP Inspector by hand before each release.
-- **Views.** Check each view in Claude on the web, in ChatGPT, and as text in Claude Code before each release.
+- **Adapters.** Real source responses, recorded with `pnpm fixtures:record` and committed, with behaviour tests through each tool's `call` (Sõnaveeb) or `Dictionary.lookup` (dictionaries on `Entry`). Every example in a tool definition is called and must find something. The Sõnaveeb fixtures cover a homonym ("tee"), an inflected form ("majas"), a verb with government and a conjugation ("minema", "läksin"), non-public items, a learner-level word, and a word with no paradigm. The fixtures are CC BY 4.0 data, so their folder carries the attribution.
+- **Ekilex contract.** `pnpm test:contract` calls the live API through all four tools for maja, läksin and vist. CI runs it weekly and fails when a field the normalizer depends on disappears.
+- **MCP.** An in-process MCP client lists each endpoint's tools and calls them through the Worker, checking `content`, `structuredContent` and the cache keys. Run MCP Inspector by hand before each release.
+- **Core.** [`tools.test.ts`](../packages/core/test/tools.test.ts) checks `defineTool`, `toolCatalog` and `renderCard` with a small endpoint of its own.
 
 ## Delivery slices
 
@@ -337,9 +392,9 @@ Each slice ends with something a person can use and a way to see that it works.
 |---|---|---|
 | 1 | `lookup_word` in text only, local, against fixtures and the live API | MCP Inspector shows "majas" resolving to maja, with senses and the attribution line. CPU time on a cache miss is measured. |
 | 2 | Deploy to `https://dict.lymi.app/et/mcp` | Added as a custom connector in Claude, it answers "what does *majas* mean?" on desktop and phone. |
-| 3 | `get_word_forms` and `search_words` in text | Claude produces a correct paradigm for "minema" without guessing. |
-| 4 | Word card view | Renders in Claude and ChatGPT. Claude Code still gets the full text. |
-| 5 | Forms table with audio | Audio plays inside the view in Claude. |
+| 3 | Per-dictionary answers; Sõnaveeb's `get_word_forms`, `get_collocations` and `get_related_words` | `pnpm try läksin --tool get_word_forms` gives minema's conjugation with EKI's stress marks. |
+| 4 | Views that draw card blocks | Render in Claude and ChatGPT. Claude Code still gets the full text. |
+| 5 | Forms table with audio, after EKI confirms the audio license | Audio plays inside the view in Claude. |
 | 6 | Landing pages, README, registry listings (official MCP registry, Smithery, Glama) | Searching "Sõnaveeb MCP" in those registries finds it. |
 | 7 | JMdict adapter at `/ja/mcp`, served from D1 | `pnpm try 食べる` returns 食べる with readings, senses and the EDRDG credit line. |
 | 8 | KANJIDIC2 at `/ja/mcp` as `lookup_kanji`, from the same D1 database | `pnpm try --kanji 日` returns its readings, meanings, grade and the KANJIDIC2 credit line. |
@@ -350,7 +405,7 @@ Email EKI between slices 2 and 6, before sharing the URL publicly.
 
 1. **Audio license.** The recordings are at `sonaveeb.ee/files/audio/{audioFile}`. Whether they fall under the same CC BY 4.0 as the text is not stated. Ask EKI.
 2. **EKI's view on a shared key and load.** Neither the Sõnaveeb terms nor the Ekilex terms of use (last changed 2022-05-09) mention API limits or shared keys. Ask before the public launch.
-3. **`wwUnif` and `wwLite` meaning.** The flags behave as expected on "maja". Compare a few learner words with the learner Sõnaveeb before launch.
+3. **`wwUnif` and `wwLite` meaning.** The flags behave as expected on "maja" and "minema", with the exceptions in [Show only what Sõnaveeb shows](#show-only-what-sõnaveeb-shows). Learner synonyms and learner sense numbers still differ from the learner Sõnaveeb. Ask EKI how the learner view picks its synonyms.
 
 Resolved on 2026-12-06 with real API calls: the repository name is `open-dictionaries-mcp`, the dataset code is `eki` ("EKI ühendsõnastik 2026", one of 181 datasets), form search resolves inflected forms, the CPU budget calls for Workers Paid, and the host is `dict.lymi.app`.
 

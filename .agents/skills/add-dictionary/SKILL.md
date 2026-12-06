@@ -28,15 +28,17 @@ Save real responses, unchanged, in `adapters/<slug>/fixtures`, with a README tha
 
 ## 3. Write the adapter
 
-Copy the layout of `adapters/sonaveeb`:
+The dictionary owns its answers: list what the source's own site shows for a word and give each kind of question its own tool. Copy the layout of `adapters/sonaveeb`:
 
 - `src/schemas.ts` parses only the fields you use, and accepts `null` and missing arrays.
-- `src/normalize.ts` maps a response to an `Entry` and drops everything the source's own site does not show.
-- `src/index.ts` exports `create<Name>({ fetch, now, ...secrets })`, which returns a `Dictionary`.
+- `src/answers.ts` holds the zod schema of each tool's answer, shaped after the source.
+- `src/normalize.ts` maps a response to those answers and drops everything the source's own site does not show.
+- `src/render.ts` turns each answer into Markdown with `renderCard` and the card blocks from core.
+- `src/index.ts` exports `create<Name>({ fetch, now, ...secrets })`, which returns a `DictionaryEndpoint` whose tools come from `defineTool`, each with examples that find something.
 
-Every `Entry` carries an `Attribution` with a link to the word on the source's own site. Test through `Dictionary.lookup` against the fixtures: senses in the source's order, unpublished content left out, the matched form, the attribution, `[]` for a miss, and `DictionaryUnavailable` for an error status. Add a contract test that skips without the key.
+Every answer carries an `Attribution` with a link to the word on the source's own site. Test through each tool's `call` against the fixtures: senses in the source's order, unpublished content left out, the matched form, the attribution, an empty answer for a miss, and `DictionaryUnavailable` for an error status. Add a contract test that skips without the key.
 
-When `Entry` cannot hold what the source has, such as readings for kanji, change [packages/core/src/entry.ts](../../../packages/core/src/entry.ts) in its own pull request first, and update the entry section of [docs/architecture.md](../../../docs/architecture.md).
+[docs/architecture.md](../../../docs/architecture.md#answers-what-is-shared-and-what-each-dictionary-owns) says what core shares. A new card block belongs in core only when a second dictionary needs it.
 
 ## 4. Serve it
 
@@ -46,4 +48,4 @@ When `Entry` cannot hold what the source has, such as readings for kanji, change
 
 ## 5. Prove it
 
-Run `pnpm verify` and `pnpm test:contract`. Start the Worker with `pnpm dev` and run `pnpm try` on a headword, an inflected form and a miss. Paste those calls into the pull request's Tool output section, and fill its Source data section from step 1.
+Run `pnpm verify` and `pnpm test:contract`. Start the Worker with `pnpm dev` and run `pnpm try` on a headword, an inflected form and a miss, and `pnpm try <word> --tool <name>` for each other tool. Paste those calls into the pull request's Tool output section, and fill its Source data section from step 1.
