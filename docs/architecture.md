@@ -155,17 +155,17 @@ Tests for this rule use recorded responses that contain non-public items, so a r
 
 ## Caching and load on EKI
 
-The Worker caches normalized entries, not raw Ekilex responses. Normalized entries are a fraction of the size, so a cache hit costs little CPU.
+The Worker caches normalized entries, not raw Ekilex responses. Normalized entries are a fraction of the size, so a cache hit costs little CPU. [`apps/worker/src/cache.ts`](../apps/worker/src/cache.ts) wraps any `Dictionary`, so every adapter gets the cache without knowing about it.
 
-- **Where:** the Workers Cache API. It is free and has no write limit. It is per data center, so the first request in each region misses. KV is the fallback if the hit rate is poor, but its free tier allows only 1,000 writes a day.
-- **Keys:** `et:lookup:<normalized query>` and `et:entry:<wordId>`, plus `et:forms:<wordId>`.
-- **Lifetime:** 7 days. EKI edits continuously, but a week-old definition is fine for this use, and `retrievedAt` shows the date.
-- **Rate limits:** the Workers rate-limiting binding caps each IP at 60 tool calls a minute. A global cap on Ekilex calls waits for EKI's answer about acceptable load.
-- **Identification:** every Ekilex request sends a `User-Agent` with the project name and a contact URL, so EKI can tell the traffic apart and reach the maintainers.
+- **Where:** the Workers Cache API. It is free and has no write limit. It is per data center, so the first request in each region misses. It does nothing on `workers.dev` hosts, so caching needs the custom domain. KV is the fallback if the hit rate is poor, but its free tier allows only 1,000 writes a day.
+- **Keys:** one per lookup: the dictionary slug, the level, and the query trimmed and in Unicode NFC, under the Worker's own host. Case is kept, because a capitalised word can be a different headword.
+- **Lifetime:** 7 days for a lookup that found entries, 1 day for one that found none. EKI edits continuously, but a week-old definition is fine for this use, and `retrievedAt` shows the date. A lookup that fails with `DictionaryUnavailable` is not cached.
+- **Rate limits:** the Workers rate-limiting binding `LOOKUP_LIMITER` caps each client IP at 60 lookups a minute, counted per Cloudflare location. Cache hits count too. Past the limit the tool answers with an error that tells the model to wait a minute. A global cap on Ekilex calls waits for EKI's answer about acceptable load.
+- **Identification:** every Ekilex request should send a `User-Agent` with the project name and a contact URL, so EKI can tell the traffic apart and reach the maintainers. Not built yet.
 
 ## CPU budget on Workers
 
-**Plan on Workers Paid ($5 a month).** Word details for "maja" are 784 KB, even limited to dataset `eki`. Collocations make up 77% of that, and the API has no way to leave them out. Ekilex answers in about 0.25 s, which costs no CPU, but parsing 784 KB of JSON in a Worker will likely pass the free plan's 10 ms limit on every cache miss. The Paid plan allows 30 seconds. Measure the real parse time in slice 1 to confirm, and keep `get_word_forms` on the small `/api/paradigm/details` endpoint (10 KB for "maja").
+**Plan on Workers Paid ($5 a month).** Word details for "maja" are 784 KB, even limited to dataset `eki`. Collocations make up 77% of that, and the API has no way to leave them out. Ekilex answers in about 0.25 s, which costs no CPU, but parsing 784 KB of JSON in a Worker will likely pass the free plan's 10 ms limit on every cache miss. The Paid plan allows 30 seconds. Measured on 2026-12-06 with `wrangler tail`: an uncached lookup takes 21 ms of CPU for "majas" and 22 ms for "läksin". A cache hit skips the parse. Keep `get_word_forms` on the small `/api/paradigm/details` endpoint (10 KB for "maja").
 
 ## Views
 
