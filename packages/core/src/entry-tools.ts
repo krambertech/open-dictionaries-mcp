@@ -9,7 +9,7 @@ export const MAX_KANJI_QUERY = 20;
 
 export const WordQuery = z.string().trim().normalize("NFC").min(1).max(100);
 
-const NOT_A_CHARACTER = /[\s\p{Cf}᠋-᠍︀-️\u{E0100}-\u{E01EF}]/u;
+const NOT_A_CHARACTER = /[\s\p{Cf}\u180B-\u180D\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/u;
 
 const CHARACTER_WITH_MARKS = /\P{M}\p{M}*|\p{M}+/gu;
 
