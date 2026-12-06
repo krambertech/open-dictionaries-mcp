@@ -11,11 +11,13 @@ import bmHuse from "../../../adapters/ordbokene/fixtures/bm/article_24650_huse.j
 import bmSearchHuset from "../../../adapters/ordbokene/fixtures/bm/search_huset.json" with { type: "json" };
 import nnSearchMiss from "../../../adapters/ordbokene/fixtures/nn/search_xyzzyq.json" with { type: "json" };
 import formMajas from "../../../adapters/sonaveeb/fixtures/form_majas.json" with { type: "json" };
+import { fixtureQuery as lexinFixtureQuery } from "../../../adapters/lexin/test/fixtures.ts";
 import { fixtureQuery } from "../../../adapters/wikislownik/test/fixtures.ts";
 import {
   BOKMAL_ROUTE,
   handle,
   JMDICT_ROUTE,
+  LEXIN_ROUTE,
   NYNORSK_ROUTE,
   SONAVEEB_ROUTE,
   WIKISLOWNIK_ROUTE,
@@ -89,6 +91,7 @@ class CountingLimiter implements LookupLimiter {
 }
 
 const wikislownik = d1Over(await fixtureQuery());
+const lexin = d1Over(lexinFixtureQuery());
 
 let ekilexRequests: string[];
 let cache: MemoryCache;
@@ -127,6 +130,7 @@ function worker(input: string | URL | Request, init?: RequestInit, clientAddress
   const env = {
     EKILEX_API_KEY: "test-key",
     JMDICT: jmdict,
+    LEXIN: lexin,
     LOOKUP_LIMITER: limiter,
     WIKISLOWNIK: wikislownik,
   };
@@ -173,6 +177,7 @@ describe("worker", () => {
       NYNORSK_ROUTE,
       JMDICT_ROUTE,
       WIKISLOWNIK_ROUTE,
+      LEXIN_ROUTE,
     ]) {
       expect(text).toContain(`${ORIGIN}${route}`);
     }
@@ -260,6 +265,36 @@ describe("Wikisłownik", () => {
     const text = textOf(await lookupAt(WIKISLOWNIK_ROUTE, "xyzzy"));
 
     expect(text).toBe('Wikisłownik has no Polish entry for "xyzzy".');
+  });
+});
+
+describe("Lexin", () => {
+  test("serves the Swedish MCP server at /sv/mcp", async () => {
+    const client = new Client({ name: "test-client", version: "0.0.0" });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(`${ORIGIN}${LEXIN_ROUTE}`), { fetch: worker }),
+    );
+    const { tools } = await client.listTools();
+    await client.close();
+
+    expect(tools.map((tool) => tool.name)).toEqual(["lookup_word"]);
+    expect(tools[0]?.description).toContain("Swedish");
+  });
+
+  test("answers an inflected form with its headword and the Lexin credit", async () => {
+    const text = textOf(await lookupAt(LEXIN_ROUTE, "sprang"));
+
+    expect(text).toContain('"sprang" is past tense of springer.');
+    expect(text).toContain("förflyttar sig genom att röra benen snabbt, löper");
+    expect(text).toContain(
+      "Source: Lexin: Svenska ord, 4th version, file of 2026-10-01, Institutet för språk och folkminnen (Isof), via Lexin. CC BY 4.0. https://lexin.nada.kth.se/lexin/#searchinfo=both,swe_swe,springer;",
+    );
+  });
+
+  test("says when Lexin has no Swedish entry", async () => {
+    expect(textOf(await lookupAt(LEXIN_ROUTE, "xyzzy"))).toBe(
+      'Lexin has no Swedish entry for "xyzzy".',
+    );
   });
 });
 

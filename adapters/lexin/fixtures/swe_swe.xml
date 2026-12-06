@@ -1,0 +1,1223 @@
+<Dictionary xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="lexinAA.xsd">
+  <Article ArticleID="8009336" Sortkey="abbot">
+    <Lemma ID="8009336" LemmaID="8" Rank="15267" Type="subst." Value="abbot" Variant="" VariantID="">
+      <Phonetic File="v2/100084_1.mp3">ạb:åt:<Alternate File="v2/100084_2.mp3" Spec="eller">²ạb:åt:</Alternate>
+      </Phonetic>
+      <Inflection Form="best.f.sing.">abboten</Inflection>
+      <Inflection Form="obest.f.pl.">abbotar</Inflection>
+      <Inflection Form="best.f.pl.">abbotarna</Inflection>
+      <Index Value="abbot" />
+      <Index Value="abboten" />
+      <Index Value="abbotar" />
+      <Index Value="abbotarna" />
+      <Index Value="abbots" />
+      <Index Value="abbotens" />
+      <Index Value="abbotars" />
+      <Index Value="abbotarnas" />
+      <Lexeme ID="10" Lexemeno="∙" VariantID="">
+        <Definition ID="9011009">man som leder ett munkkloster</Definition>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1000087" Sortkey="abdikerar">
+    <Lemma ID="1000087" LemmaID="13" Rank="12171" Type="verb" Value="abdikerar" Variant="" VariantID="18">
+      <Phonetic File="abdikerar.mp3">abdikẹ:rar</Phonetic>
+      <Inflection Form="infinitiv" Spec="att">abdikera</Inflection>
+      <Inflection Form="imperfekt">abdikerade</Inflection>
+      <Inflection Form="supinum" Spec="har">abdikerat</Inflection>
+      <Inflection Form="perf.part." Spec="är">abdikerad</Inflection>
+      <Inflection Form="imperativ" Spec="!">abdikera</Inflection>
+      <Index Value="abdikerar" />
+      <Index Value="abdikera" />
+      <Index Value="abdikerade" />
+      <Index Value="abdikerat" />
+      <Index Value="abdikerad" />
+      <Index Value="abdikeras" />
+      <Index Value="abdikerades" />
+      <Index Value="abdikerats" />
+      <Index Value="abdikerads" />
+      <Lexeme ID="15" Lexemeno="∙" VariantID="18">
+        <Definition ID="9011014">avgår (om regent)</Definition>
+        <Example ID="8009349" OldID="">drottning Kristina abdikerade 1654 och efterträddes av Karl X Gustav</Example>
+        <Graminfo ID="1000094-1" Order="1">ngn abdikerar</Graminfo>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1000185" Sortkey="absolut">
+    <Lemma ID="1000185" LemmaID="26" Rank="1058" Type="adj." Value="absolut" Variant="1" VariantID="29">
+      <Phonetic File="v2/100234_1.mp3">absolụ:t</Phonetic>
+      <Inflection Form="tform">absolut</Inflection>
+      <Inflection Form="aform">absoluta</Inflection>
+      <Index Value="absolut" />
+      <Index Value="absoluta" />
+      <Index Value="absolute" />
+      <Index Value="absolutare" />
+      <Index Value="absolutast" />
+      <Index Value="absolutaste" />
+      <Lexeme ID="28" Lexemeno="∙" VariantID="29">
+        <Definition ID="9011027">fullständig, fullkomlig</Definition>
+        <Reference Lexemeno="1" Type="antonym" Value="relativ" />
+        <Example ID="8030904" OldID="">den absoluta nollpunkten motsvarar –273 grader C</Example>
+        <Idiom DoubleID="2060001" ID="1000192" OldID="">absolut gehör
+          <Definition DoubleID="2030609" ID="6004669">förmåga att ange höjden av enstaka ton</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060002" ID="2004413" OldID="13">absolut majoritet
+          <Definition DoubleID="2031169" ID="2004412">mer än hälften av rösterna (t.ex. vid val)</Definition>
+        </Idiom>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1000194" Sortkey="absolut">
+    <Lemma ID="1000194" LemmaID="27" Rank="1212" Type="adv." Value="absolut" Variant="2" VariantID="30">
+      <Phonetic File="v2/100236_1.mp3">absolụ:t</Phonetic>
+      <Lexeme ID="29" Lexemeno="∙" VariantID="30">
+        <Definition ID="9011028">fullständigt, helt; ovillkorligt</Definition>
+        <Example ID="1000201" OldID="">Du måste absolut komma!</Example>
+        <Example ID="1000200" OldID="">räntesänkningen var absolut nödvändig</Example>
+        <Example ID="8025719" OldID="">hon är absolut den bästa i Sverige</Example>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1000204" Sortkey="absolutism">
+    <Lemma ID="1000204" LemmaID="28" Rank="20342" Type="subst." Value="absolutism" Variant="" VariantID="31">
+      <Phonetic File="v2/100242_1.mp3">absolutịs:m</Phonetic>
+      <Inflection Form="best.f.sing.">absolutismen</Inflection>
+      <Inflection Form="obest.f.pl.">–</Inflection>
+      <Inflection Form="best.f.pl.">–</Inflection>
+      <Index Value="absolutism" />
+      <Index Value="absolutismen" />
+      <Index Value="absolutisms" />
+      <Index Value="absolutismens" />
+      <Lexeme ID="30" Lexemeno="∙" VariantID="31">
+        <Definition ID="9011029">det att aldrig dricka alkohol, helnykterhet</Definition>
+        <Cycle CycleID="8030905" Cycleno="°">
+          <Comment DoubleID="2010004" ID="8030906" Type="general">även</Comment>
+          <Definition ID="8030907">envälde</Definition>
+          <Example ID="8030908" OldID="">den franska absolutismen på 1600-talet</Example>
+        </Cycle>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1000304" Sortkey="accentuerar">
+    <Lemma ID="1000304" LemmaID="41" Rank="12063" Type="verb" Value="accentuerar" Variant="" VariantID="44">
+      <Phonetic File="accentuerar.mp3">aksentuẹ:rar</Phonetic>
+      <Inflection Form="infinitiv" Spec="att">accentuera</Inflection>
+      <Inflection Form="imperfekt">accentuerade</Inflection>
+      <Inflection Form="supinum" Spec="har">accentuerat</Inflection>
+      <Inflection Form="perf.part." Spec="är">accentuerad</Inflection>
+      <Inflection Form="imperativ" Spec="!">accentuera</Inflection>
+      <Index Value="accentuerar" />
+      <Index Value="accentuera" />
+      <Index Value="accentuerade" />
+      <Index Value="accentuerat" />
+      <Index Value="accentuerad" />
+      <Index Value="accentueras" />
+      <Index Value="accentuerades" />
+      <Index Value="accentuerats" />
+      <Index Value="accentuerads" />
+      <Lexeme ID="46" Lexemeno="∙" VariantID="44">
+        <Definition ID="9011044">lägger accenten på</Definition>
+        <Example ID="5000611" OldID="">många accentuerar "elektriker" fel</Example>
+        <Graminfo ID="1000312-1" Order="1">ngn accentuerar ngt</Graminfo>
+        <Cycle CycleID="5000607" Cycleno="°">
+          <Comment DoubleID="2010068" ID="5000608" Type="general">ofta bildligt</Comment>
+          <Definition ID="1000311">framhäver tydligt, poängterar</Definition>
+          <Example ID="1000313" OldID="">motsättningen mellan länderna har accentuerats</Example>
+          <Graminfo ID="8009359-1" Order="1">ngn/ngt accentuerar ngt</Graminfo>
+        </Cycle>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1000351" Sortkey="ack">
+    <Lemma ID="1000351" LemmaID="47" Rank="6107" Type="interj." Value="ack" Variant="" VariantID="49">
+      <Phonetic File="v2/100416_1.mp3">ak:</Phonetic>
+      <Lexeme ID="52" Lexemeno="∙" VariantID="49">
+        <Comment ID="1000354" Type="def">utrop av sorg (eller glädje)</Comment>
+        <Comment DoubleID="2010042" ID="5000613" Type="style">högtidligt</Comment>
+        <Example ID="8030914" OldID="">Ack, om jag ändå vore ung igen!</Example>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1000434" Sortkey="acne">
+    <Lemma ID="1000434" LemmaID="57" Rank="15123" Type="subst." Value="acne" Variant="" VariantID="59">
+      <Alternate Spec="eller">akne<Phonetic File="v2/101459_1.mp3">²ạk:ne</Phonetic>
+      </Alternate>
+      <Inflection Form="best.f.sing.">acnen<Alternate>aknen</Alternate>
+      </Inflection>
+      <Inflection Form="obest.f.pl.">–</Inflection>
+      <Inflection Form="best.f.pl.">–</Inflection>
+      <Index Value="akne" />
+      <Index Value="acne" />
+      <Index Value="aknen" />
+      <Index Value="acnen" />
+      <Index Value="acnens" />
+      <Index Value="aknes" />
+      <Index Value="acnes" />
+      <Index Value="aknens" />
+      <Lexeme ID="63" Lexemeno="∙" VariantID="59">
+        <Definition ID="9011059">utslag i ansiktet och på halsen, finnar</Definition>
+        <Example ID="8030919" OldID="">i tonåren led hon av svår acne</Example>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1000452" Sortkey="ad">
+    <Lemma ID="1000452" LemmaID="60" Rank="99999" Type="namn" Value="AD" Variant="1" VariantID="61, 62">
+      <Phonetic File="AD.mp3">²ạ:de:</Phonetic>
+      <Reference Type="see" Value="Arbetsdomstolen" />
+    </Lemma>
+  </Article>
+  <Article ArticleID="1000457" Sortkey="ad">
+    <Lemma ID="1000457" LemmaID="61" Rank="99999" Type="subst." Value="AD" Variant="2" VariantID="">
+      <Phonetic>²ạ:de:</Phonetic>
+      <Reference Type="see" Value="art director" />
+    </Lemma>
+  </Article>
+  <Article ArticleID="1000605" Sortkey="adoption">
+    <Lemma ID="1000605" LemmaID="82" Rank="7363" Type="subst." Value="adoption" Variant="" VariantID="81">
+      <Phonetic File="v2/100759_1.mp3">adåpʃọ:n</Phonetic>
+      <Inflection Form="best.f.sing.">adoptionen</Inflection>
+      <Inflection Form="obest.f.pl.">adoptioner</Inflection>
+      <Inflection Form="best.f.pl.">adoptionerna</Inflection>
+      <Index Value="adoption" />
+      <Index Value="adoptionen" />
+      <Index Value="adoptioner" />
+      <Index Value="adoptionerna" />
+      <Index Value="adoptions" />
+      <Index Value="adoptionens" />
+      <Index Value="adoptioners" />
+      <Index Value="adoptionernas" />
+      <Lexeme ID="86" Lexemeno="∙" VariantID="81">
+        <Definition ID="9011080">handlingen att adoptera ett barn</Definition>
+        <Example ID="8030925" OldID="">när de inte kunde få egna barn, bestämde de sig för att ansöka om adoption</Example>
+        <Explanation ID="9010001">barnet (adoptivbarnet) får samma rättsliga ställning som om det skulle ha fötts av sina nya föräldrar (adoptivföräldrarna).</Explanation>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="4000183" Sortkey="akne">
+    <Lemma ID="4000183" LemmaID="159" Rank="99999" Type="subst." Value="akne" Variant="" VariantID="140">
+      <Phonetic File="v2/101459_1.mp3">²ạk:ne</Phonetic>
+      <Reference Type="see" Value="acne" />
+    </Lemma>
+  </Article>
+  <Article ArticleID="1001196" Sortkey="aktiebolag">
+    <Lemma ID="1001196" LemmaID="171" Rank="7117" Type="subst." Value="aktie|bolag" Variant="" VariantID="152">
+      <Phonetic File="v2/101582_1.mp3">²ạk:tsiebola:g</Phonetic>
+      <Inflection Form="best.f.sing.">aktiebolaget</Inflection>
+      <Inflection Form="obest.f.pl.">aktiebolag</Inflection>
+      <Inflection Form="best.f.pl.">aktiebolagen</Inflection>
+      <Index Value="aktiebolag" />
+      <Index Value="aktiebolaget" />
+      <Index Value="aktiebolagen" />
+      <Index Value="aktiebolags" />
+      <Index Value="aktiebolagets" />
+      <Index Value="aktiebolagens" />
+      <Abbreviate ID="6004711" Spec="kan förkortas">AB</Abbreviate>
+      <Index Value="AB" />
+      <Lexeme ID="183" Lexemeno="∙" VariantID="152">
+        <Definition ID="9011171">bolag grundat på aktier</Definition>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1005370" Sortkey="arbetsdomstolen">
+    <Lemma ID="1005370" LemmaID="745" Rank="20662" Type="namn" Value="Arbetsdomstolen" Variant="" VariantID="652">
+      <Phonetic File="arbetsdomstolen.mp3">²ạr:be:tsdom:sto:len</Phonetic>
+      <Abbreviate DoubleID="2000001" ID="7506077" Spec="kan förkortas">AD</Abbreviate>
+      <Index Value="AD" />
+      <Lexeme ID="748" Lexemeno="∙" VariantID="652">
+        <Definition ID="9011721">en domstol som bestämmer när arbetsgivare och arbetstagare inte kan komma överens</Definition>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1006132" Sortkey="artdirector">
+    <Lemma ID="1006132" LemmaID="861" Rank="20662" Type="subst." Value="art director" Variant="" VariantID="747">
+      <Phonetic File="v2/107518_1.mp3">ạ:r‿t dajrẹk:tor</Phonetic>
+      <Inflection Form="best.f.sing.">art directorn</Inflection>
+      <Inflection Form="obest.f.pl.">–</Inflection>
+      <Inflection Form="best.f.pl.">–</Inflection>
+      <Index Value="art director" />
+      <Index Value="art directorn" />
+      <Abbreviate DoubleID="2000001" ID="7506078" Spec="kan förkortas">AD</Abbreviate>
+      <Index Value="AD" />
+      <Lexeme ID="864" Lexemeno="∙" VariantID="747">
+        <Definition ID="9011830">formgivare av bild och text (på reklambyrå)</Definition>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1017880" Sortkey="bolag">
+    <Lemma ID="1017880" LemmaID="2495" Rank="470" Type="subst." Value="bo|lag" Variant="" VariantID="2161">
+      <Phonetic File="v2/122589_1.mp3">²bọ:la:g</Phonetic>
+      <Inflection Form="best.f.sing.">bolaget</Inflection>
+      <Inflection Form="obest.f.pl.">bolag</Inflection>
+      <Inflection Form="best.f.pl.">bolagen</Inflection>
+      <Index Value="bolag" />
+      <Index Value="bolaget" />
+      <Index Value="bolagen" />
+      <Index Value="bolags" />
+      <Index Value="bolagets" />
+      <Index Value="bolagens" />
+      <Lexeme ID="2478" Lexemeno="∙" VariantID="2161">
+        <Definition ID="9013400">ekonomisk sammanslutning; företag (1)</Definition>
+        <Compound ID="1017887" OldID="819">bolags|styrelse</Compound>
+        <Compound ID="8035174" OldID="820">bolags|stämma</Compound>
+        <Compound ArticleID="1001196" ID="1017888" OldID="818">aktie|bolag</Compound>
+        <Compound ID="1017889" OldID="">spel|bolag</Compound>
+        <Example ID="1017886" OldID="1337">privata bolag</Example>
+        <Example ID="8028723" OldID="">statliga bolag</Example>
+        <Index Value="bolagsstyrelse" />
+        <Index Value="bolagsstyrelses" />
+        <Index Value="bolagsstyrelsen" />
+        <Index Value="bolagsstyrelsens" />
+        <Index Value="bolagsstyrelser" />
+        <Index Value="bolagsstyrelsers" />
+        <Index Value="bolagsstyrelserna" />
+        <Index Value="bolagsstyrelsernas" />
+        <Index Type="prefix" Value="bolags" />
+        <Index Type="suffix" Value="styrelse" />
+        <Index Type="suffix" Value="styrelses" />
+        <Index Type="suffix" Value="styrelsen" />
+        <Index Type="suffix" Value="styrelsens" />
+        <Index Type="suffix" Value="styrelser" />
+        <Index Type="suffix" Value="styrelsers" />
+        <Index Type="suffix" Value="styrelserna" />
+        <Index Type="suffix" Value="styrelsernas" />
+        <Index Value="bolagsstämma" />
+        <Index Value="bolagsstämmas" />
+        <Index Value="bolagsstämman" />
+        <Index Value="bolagsstämmans" />
+        <Index Value="bolagsstämmor" />
+        <Index Value="bolagsstämmors" />
+        <Index Value="bolagsstämmorna" />
+        <Index Value="bolagsstämmornas" />
+        <Index Type="prefix" Value="bolags" />
+        <Index Type="suffix" Value="stämma" />
+        <Index Type="suffix" Value="stämmas" />
+        <Index Type="suffix" Value="stämman" />
+        <Index Type="suffix" Value="stämmans" />
+        <Index Type="suffix" Value="stämmor" />
+        <Index Type="suffix" Value="stämmors" />
+        <Index Type="suffix" Value="stämmorna" />
+        <Index Type="suffix" Value="stämmornas" />
+        <Index Value="aktiebolag" />
+        <Index Value="aktiebolags" />
+        <Index Value="aktiebolaget" />
+        <Index Value="aktiebolagets" />
+        <Index Value="aktiebolagen" />
+        <Index Value="aktiebolagens" />
+        <Index Type="prefix" Value="aktie" />
+        <Index Type="suffix" Value="bolag" />
+        <Index Type="suffix" Value="bolags" />
+        <Index Type="suffix" Value="bolaget" />
+        <Index Type="suffix" Value="bolagets" />
+        <Index Type="suffix" Value="bolagen" />
+        <Index Type="suffix" Value="bolagens" />
+        <Index Value="spelbolag" />
+        <Index Value="spelbolags" />
+        <Index Value="spelbolaget" />
+        <Index Value="spelbolagets" />
+        <Index Value="spelbolagen" />
+        <Index Value="spelbolagens" />
+        <Index Type="prefix" Value="spel" />
+        <Index Type="suffix" Value="bolag" />
+        <Index Type="suffix" Value="bolags" />
+        <Index Type="suffix" Value="bolaget" />
+        <Index Type="suffix" Value="bolagets" />
+        <Index Type="suffix" Value="bolagen" />
+        <Index Type="suffix" Value="bolagens" />
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1018948" Sortkey="bra">
+    <Lemma ID="1018948" LemmaID="2647" Rank="137" Type="adj., ingen böjning" Value="bra" Variant="1" VariantID="2291">
+      <Phonetic File="v2/124627_1.mp3">bra:</Phonetic>
+      <Inflection Form="komparativ" Spec="komparation">bättre</Inflection>
+      <Inflection Form="superlativ">bäst</Inflection>
+      <Index Value="bra" />
+      <Index Value="bättre" />
+      <Index Value="bäst" />
+      <Lexeme ID="2630" Lexemeno="∙" VariantID="2291">
+        <Definition ID="9013550">god (1), fin (2), prima</Definition>
+        <Reference Lexemeno="1" Type="antonym" Value="dålig" />
+        <Example ID="1018958" OldID="1398">ett bra jobb</Example>
+        <Example ID="1018959" OldID="1399">ett bra resultat</Example>
+        <Example ID="1018960" OldID="1400">en bra fotbollsspelare</Example>
+        <Example ID="1018962" OldID="">hon är bra i matematik</Example>
+        <Example ID="1018961" OldID="1401">han är bra på att sjunga</Example>
+        <Graminfo ID="1018956-1" Order="1">ngn är bra (i ngt)</Graminfo>
+        <Graminfo ID="1018956-2" Order="2">ngn är bra (på ngt/att+VERB)</Graminfo>
+        <Idiom ID="1018963" OldID="">det är lika bra (att du går)
+          <Definition ID="8028747">jag vill (att du går)</Definition>
+        </Idiom>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1018965" Sortkey="bra">
+    <Lemma ID="1018965" LemmaID="2648" Rank="137" Type="adv." Value="bra" Variant="2" VariantID="2292">
+      <Phonetic File="v2/124632_1.mp3">bra:</Phonetic>
+      <Inflection Form="komparativ" Spec="komparation">bättre</Inflection>
+      <Inflection Form="superlativ">bäst</Inflection>
+      <Index Value="bra" />
+      <Index Value="bättre" />
+      <Index Value="bäst" />
+      <Lexeme ID="2631" Lexemeno="∙" VariantID="2292">
+        <Definition ID="9013551">fint, prima, väl</Definition>
+        <Example ID="1018973" OldID="">hon har varit sjuk men nu mår hon bra igen</Example>
+        <Example ID="1018972" OldID="">det går bra att du kommer vid sjutiden</Example>
+        <Example ID="1018974" OldID="">hon ligger bra till i tävlingen</Example>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1035997" Sortkey="fil">
+    <Lemma ID="1035997" LemmaID="281" Rank="3769" Type="subst." Value="fil" Variant="1" VariantID="4420">
+      <Phonetic File="v2/148758_1.mp3">fi:l</Phonetic>
+      <Inflection Form="best.f.sing.">filen</Inflection>
+      <Inflection Form="obest.f.pl.">filar</Inflection>
+      <Inflection Form="best.f.pl.">filarna</Inflection>
+      <Index Value="fil" />
+      <Index Value="filen" />
+      <Index Value="filar" />
+      <Index Value="filarna" />
+      <Index Value="fils" />
+      <Index Value="filens" />
+      <Index Value="filars" />
+      <Index Value="filarnas" />
+      <Lexeme ID="5054" Lexemeno="∙" VariantID="4420">
+        <Definition ID="9015916">ett verktyg av stål som används för att slipa ytor jämna</Definition>
+        <Illustration Type="picture" Value="13/verktyg.swf" Norlexin="page=13&amp;subpage=3" />
+        <Theme Tema="14:29" />
+        <Compound ArticleID="1022063" ID="8018190" OldID="">båg|fil</Compound>
+        <Compound ID="8018191" OldID="">nagel|fil</Compound>
+        <Index Value="bågfil" />
+        <Index Value="bågfils" />
+        <Index Value="bågfilen" />
+        <Index Value="bågfilens" />
+        <Index Value="bågfilar" />
+        <Index Value="bågfilars" />
+        <Index Value="bågfilarna" />
+        <Index Value="bågfilarnas" />
+        <Index Type="prefix" Value="båg" />
+        <Index Type="suffix" Value="fil" />
+        <Index Type="suffix" Value="fils" />
+        <Index Type="suffix" Value="filen" />
+        <Index Type="suffix" Value="filens" />
+        <Index Type="suffix" Value="filar" />
+        <Index Type="suffix" Value="filars" />
+        <Index Type="suffix" Value="filarna" />
+        <Index Type="suffix" Value="filarnas" />
+        <Index Value="nagelfil" />
+        <Index Value="nagelfils" />
+        <Index Value="nagelfilen" />
+        <Index Value="nagelfilens" />
+        <Index Value="nagelfilar" />
+        <Index Value="nagelfilars" />
+        <Index Value="nagelfilarna" />
+        <Index Value="nagelfilarnas" />
+        <Index Type="prefix" Value="nagel" />
+        <Index Type="suffix" Value="fil" />
+        <Index Type="suffix" Value="fils" />
+        <Index Type="suffix" Value="filen" />
+        <Index Type="suffix" Value="filens" />
+        <Index Type="suffix" Value="filar" />
+        <Index Type="suffix" Value="filars" />
+        <Index Type="suffix" Value="filarna" />
+        <Index Type="suffix" Value="filarnas" />
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1036006" Sortkey="fil">
+    <Lemma ID="1036006" LemmaID="282" Rank="3769" Type="subst." Value="fil" Variant="2" VariantID="4421, 4422, 4423">
+      <Phonetic File="v2/148754_1.mp3">fi:l</Phonetic>
+      <Inflection Form="best.f.sing.">filen</Inflection>
+      <Inflection Form="obest.f.pl.">filer</Inflection>
+      <Inflection Form="best.f.pl.">filerna</Inflection>
+      <Index Value="fil" />
+      <Index Value="filen" />
+      <Index Value="filer" />
+      <Index Value="filerna" />
+      <Index Value="fils" />
+      <Index Value="filens" />
+      <Index Value="filers" />
+      <Index Value="filernas" />
+      <Lexeme ID="5055" LexemeID="1036012" Lexemeno="1" VariantID="4421">
+        <Definition ID="9015917">körbana, körfält</Definition>
+        <Illustration Type="picture" Value="16/stad2.swf" Norlexin="page=16&amp;subpage=2" />
+        <Theme Tema="17:34" />
+        <Compound ID="1036015" OldID="1763">vänster|fil</Compound>
+        <Example ID="2001093" OldID="">Byt fil i god tid före avfarten!</Example>
+        <Index Value="vänsterfil" />
+        <Index Value="vänsterfils" />
+        <Index Value="vänsterfilen" />
+        <Index Value="vänsterfilens" />
+        <Index Value="vänsterfiler" />
+        <Index Value="vänsterfilers" />
+        <Index Value="vänsterfilerna" />
+        <Index Value="vänsterfilernas" />
+        <Index Type="prefix" Value="vänster" />
+        <Index Type="suffix" Value="fil" />
+        <Index Type="suffix" Value="fils" />
+        <Index Type="suffix" Value="filen" />
+        <Index Type="suffix" Value="filens" />
+        <Index Type="suffix" Value="filer" />
+        <Index Type="suffix" Value="filers" />
+        <Index Type="suffix" Value="filerna" />
+        <Index Type="suffix" Value="filernas" />
+      </Lexeme>
+      <Lexeme ID="5056" LexemeID="1036017" Lexemeno="2" VariantID="4422">
+        <Definition DoubleID="2031405" ID="9015918">rad (1)</Definition>
+        <Example ID="1036019" OldID="">efter köket låg tre rum i fil</Example>
+      </Lexeme>
+      <Lexeme ID="5057" LexemeID="1036020" Lexemeno="3" VariantID="4423">
+        <Definition ID="9015919">del av datorminne där enheter som hör ihop lagras</Definition>
+        <Compound ID="8019698" OldID="">fil|hanterare</Compound>
+        <Compound ID="3009308" OldID="">data|fil</Compound>
+        <Compound ID="3009309" OldID="">text|fil</Compound>
+        <Index Value="filhanterare" />
+        <Index Value="filhanterares" />
+        <Index Value="filhanteraren" />
+        <Index Value="filhanterarens" />
+        <Index Value="filhanterarna" />
+        <Index Value="filhanterarnas" />
+        <Index Type="prefix" Value="fil" />
+        <Index Type="suffix" Value="hanterare" />
+        <Index Type="suffix" Value="hanterares" />
+        <Index Type="suffix" Value="hanteraren" />
+        <Index Type="suffix" Value="hanterarens" />
+        <Index Type="suffix" Value="hanterarna" />
+        <Index Type="suffix" Value="hanterarnas" />
+        <Index Value="datafil" />
+        <Index Value="datafils" />
+        <Index Value="datafilen" />
+        <Index Value="datafilens" />
+        <Index Value="datafiler" />
+        <Index Value="datafilers" />
+        <Index Value="datafilerna" />
+        <Index Value="datafilernas" />
+        <Index Type="prefix" Value="data" />
+        <Index Type="suffix" Value="fil" />
+        <Index Type="suffix" Value="fils" />
+        <Index Type="suffix" Value="filen" />
+        <Index Type="suffix" Value="filens" />
+        <Index Type="suffix" Value="filer" />
+        <Index Type="suffix" Value="filers" />
+        <Index Type="suffix" Value="filerna" />
+        <Index Type="suffix" Value="filernas" />
+        <Index Value="textfil" />
+        <Index Value="textfils" />
+        <Index Value="textfilen" />
+        <Index Value="textfilens" />
+        <Index Value="textfiler" />
+        <Index Value="textfilers" />
+        <Index Value="textfilerna" />
+        <Index Value="textfilernas" />
+        <Index Value="textfilar" />
+        <Index Value="textfilars" />
+        <Index Value="textfilarna" />
+        <Index Value="textfilarnas" />
+        <Index Type="prefix" Value="text" />
+        <Index Type="suffix" Value="fil" />
+        <Index Type="suffix" Value="fils" />
+        <Index Type="suffix" Value="filen" />
+        <Index Type="suffix" Value="filens" />
+        <Index Type="suffix" Value="filer" />
+        <Index Type="suffix" Value="filers" />
+        <Index Type="suffix" Value="filerna" />
+        <Index Type="suffix" Value="filernas" />
+        <Index Type="suffix" Value="filar" />
+        <Index Type="suffix" Value="filars" />
+        <Index Type="suffix" Value="filarna" />
+        <Index Type="suffix" Value="filarnas" />
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1036023" Sortkey="fil">
+    <Lemma ID="1036023" LemmaID="283" Rank="3769" Type="subst." Value="fil" Variant="3" VariantID="4424">
+      <Phonetic File="v2/148760_1.mp3">fi:l</Phonetic>
+      <Inflection Form="best.f.sing.">filen</Inflection>
+      <Inflection Form="obest.f.pl.">–</Inflection>
+      <Inflection Form="best.f.pl.">–</Inflection>
+      <Index Value="fil" />
+      <Index Value="filen" />
+      <Index Value="fils" />
+      <Index Value="filens" />
+      <Lexeme ID="5058" Lexemeno="∙" VariantID="4424">
+        <Definition ID="9015920">surmjölk, filmjölk</Definition>
+        <Theme Tema="5:11" />
+        <Compound ID="1036031" OldID="1764">lätt|fil</Compound>
+        <Example ID="8018193" OldID="">han brukar äta fil och flingor till frukost</Example>
+        <Index Value="lättfil" />
+        <Index Value="lättfils" />
+        <Index Value="lättfilen" />
+        <Index Value="lättfilens" />
+        <Index Type="prefix" Value="lätt" />
+        <Index Type="suffix" Value="fil" />
+        <Index Type="suffix" Value="fils" />
+        <Index Type="suffix" Value="filen" />
+        <Index Type="suffix" Value="filens" />
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1049975" Sortkey="glad">
+    <Lemma ID="1049975" LemmaID="2311" Rank="816" Type="adj." Value="glad" Variant="" VariantID="6136, 6137">
+      <Phonetic File="v2/170221_1.mp3">gla:d</Phonetic>
+      <Inflection Form="tform">glatt</Inflection>
+      <Inflection Form="aform">glada</Inflection>
+      <Index Value="glad" />
+      <Index Value="glatt" />
+      <Index Value="glada" />
+      <Index Value="glade" />
+      <Index Value="gladare" />
+      <Index Value="gladast" />
+      <Index Value="gladaste" />
+      <Lexeme ID="7066" LexemeID="1049980" Lexemeno="1" VariantID="6136">
+        <Definition ID="9017884">upprymd, tillfredsställd</Definition>
+        <Reference Type="antonym" Value="ledsen" />
+        <Compound ID="1049989" OldID="2507">jätte|glad</Compound>
+        <Example ID="1049985" OldID="3598">glada skratt</Example>
+        <Example ID="8014110" OldID="">han blev väldigt glad över presenten</Example>
+        <Example ID="1049987" OldID="">hon såg glad och lycklig ut</Example>
+        <Example ID="8009016" OldID="">farfar är alltid glad när han får besök</Example>
+        <Graminfo ID="1049984-1" Order="1">ngn är glad (för/över ngt/SATS)</Graminfo>
+        <Cycle CycleID="2001925" Cycleno="°">
+          <Comment DoubleID="2010004" ID="2001926" Type="general">även</Comment>
+          <Definition ID="2001927">glädjande</Definition>
+          <Example ID="1049986" OldID="">en glad nyhet</Example>
+        </Cycle>
+        <Idiom DoubleID="2060243" ID="2004978" OldID="">en glad lax
+          <Definition DoubleID="2030431" ID="2004977">en gladlynt person</Definition>
+        </Idiom>
+        <Index Value="jätteglad" />
+        <Index Value="jätteglatt" />
+        <Index Value="jätteglada" />
+        <Index Type="prefix" Value="jätte" />
+        <Index Type="suffix" Value="glad" />
+        <Index Type="suffix" Value="glatt" />
+        <Index Type="suffix" Value="glada" />
+      </Lexeme>
+      <Lexeme ID="7067" LexemeID="1049992" Lexemeno="2" VariantID="6137">
+        <Definition ID="9017885">som tycker om något, förtjust</Definition>
+        <Compound ArticleID="1129147" ID="1049996" OldID="2508">skjut|glad</Compound>
+        <Example ID="1049995" OldID="">han är glad i mat</Example>
+        <Graminfo ID="1049994-1" Order="1">ngn är glad i ngn/ngt</Graminfo>
+        <Index Value="skjutglad" />
+        <Index Value="skjutglatt" />
+        <Index Value="skjutglada" />
+        <Index Value="skjutglade" />
+        <Index Type="prefix" Value="skjut" />
+        <Index Type="suffix" Value="glad" />
+        <Index Type="suffix" Value="glatt" />
+        <Index Type="suffix" Value="glada" />
+        <Index Type="suffix" Value="glade" />
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1050690" Sortkey="god">
+    <Lemma ID="1050690" LemmaID="2409" Rank="268" Type="adj." Value="god" Variant="" VariantID="6223, 6224, 6225">
+      <Phonetic File="v2/171606_1.mp3">go:d</Phonetic>
+      <Alternate Spec="eller vard.">go<Phonetic>go:</Phonetic>
+      </Alternate>
+      <Inflection Form="tform">gott</Inflection>
+      <Inflection Form="aform">goda<Alternate>goa</Alternate>
+      </Inflection>
+      <Index Value="go" />
+      <Index Value="god" />
+      <Index Value="gott" />
+      <Index Value="goa" />
+      <Index Value="goda" />
+      <Index Value="gode" />
+      <Index Value="godare" />
+      <Index Value="godast" />
+      <Index Value="godaste" />
+      <Index Value="godan" />
+      <Index Value="godo" />
+      <Index Value="bättre" />
+      <Index Value="bäst" />
+      <Index Value="bästa" />
+      <Index Value="bäste" />
+      <Lexeme ID="7157" LexemeID="1050696" Lexemeno="1" VariantID="6223">
+        <Gramcom ID="4005569" Type="gram">komparation &lt;i&gt;bättre, bäst&lt;/i&gt;</Gramcom>
+        <Definition ID="9017974">bra, fin (2)</Definition>
+        <Reference Lexemeno="1" Type="antonym" Value="dålig" />
+        <Compound ID="8021072" OldID="">full|god</Compound>
+        <Example ID="1050703" OldID="">medicinen hade god effekt</Example>
+        <Example ID="1050705" OldID="">han har god kondition</Example>
+        <Example ID="1050706" OldID="">det var nästan klart väder och god sikt</Example>
+        <Cycle CycleID="2001957" Cycleno="°">
+          <Comment DoubleID="2010004" ID="2001958" Type="general">även</Comment>
+          <Definition DoubleID="2031003" ID="2001959">kär</Definition>
+          <Example ID="1050707" OldID="">en god vän</Example>
+        </Cycle>
+        <Idiom DoubleID="2060125" ID="8036758" OldID="">de är lika goda kålsupare
+          <Definition DoubleID="2030321" ID="8036759">den ene är inte bättre än den andre</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060164" ID="1050708" OldID="">det bådar gott för framtiden
+          <Definition DoubleID="2030338" ID="8009021">det är ett bra tecken</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060480" ID="8036572" OldID="">God afton!
+          <Comment DoubleID="2010030" ID="8036571" Type="def">en formell hälsnings- eller avskedsfras som används på kvällen</Comment>
+        </Idiom>
+        <Idiom DoubleID="2060481" ID="8009022" OldID="">God dag!
+          <Comment DoubleID="2010031" ID="8009023" Type="def">en hälsningsfras på dagen</Comment>
+        </Idiom>
+        <Idiom DoubleID="2060483" ID="8009024" OldID="">God kväll!
+          <Comment ID="8009025" Type="def">en något formell hälsningsfras på som används på kvällen</Comment>
+        </Idiom>
+        <Idiom DoubleID="2060485" ID="8009092" OldID="445">God morgon!
+          <Comment DoubleID="2010032" ID="8009093" Type="def">en hälsningsfras som används på morgonen</Comment>
+        </Idiom>
+        <Idiom DoubleID="2060486" ID="1050709" OldID="">God natt!
+          <Comment DoubleID="2010029" ID="1050710" Type="def">en avskedsfras som används sent på kvällen</Comment>
+        </Idiom>
+        <Idiom DoubleID="2060488" ID="1050711" OldID="447">god vilja
+          <Definition DoubleID="2031846" ID="1050712">välvilja</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060511" ID="1050713" OldID="">gott och väl
+          <Definition DoubleID="2031243" ID="1050714">något mer än, drygt</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060512" ID="1050715" OldID="">Gott och väl!
+          <Definition DoubleID="2030294" ID="1050716">Bra!</Definition>
+        </Idiom>
+        <Idiom ID="1050717" OldID="">gott om (något)
+          <Definition ID="1050718">rikligt med (något)</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060498" ID="1050719" OldID="">(gör något) i god tro
+          <Definition DoubleID="2030749" ID="1050720">(gör något) utan att ana att något är fel</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060499" ID="2004103" OldID="">(gör något) med någons goda minne
+          <Definition DoubleID="2030747" ID="2004102">(gör något) med någons samtycke</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060578" ID="2004883" OldID="">har goda nerver
+          <Definition DoubleID="2030834" ID="2004882">har sinnesnärvaro, är lugn</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060579" ID="2004938" OldID="">har gott om (pengar)
+          <Definition DoubleID="2030832" ID="2004937">har rikligt med (pengar)</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060659" ID="2005090" OldID="446">i god tid
+          <Definition DoubleID="2031208" ID="2005089">(mycket) före utsatt klockslag</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060658" ID="2005269" OldID="">i goda vänners lag
+          <Definition DoubleID="2031733" ID="2005268">tillsammans med goda vänner</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060786" ID="2005377" OldID="">kort och gott
+          <Definition DoubleID="2031819" ID="2005376">uttryckt i få ord</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060857" ID="2005393" OldID="">liten men naggande god
+          <Definition DoubleID="2031107" ID="2005392">liten men utmärkt</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060988" ID="2005489" OldID="448">på goda grunder
+          <Definition DoubleID="2031454" ID="2005488">säkert, med god motivering</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060989" ID="2005503" OldID="">på gott och ont
+          <Definition DoubleID="2031728" ID="2005502">till fördel och nackdel</Definition>
+        </Idiom>
+        <Idiom DoubleID="2061229" ID="2005501" OldID="">står på god fot med någon
+          <Definition DoubleID="2030813" ID="2005500">har ett gott förhållande till någon</Definition>
+        </Idiom>
+        <Idiom DoubleID="2061064" ID="8032747" OldID="450">så gott som
+          <Definition DoubleID="2031265" ID="8032746">nästan</Definition>
+        </Idiom>
+        <Idiom DoubleID="2061282" ID="8035017" OldID="">tar det onda med det goda
+          <Definition DoubleID="2030011" ID="8035018">accepterar något som är mindre bra därför att det ändå medför fördelar</Definition>
+        </Idiom>
+        <Index Value="fullgod" />
+        <Index Value="fullgott" />
+        <Index Value="fullgoda" />
+        <Index Value="fullgode" />
+        <Index Type="prefix" Value="full" />
+        <Index Type="suffix" Value="god" />
+        <Index Type="suffix" Value="gott" />
+        <Index Type="suffix" Value="goda" />
+        <Index Type="suffix" Value="gode" />
+      </Lexeme>
+      <Lexeme ID="7158" LexemeID="1050723" Lexemeno="2" VariantID="6224">
+        <Gramcom DoubleID="2050013" ID="4005547" Type="gram">komparation &lt;i&gt;godare, godast&lt;/i&gt;</Gramcom>
+        <Definition ID="9017975">moraliskt högtstående</Definition>
+        <Reference Type="antonym" Value="ond" />
+        <Example ID="1050731" OldID="3655">en god människa</Example>
+        <Cycle CycleID="2001961" Cycleno="°">
+          <Comment DoubleID="2010004" ID="2001962" Type="general">även</Comment>
+          <Definition ID="1050728">tilltalande, söt (2)</Definition>
+          <Example ID="1050732" OldID="">en go liten unge</Example>
+        </Cycle>
+        <Idiom DoubleID="2060484" ID="2004471" OldID="">god man
+          <Definition DoubleID="2031375" ID="2004470">person som t.ex. sköter ekonomin åt någon som är omyndig eller frånvarande</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060487" ID="7506280" OldID="">god som guld
+          <Definition DoubleID="2031218" ID="7506279">mycket snäll</Definition>
+        </Idiom>
+      </Lexeme>
+      <Lexeme ID="7159" LexemeID="1050735" Lexemeno="3" VariantID="6225">
+        <Gramcom DoubleID="2050013" ID="4005549" Type="gram">komparation &lt;i&gt;godare, godast&lt;/i&gt;</Gramcom>
+        <Definition ID="9017976">välsmakande, läcker</Definition>
+        <Example ID="1050739" OldID="3657">en god soppa</Example>
+        <Example ID="8016252" OldID="">de flesta tycker att smör är godare än margarin</Example>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1053318" Sortkey="går">
+    <Lemma ID="1053318" LemmaID="2745" Rank="122" Type="subst., ingen böjning" Value="går" Variant="1" VariantID="6518">
+      <Phonetic File="v2/176696_1.mp3">gå:r</Phonetic>
+      <Lexeme ID="7494" Lexemeno="∙" VariantID="6518">
+        <Idiom ID="1053322" OldID="468">i går
+          <Definition DoubleID="2030305" ID="1053323">dagen före idag</Definition>
+        </Idiom>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1053325" Sortkey="går">
+    <Lemma ID="1053325" LemmaID="2746" Rank="62" Type="verb" Value="går" Variant="2" VariantID="6519, 6520, 6521, 6522, 6523">
+      <Phonetic File="v2/176696_1.mp3">gå:r</Phonetic>
+      <Inflection Form="infinitiv" Spec="att">gå</Inflection>
+      <Inflection Form="imperfekt">gick</Inflection>
+      <Inflection Form="supinum" Spec="har">gått</Inflection>
+      <Inflection Form="perf.part." Spec="är">gången</Inflection>
+      <Inflection Form="imperativ" Spec="!">gå</Inflection>
+      <Index Value="går" />
+      <Index Value="gå" />
+      <Index Value="gick" />
+      <Index Value="gått" />
+      <Index Value="gången" />
+      <Index Value="gås" />
+      <Index Value="gicks" />
+      <Index Value="gåtts" />
+      <Index Value="gångens" />
+      <Lexeme ID="7495" LexemeID="1053331" Lexemeno="1" VariantID="6519">
+        <Definition ID="9018306">förflyttar sig till fots (utan att springa)</Definition>
+        <Reference Type="animation" Value="gar.swf" />
+        <Reference Type="animation" Value="gar_over_gatan.swf" />
+        <Example ID="1053336" OldID="">han går 3 kilometer varje dag</Example>
+        <Graminfo ID="1053334-1" Order="1">ngn/ngt går (RIKTNING)</Graminfo>
+        <Cycle CycleID="2002097" Cycleno="°">
+          <Comment DoubleID="2010004" ID="2002098" Type="general">även</Comment>
+          <Definition DoubleID="2030167" ID="2002099">avlägsnar sig</Definition>
+          <Example ID="1053338" OldID="">Klockan är mycket, vi måste gå!</Example>
+          <Graminfo ID="8010733-1" Order="1">ngn går</Graminfo>
+        </Cycle>
+        <Cycle CycleID="2002101" Cycleno="°">
+          <Comment DoubleID="2010005" ID="2002102" Type="general">även abstrakt</Comment>
+          <Example ID="1053337" OldID="">tiden går fort när man har trevligt</Example>
+          <Graminfo ID="8010734-1" Order="1">ngt går</Graminfo>
+        </Cycle>
+        <Idiom DoubleID="2060174" ID="8029595" OldID="">det knallar och går
+          <Definition DoubleID="2030366" ID="8029594">det går hyggligt (ofta som svar på frågan "Hur är det?")</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060410" ID="1053339" OldID="">går av stapeln
+          <Definition DoubleID="2030015" ID="1053340">äger rum, börjar</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060411" ID="1053341" OldID="">går bakom ryggen på någon
+          <Definition DoubleID="2030748" ID="1053342">gör något som någon annan inte vet om</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060412" ID="1053343" OldID="">går dit näsan pekar
+          <Definition DoubleID="2030698" ID="1053344">går rakt fram</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060413" ID="1053345" OldID="">går från klarhet till klarhet
+          <Definition DoubleID="2030246" ID="1053346">blir bättre och bättre</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060414" ID="1053347" OldID="">går husesyn
+          <Definition DoubleID="2031847" ID="1053348">vandrar runt i ett hus (ofta för att kontrollera kvaliteten)</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060415" ID="2004087" OldID="">går i arv
+          <Definition DoubleID="2030150" ID="2004086">ärvs</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060416" ID="2004181" OldID="">går i bräschen för något
+          <Definition DoubleID="2030655" ID="2004180">främjar något</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060417" ID="8033080" OldID="">går i kras
+          <Definition DoubleID="2030699" ID="8033079">går sönder</Definition>
+        </Idiom>
+        <Idiom ID="2004316" OldID="">går i land med (en uppgift)
+          <Definition ID="2004315">klarar (en uppgift)</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060418" ID="2004409" OldID="">går i land med (något)
+          <Definition DoubleID="2031011" ID="2004408">klarar (något)</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060419" ID="2004583" OldID="">går i lås
+          <Definition DoubleID="2031116" ID="2004582">lyckas</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060421" ID="2004626" OldID="">går i pension
+          <Definition DoubleID="2031561" ID="2004625">slutar sitt arbete på grund av ålder (ofta 65 eller 67 år)</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060422" ID="2004847" OldID="">går i spetsen
+          <Definition DoubleID="2030685" ID="2004846">går först, leder</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060424" ID="2004934" OldID="">går i strumplästen
+          <Definition DoubleID="2030688" ID="2004933">går i enbart strumpor</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060423" ID="2004964" OldID="">går i stöpet
+          <Definition DoubleID="2031181" ID="2004963">misslyckas</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060425" ID="2005277" OldID="">går i svaromål
+          <Definition DoubleID="2030226" ID="2005276">besvarar kritik</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060426" ID="2005491" OldID="">går i tusen bitar
+          <Definition DoubleID="2030700" ID="2005490">går sönder helt, blir förstörd</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060427" ID="2005583" OldID="">går med håven
+          <Definition DoubleID="2031884" ID="2005582">visar att man vill ha beröm</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060428" ID="2005594" OldID="">går miste om något
+          <Definition DoubleID="2030547" ID="2005593">får inte något</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060429" ID="2005598" OldID="">går om intet
+          <Definition DoubleID="2030684" ID="2005597">går förlorad; blir inte av</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060430" ID="7503012" OldID="">går omkull
+          <Definition DoubleID="2031780" ID="7503011">upphör att existera, går under</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060433" ID="2005774" OldID="">går på djupet med något
+          <Definition DoubleID="2030689" ID="2005773">går igenom något grundligt</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060435" ID="2005839" OldID="">går på ett ut
+          <Definition ID="2005838">spelar ingen roll, kvittar</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060436" ID="7503151" OldID="">går på gatan
+          <Definition DoubleID="2030123" ID="7503150">är prostituerad</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060439" ID="2005964" OldID="">går på känsla
+          <Definition DoubleID="2030057" ID="2005963">använder enbart intuitionen</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060440" ID="2005968" OldID="">går på någons linje
+          <Definition DoubleID="2030587" ID="2005967">följer någons rekommendationer</Definition>
+        </Idiom>
+        <Idiom ID="7503277" OldID="">går på tok
+          <Definition ID="7503276">misslyckas helt, går illa</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060441" ID="2006055" OldID="">går rakt på sak
+          <Definition DoubleID="2030084" ID="2006054">är helt uppriktig</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060442" ID="2006061" OldID="">går sin gilla gång
+          <Definition DoubleID="2030645" ID="2006060">fortgår som vanligt</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060443" ID="2006093" OldID="">går snett
+          <Definition DoubleID="2030249" ID="2006092">blir fel, misslyckas</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060445" ID="2006095" OldID="">går som katten kring het gröt
+          <Definition DoubleID="2031836" ID="2006094">vågar inte säga sitt ärende direkt</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060447" ID="2006117" OldID="">går sönder
+          <Definition DoubleID="2030263" ID="2006116">blir trasig</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060448" ID="7503307" OldID="">går till de sälla jaktmarkerna
+          <Definition DoubleID="2030394" ID="7503306">dör</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060449" ID="7503382" OldID="">går till det sociala
+          <Definition DoubleID="2030197" ID="7503381">begär ekonomisk hjälp av samhället</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060450" ID="2006137" OldID="">går till fots
+          <Definition DoubleID="2031397" ID="2006136">promenerar</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060451" ID="2006149" OldID="">går till spillo
+          <Definition DoubleID="2030683" ID="2006148">går förlorad</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060452" ID="2006199" OldID="">går till storms mot någon/något
+          <Definition DoubleID="2030048" ID="2006198">angriper någon/något häftigt</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060454" ID="2006209" OldID="">går till ytterligheter
+          <Definition DoubleID="2030682" ID="2006208">går för långt, använder extrema metoder</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060455" ID="2006237" OldID="">går undan
+          <Definition DoubleID="2030686" ID="2006236">går fort</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060458" ID="2006271" OldID="">går vidare
+          <Definition DoubleID="2030647" ID="2006270">fortsätter</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060459" ID="2004696" OldID="">går vilse
+          <Definition DoubleID="2031691" ID="2004695">tappar orienteringen, vet inte var man är</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060406" ID="7503527" OldID="">går åt helsike
+          <Definition DoubleID="2031182" ID="7503526">misslyckas helt</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060407" ID="7503531" OldID="">går åt pepparn
+          <Definition DoubleID="2030690" ID="7503530">går illa</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060408" ID="7504057" OldID="">går åt skogen
+          <Definition DoubleID="2031182" ID="7504056">misslyckas helt</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060432" ID="5005812" OldID="">går över styr
+          <Definition DoubleID="2030695" ID="5005813">går omkull, slutar illa</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060431" ID="7505664" OldID="">går över ån efter vatten
+          <Definition DoubleID="2030624" ID="7505663">försöker uppnå något på ett onödigt krångligt sätt</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060615" ID="8032751" OldID="">Helan går!
+          <Definition DoubleID="2031276" ID="8032752">Nu dricker vi första supen!</Definition>
+        </Idiom>
+      </Lexeme>
+      <Lexeme ID="7496" LexemeID="1053351" Lexemeno="2" VariantID="6520">
+        <Definition ID="9018307">fungerar; avlöper</Definition>
+        <Example ID="1053354" OldID="">Klockan går inte, vi måste dra upp den!</Example>
+        <Example ID="1053355" OldID="">Hur gick det på tävlingen? – Det gick bra!</Example>
+        <Graminfo ID="1053353-1" Order="1">ngt går (SÄTT)</Graminfo>
+        <Idiom DoubleID="2060169" ID="2005455" OldID="">det går ingen nöd på någon
+          <Definition DoubleID="2031236" ID="2005454">någon klarar sig fint</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060437" ID="2005793" OldID="">går på Guds försyn
+          <Definition DoubleID="2030696" ID="2005792">går på en slump, går utan kontroll</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060444" ID="5005766" OldID="">går som en dans
+          <Definition DoubleID="2030692" ID="7503517">går lätt och snabbt</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060446" ID="7503235" OldID="">går som på räls
+          <Definition DoubleID="2030703" ID="7503234">går väldigt bra</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060453" ID="8034947" OldID="">går till väga
+          <Definition DoubleID="2030600" ID="8034946">förfar, bär sig åt</Definition>
+        </Idiom>
+      </Lexeme>
+      <Lexeme ID="7497" LexemeID="1053357" Lexemeno="3" VariantID="6521">
+        <Definition ID="9018308">avgår, sätter igång</Definition>
+        <Example ID="1053360" OldID="">tåget går klockan 10</Example>
+        <Graminfo ID="1053359-1" Order="1">ngt går TID</Graminfo>
+      </Lexeme>
+      <Lexeme ID="7498" LexemeID="1053361" Lexemeno="4" VariantID="6522">
+        <Definition ID="9018309">spelas</Definition>
+        <Example ID="1053363" OldID="">På vilken biograf går filmen?</Example>
+        <Graminfo ID="8010735-1" Order="1">ngt går PLATS</Graminfo>
+      </Lexeme>
+      <Lexeme ID="7499" LexemeID="1053365" Lexemeno="5" VariantID="6523">
+        <Definition ID="9018310">får plats, ryms</Definition>
+        <Example ID="1053367" OldID="">det går tio liter i dunken</Example>
+        <Graminfo ID="8010736-1" Order="1">det går ngt (i ngt)</Graminfo>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1057860" Sortkey="hus">
+    <Lemma ID="1057860" LemmaID="3397" Rank="370" Type="subst." Value="hus" Variant="" VariantID="7077">
+      <Phonetic File="v2/185690_1.mp3">hu:s</Phonetic>
+      <Inflection Form="best.f.sing.">huset</Inflection>
+      <Inflection Form="obest.f.pl.">hus</Inflection>
+      <Inflection Form="best.f.pl.">husen</Inflection>
+      <Index Value="hus" />
+      <Index Value="huset" />
+      <Index Value="husen" />
+      <Index Value="husets" />
+      <Index Value="husens" />
+      <Lexeme ID="8170" Lexemeno="∙" VariantID="7077">
+        <Definition ID="9018953">byggnad där människor bor, arbetar eller förvarar saker</Definition>
+        <Illustration Type="picture" Value="9/hus.swf" Norlexin="page=9&amp;subpage=1" />
+        <Theme Tema="10:20" />
+        <Compound ID="8014133" OldID="">enfamiljs|hus</Compound>
+        <Compound ArticleID="1040378" ID="8015188" OldID="2993">fritids|hus</Compound>
+        <Compound ArticleID="1113166" ID="1057871" OldID="2990">rad|hus</Compound>
+        <Compound ArticleID="1126697" ID="1057872" OldID="2991">sjuk|hus</Compound>
+        <Compound ID="1057873" OldID="2992">sten|hus</Compound>
+        <Compound ID="1057874" OldID="">tvåvånings|hus</Compound>
+        <Compound ArticleID="1168041" DoubleID="2020664" ID="1057875" OldID="2995">varu|hus</Compound>
+        <Compound ArticleID="1173709" ID="1057876" OldID="2994">växt|hus</Compound>
+        <Example ID="8013642" OldID="">huset behövde renoveras</Example>
+        <Example ID="8013643" OldID="">de ska sälja lägenheten och köpa hus</Example>
+        <Idiom DoubleID="2060364" ID="1057867" OldID="548">Folkets hus
+          <Definition DoubleID="2030303" ID="1057868">byggnad med allmänna samlingslokaler</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060400" ID="1057869" OldID="">fullt hus
+          <Definition DoubleID="2031812" ID="1057870">utsålt</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060595" ID="2004332" OldID="">har öppet hus
+          <Definition DoubleID="2031696" ID="2004331">tar emot gäster som själva väljer när de vill komma</Definition>
+        </Idiom>
+        <Idiom DoubleID="2060525" ID="7503368" OldID="">håller hus
+          <Definition DoubleID="2030194" ID="7503367">befinner sig</Definition>
+        </Idiom>
+        <Index Value="enfamiljshus" />
+        <Index Value="enfamiljshuset" />
+        <Index Value="enfamiljshusets" />
+        <Index Value="enfamiljshusen" />
+        <Index Value="enfamiljshusens" />
+        <Index Type="prefix" Value="enfamiljs" />
+        <Index Type="suffix" Value="hus" />
+        <Index Type="suffix" Value="huset" />
+        <Index Type="suffix" Value="husets" />
+        <Index Type="suffix" Value="husen" />
+        <Index Type="suffix" Value="husens" />
+        <Index Value="fritidshus" />
+        <Index Value="fritidshuset" />
+        <Index Value="fritidshusets" />
+        <Index Value="fritidshusen" />
+        <Index Value="fritidshusens" />
+        <Index Type="prefix" Value="fritids" />
+        <Index Type="suffix" Value="hus" />
+        <Index Type="suffix" Value="huset" />
+        <Index Type="suffix" Value="husets" />
+        <Index Type="suffix" Value="husen" />
+        <Index Type="suffix" Value="husens" />
+        <Index Value="radhus" />
+        <Index Value="radhuset" />
+        <Index Value="radhusets" />
+        <Index Value="radhusen" />
+        <Index Value="radhusens" />
+        <Index Type="prefix" Value="rad" />
+        <Index Type="suffix" Value="hus" />
+        <Index Type="suffix" Value="huset" />
+        <Index Type="suffix" Value="husets" />
+        <Index Type="suffix" Value="husen" />
+        <Index Type="suffix" Value="husens" />
+        <Index Value="sjukhus" />
+        <Index Value="sjukhuset" />
+        <Index Value="sjukhusets" />
+        <Index Value="sjukhusen" />
+        <Index Value="sjukhusens" />
+        <Index Type="prefix" Value="sjuk" />
+        <Index Type="suffix" Value="hus" />
+        <Index Type="suffix" Value="huset" />
+        <Index Type="suffix" Value="husets" />
+        <Index Type="suffix" Value="husen" />
+        <Index Type="suffix" Value="husens" />
+        <Index Value="stenhus" />
+        <Index Value="stenhuset" />
+        <Index Value="stenhusets" />
+        <Index Value="stenhusen" />
+        <Index Value="stenhusens" />
+        <Index Type="prefix" Value="sten" />
+        <Index Type="suffix" Value="hus" />
+        <Index Type="suffix" Value="huset" />
+        <Index Type="suffix" Value="husets" />
+        <Index Type="suffix" Value="husen" />
+        <Index Type="suffix" Value="husens" />
+        <Index Value="tvåvåningshus" />
+        <Index Value="tvåvåningshuset" />
+        <Index Value="tvåvåningshusets" />
+        <Index Value="tvåvåningshusen" />
+        <Index Value="tvåvåningshusens" />
+        <Index Type="prefix" Value="tvåvånings" />
+        <Index Type="suffix" Value="hus" />
+        <Index Type="suffix" Value="huset" />
+        <Index Type="suffix" Value="husets" />
+        <Index Type="suffix" Value="husen" />
+        <Index Type="suffix" Value="husens" />
+        <Index Value="varuhus" />
+        <Index Value="varuhuset" />
+        <Index Value="varuhusets" />
+        <Index Value="varuhusen" />
+        <Index Value="varuhusens" />
+        <Index Type="prefix" Value="varu" />
+        <Index Type="suffix" Value="hus" />
+        <Index Type="suffix" Value="huset" />
+        <Index Type="suffix" Value="husets" />
+        <Index Type="suffix" Value="husen" />
+        <Index Type="suffix" Value="husens" />
+        <Index Value="växthus" />
+        <Index Value="växthuset" />
+        <Index Value="växthusets" />
+        <Index Value="växthusen" />
+        <Index Value="växthusens" />
+        <Index Type="prefix" Value="växt" />
+        <Index Type="suffix" Value="hus" />
+        <Index Type="suffix" Value="huset" />
+        <Index Type="suffix" Value="husets" />
+        <Index Type="suffix" Value="husen" />
+        <Index Type="suffix" Value="husens" />
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1115604" Sortkey="relativ">
+    <Lemma ID="1115604" LemmaID="2916" Rank="1666" Type="adj." Value="relativ" Variant="" VariantID="14195, 14196">
+      <Phonetic File="v2/295610_2.mp3">rẹl:ati:v<Alternate File="v2/295610_1.mp3" Spec="eller">rẹ:lati:v</Alternate>
+      </Phonetic>
+      <Inflection Form="tform">relativt</Inflection>
+      <Inflection Form="aform">relativa</Inflection>
+      <Index Value="relativ" />
+      <Index Value="relativt" />
+      <Index Value="relativa" />
+      <Index Value="relative" />
+      <Lexeme ID="16562" LexemeID="1115609" Lexemeno="1" VariantID="14195">
+        <Definition ID="9027191">som står i visst förhållande till något annat</Definition>
+        <Reference Lemmano="1" Type="antonym" Value="absolut" />
+        <Example ID="1115611" OldID="7995">relativa betyg</Example>
+        <Idiom ID="1115612" OldID="7996">allt är relativt
+          <Definition ID="8012484">allt beror på vad man jämför med</Definition>
+        </Idiom>
+      </Lexeme>
+      <Lexeme ID="16563" LexemeID="1115613" Lexemeno="2" VariantID="14196">
+        <Definition ID="9027192">som syftar tillbaka till ett ord i en tidigare sats</Definition>
+        <Example ID="1115616" OldID="">relativa pronomen som "som"</Example>
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1126697" Sortkey="sjukhus">
+    <Lemma ID="1126697" LemmaID="630" Rank="607" Type="subst." Value="sjuk|hus" Variant="" VariantID="15548">
+      <Phonetic File="v2/314992_1.mp3">²ʃụ:khu:s</Phonetic>
+      <Inflection Form="best.f.sing.">sjukhuset</Inflection>
+      <Inflection Form="obest.f.pl.">sjukhus</Inflection>
+      <Inflection Form="best.f.pl.">sjukhusen</Inflection>
+      <Index Value="sjukhus" />
+      <Index Value="sjukhuset" />
+      <Index Value="sjukhusen" />
+      <Index Value="sjukhusets" />
+      <Index Value="sjukhusens" />
+      <Lexeme ID="18047" Lexemeno="∙" VariantID="15548">
+        <Definition ID="9028656">institution där man vårdar sjuka, lasarett</Definition>
+        <Illustration Type="picture" Value="4/sjukhus.swf" Norlexin="page=4&amp;subpage=2" />
+        <Theme Tema="4:9" />
+        <Compound ID="1126706" OldID="6171">sjukhus|vård</Compound>
+        <Compound ID="1126707" OldID="6170">mental|sjukhus</Compound>
+        <Example ID="1126705" OldID="8803">de skadade fördes till sjukhus</Example>
+        <Example ID="1126704" OldID="">han fick ligga på sjukhus en vecka</Example>
+        <Index Value="sjukhusvård" />
+        <Index Value="sjukhusvårds" />
+        <Index Value="sjukhusvården" />
+        <Index Value="sjukhusvårdens" />
+        <Index Type="prefix" Value="sjukhus" />
+        <Index Type="suffix" Value="vård" />
+        <Index Type="suffix" Value="vårds" />
+        <Index Type="suffix" Value="vården" />
+        <Index Type="suffix" Value="vårdens" />
+        <Index Value="mentalsjukhus" />
+        <Index Value="mentalsjukhuset" />
+        <Index Value="mentalsjukhusets" />
+        <Index Value="mentalsjukhusen" />
+        <Index Value="mentalsjukhusens" />
+        <Index Type="prefix" Value="mental" />
+        <Index Type="suffix" Value="sjukhus" />
+        <Index Type="suffix" Value="sjukhuset" />
+        <Index Type="suffix" Value="sjukhusets" />
+        <Index Type="suffix" Value="sjukhusen" />
+        <Index Type="suffix" Value="sjukhusens" />
+      </Lexeme>
+    </Lemma>
+  </Article>
+  <Article ArticleID="1139347" Sortkey="springer">
+    <Lemma ID="1139347" LemmaID="2281" Rank="933" Type="verb" Value="springer" Variant="" VariantID="17078">
+      <Phonetic File="springer.mp3">sprịŋ:er</Phonetic>
+      <Inflection Form="infinitiv" Spec="att">springa</Inflection>
+      <Inflection Form="imperfekt">sprang</Inflection>
+      <Inflection Form="supinum" Spec="har">sprungit</Inflection>
+      <Inflection Form="perf.part." Spec="är">sprungen</Inflection>
+      <Inflection Form="imperativ" Spec="!">spring</Inflection>
+      <Index Value="springer" />
+      <Index Value="springa" />
+      <Index Value="sprang" />
+      <Index Value="sprungit" />
+      <Index Value="sprungen" />
+      <Index Value="spring" />
+      <Index Value="springs" />
+      <Index Value="sprangs" />
+      <Index Value="sprungits" />
+      <Index Value="sprungens" />
+      <Lexeme ID="19743" Lexemeno="∙" VariantID="17078">
+        <Definition ID="9030318">förflyttar sig genom att röra benen snabbt, löper</Definition>
+        <Example ID="1139355" OldID="">de fick springa för att hinna med bussen</Example>
+        <Example ID="3003078" OldID="">ibland tränar han på gym och ibland ger han sig ut och springer</Example>
+        <Graminfo ID="1139353-1" Order="1">ngn/ngt springer</Graminfo>
+        <Idiom DoubleID="2060145" ID="1139356" OldID="1460">den springande punkten
+          <Definition DoubleID="2030315" ID="1139357">den avgörande detaljen</Definition>
+        </Idiom>
+        <Idiom DoubleID="2061207" ID="2004433" OldID="">springer för allt vad tygen håller
+          <Definition DoubleID="2031623" ID="2004432">springer så fort man kan</Definition>
+        </Idiom>
+        <Idiom ID="2004622" OldID="">springer för glatta livet
+          <Definition ID="2004621">springer som om det gällde livet</Definition>
+        </Idiom>
+        <Idiom DoubleID="2061208" ID="2004758" OldID="">springer i kapp
+          <Definition DoubleID="2031716" ID="2004757">tävlar om vem som springer fortast</Definition>
+        </Idiom>
+        <Idiom DoubleID="2061209" ID="2004895" OldID="">springer läck
+          <Definition DoubleID="2030282" ID="2004894">börjar läcka (om fartyg)</Definition>
+        </Idiom>
+        <Idiom ID="2005151" OldID="">springer sin kos
+          <Definition DoubleID="2030640" ID="2005150">försvinner</Definition>
+        </Idiom>
+        <Idiom DoubleID="2061210" ID="7503519" OldID="">springer som yra höns
+          <Definition DoubleID="2030956" ID="7503518">irrar hit och dit</Definition>
+        </Idiom>
+      </Lexeme>
+    </Lemma>
+  </Article>
+</Dictionary>

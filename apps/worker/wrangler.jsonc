@@ -23,5 +23,9 @@
       "binding": "WIKISLOWNIK",
       "database_name": "wikislownik",
     },
+    {
+      "binding": "LEXIN",
+      "database_name": "lexin",
+    },
   ],
 }
