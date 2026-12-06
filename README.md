@@ -9,6 +9,7 @@ Open dictionaries as hosted MCP servers. Paste one URL into Claude, ChatGPT or a
 | [Nynorskordboka](https://ordbokene.no) | Norwegian Nynorsk | `https://dict.lymi.app/nn/mcp` | Early access |
 | [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) | Japanese–English | `https://dict.lymi.app/ja/mcp` | Early access |
 | [Wikisłownik](https://pl.wiktionary.org) | Polish | `https://dict.lymi.app/pl/mcp` | Early access |
+| [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) | Chinese–English | `https://dict.lymi.app/zh/mcp` | Not live yet |
 
 To add Sõnaveeb to Claude, open Settings, then Connectors, choose "Add custom connector" and paste `https://dict.lymi.app/et/mcp`. Other MCP clients take the same URL as a remote server over Streamable HTTP.
 
@@ -43,9 +44,18 @@ pnpm jmdict:load
 
 Then add `http://localhost:8787/ja/mcp`. Look words up in their dictionary form, such as 食べる; inflected forms such as 食べた are not matched yet.
 
+For Chinese, load CC-CEDICT the same way. It downloads about 4 MB:
+
+```bash
+pnpm cedict:build
+pnpm cedict:load
+```
+
+Then add `http://localhost:8787/zh/mcp`. Look words up in simplified or traditional characters, or in pinyin with tone marks, tone numbers or no tones: 学习, 學習, xué xí, xue2xi2 and xuexi all find 学习.
+
 ## Data and licenses
 
-The code is MIT. The dictionary data is not: each source keeps its own license, and this project shows only what the source publishes, with credit. Sõnaveeb data is © Eesti Keele Instituut, CC BY 4.0. Bokmålsordboka and Nynorskordboka data is © Universitetet i Bergen and Språkrådet, CC BY 4.0. JMdict data is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the [Group's licence](https://www.edrdg.org/edrdg/licence.html), CC BY-SA 4.0; answers from `/ja/mcp` are under the same license. Wikisłownik data is by Wikisłownik contributors, CC BY-SA 4.0, and answers from `/pl/mcp` stay under that license. [docs/data-sources.md](docs/data-sources.md) has the details for each source.
+The code is MIT. The dictionary data is not: each source keeps its own license, and this project shows only what the source publishes, with credit. Sõnaveeb data is © Eesti Keele Instituut, CC BY 4.0. Bokmålsordboka and Nynorskordboka data is © Universitetet i Bergen and Språkrådet, CC BY 4.0. JMdict data is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the [Group's licence](https://www.edrdg.org/edrdg/licence.html), CC BY-SA 4.0; answers from `/ja/mcp` are under the same license. Wikisłownik data is by Wikisłownik contributors, CC BY-SA 4.0, and answers from `/pl/mcp` stay under that license. CC-CEDICT data is published by MDBG and continues CEDICT by Paul Andrew Denisowski, CC BY-SA 4.0; answers from `/zh/mcp` stay under that license. [docs/data-sources.md](docs/data-sources.md) has the details for each source.
 
 ## Contributing
 

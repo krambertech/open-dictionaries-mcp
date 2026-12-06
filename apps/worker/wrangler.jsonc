@@ -23,5 +23,9 @@
       "binding": "WIKISLOWNIK",
       "database_name": "wikislownik",
     },
+    {
+      "binding": "CEDICT",
+      "database_name": "cedict",
+    },
   ],
 }

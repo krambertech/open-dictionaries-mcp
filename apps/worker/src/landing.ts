@@ -4,6 +4,7 @@ export interface Endpoints {
   nynorsk: URL;
   jmdict: URL;
   wikislownik: URL;
+  cedict: URL;
 }
 
 export function landingPage(endpoints: Endpoints): Response {
@@ -16,12 +17,14 @@ Bokmålsordboka (Norwegian Bokmål): ${endpoints.bokmal.href}
 Nynorskordboka (Norwegian Nynorsk): ${endpoints.nynorsk.href}
 JMdict (Japanese–English): ${endpoints.jmdict.href}
 Wikisłownik (Polish): ${endpoints.wikislownik.href}
+CC-CEDICT (Chinese–English): ${endpoints.cedict.href}
 
 Dictionary data:
 - EKI ühendsõnastik, Eesti Keele Instituut, through Sõnaveeb and the Ekilex API. License: CC BY 4.0.
 - Bokmålsordboka and Nynorskordboka, Universitetet i Bergen og Språkrådet, ordbøkene.no. License: CC BY 4.0.
 - JMdict: this site uses the JMdict dictionary file. It is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the Group's licence (https://www.edrdg.org/edrdg/licence.html). Project: https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project. License: CC BY-SA 4.0.
 - Wikisłownik contributors, through Kaikki.org and wiktextract. License: CC BY-SA 4.0.
+- CC-CEDICT, published by MDBG (https://www.mdbg.net/chinese/dictionary?page=cc-cedict), a continuation of CEDICT by Paul Andrew Denisowski. License: CC BY-SA 4.0.
 `;
   return new Response(text, { headers: { "content-type": "text/plain; charset=utf-8" } });
 }

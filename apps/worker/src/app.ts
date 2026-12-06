@@ -1,3 +1,4 @@
+import { createCedict } from "@open-dictionaries/cedict";
 import { createDictionaryServer, type Dictionary } from "@open-dictionaries/core";
 import { createJmdict } from "@open-dictionaries/jmdict";
 import { createOrdbokene, type DictionaryCode } from "@open-dictionaries/ordbokene";
@@ -13,6 +14,7 @@ export const BOKMAL_ROUTE = "/nb/mcp";
 export const NYNORSK_ROUTE = "/nn/mcp";
 export const JMDICT_ROUTE = "/ja/mcp";
 export const WIKISLOWNIK_ROUTE = "/pl/mcp";
+export const CEDICT_ROUTE = "/zh/mcp";
 
 const ORDBOKENE_ROUTES = new Map<string, DictionaryCode>([
   [BOKMAL_ROUTE, "bm"],
@@ -20,6 +22,7 @@ const ORDBOKENE_ROUTES = new Map<string, DictionaryCode>([
 ]);
 
 export interface Bindings {
+  CEDICT: D1Database;
   EKILEX_API_KEY: string;
   JMDICT: D1Database;
   LOOKUP_LIMITER: LookupLimiter;
@@ -52,6 +55,16 @@ function dictionaryFor(pathname: string, env: Bindings, upstream: Fetch): Dictio
       query: async (sql, params) =>
         (
           await env.WIKISLOWNIK.prepare(sql)
+            .bind(...params)
+            .all()
+        ).results,
+    });
+  }
+  if (pathname === CEDICT_ROUTE) {
+    return createCedict({
+      query: async (sql, params) =>
+        (
+          await env.CEDICT.prepare(sql)
             .bind(...params)
             .all()
         ).results,
@@ -92,6 +105,7 @@ export async function handle(
       nynorsk: new URL(NYNORSK_ROUTE, url),
       jmdict: new URL(JMDICT_ROUTE, url),
       wikislownik: new URL(WIKISLOWNIK_ROUTE, url),
+      cedict: new URL(CEDICT_ROUTE, url),
     });
   }
 
