@@ -2,7 +2,8 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { beforeEach, describe, expect, test } from "vitest";
 import detailsMaja from "../../../adapters/sonaveeb/fixtures/details_maja_eki.json" with { type: "json" };
 import formMajas from "../../../adapters/sonaveeb/fixtures/form_majas.json" with { type: "json" };
-import { handle, SONAVEEB_ROUTE } from "../src/app";
+import { fixtureQuery } from "../../../adapters/wikislownik/test/fixtures.ts";
+import { type Bindings, handle, SONAVEEB_ROUTE, WIKISLOWNIK_ROUTE } from "../src/app";
 import { ENTRY_TTL_SECONDS, type LookupCache, NO_ENTRY_TTL_SECONDS } from "../src/cache";
 import { LOOKUPS_PER_MINUTE, type LookupLimiter } from "../src/rate-limit";
 
@@ -39,6 +40,15 @@ class CountingLimiter implements LookupLimiter {
   }
 }
 
+const wikislownikQuery = await fixtureQuery();
+const wikislownikDatabase = {
+  prepare: (sql: string) => ({
+    bind: (...params: string[]) => ({
+      all: async () => ({ results: await wikislownikQuery(sql, params) }),
+    }),
+  }),
+} as unknown as Bindings["WIKISLOWNIK"];
+
 let ekilexRequests: string[];
 let cache: MemoryCache;
 let limiter: CountingLimiter;
@@ -67,14 +77,23 @@ function worker(input: string | URL | Request, init?: RequestInit, clientAddress
     passThroughOnException: () => {},
     props: {},
   } as unknown as ExecutionContext;
-  const env = { EKILEX_API_KEY: "test-key", LOOKUP_LIMITER: limiter };
+  const env = {
+    EKILEX_API_KEY: "test-key",
+    LOOKUP_LIMITER: limiter,
+    WIKISLOWNIK: wikislownikDatabase,
+  };
   return handle(request, env, ctx, { upstream: ekilex, cache });
 }
 
-async function lookup(query: string, clientAddress?: string, level = "full") {
+async function lookup(
+  query: string,
+  clientAddress?: string,
+  level = "full",
+  route = SONAVEEB_ROUTE,
+) {
   const client = new Client({ name: "test-client", version: "0.0.0" });
   await client.connect(
-    new StreamableHTTPClientTransport(new URL(`${ORIGIN}${SONAVEEB_ROUTE}`), {
+    new StreamableHTTPClientTransport(new URL(`${ORIGIN}${route}`), {
       fetch: (input, init) => worker(input, init, clientAddress),
     }),
   );
@@ -99,9 +118,10 @@ describe("worker", () => {
     expect(await response.json()).toEqual({ ok: true });
   });
 
-  test("shows the Sõnaveeb endpoint on the landing page", async () => {
-    const response = await worker(`${ORIGIN}/`);
-    expect(await response.text()).toContain(`${ORIGIN}${SONAVEEB_ROUTE}`);
+  test("shows the Sõnaveeb and Wikisłownik endpoints on the landing page", async () => {
+    const text = await (await worker(`${ORIGIN}/`)).text();
+    expect(text).toContain(`${ORIGIN}${SONAVEEB_ROUTE}`);
+    expect(text).toContain(`${ORIGIN}${WIKISLOWNIK_ROUTE}`);
   });
 
   test("returns 404 for unknown paths", async () => {
@@ -118,6 +138,38 @@ describe("worker", () => {
 
     expect(tools.map((tool) => tool.name)).toEqual(["lookup_word"]);
     expect(textOf(await lookup("tere"))).toBe('Sõnaveeb has no Estonian entry for "tere".');
+  });
+});
+
+describe("Wikisłownik", () => {
+  test("serves the Polish MCP server at /pl/mcp", async () => {
+    const client = new Client({ name: "test-client", version: "0.0.0" });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(`${ORIGIN}${WIKISLOWNIK_ROUTE}`), {
+        fetch: worker,
+      }),
+    );
+    const { tools } = await client.listTools();
+    await client.close();
+
+    expect(tools.map((tool) => tool.name)).toEqual(["lookup_word"]);
+    expect(tools[0]?.description).toContain("Polish");
+  });
+
+  test("answers an inflected form with its headword and the Wikisłownik credit", async () => {
+    const text = textOf(await lookup("psa", undefined, "full", WIKISLOWNIK_ROUTE));
+
+    expect(text).toContain('"psa" is genitive singular or accusative singular of pies.');
+    expect(text).toContain("Canis familiaris, zwierzę domowe");
+    expect(text).toContain(
+      "Source: Wikisłownik dump of 2026-10-01, Wikisłownik contributors, via Kaikki.org and wiktextract. CC BY-SA 4.0. https://pl.wiktionary.org/wiki/pies",
+    );
+  });
+
+  test("says when Wikisłownik has no Polish entry", async () => {
+    const text = textOf(await lookup("xyzzy", undefined, "full", WIKISLOWNIK_ROUTE));
+
+    expect(text).toBe('Wikisłownik has no Polish entry for "xyzzy".');
   });
 });
 

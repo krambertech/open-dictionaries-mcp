@@ -5,6 +5,7 @@ Open dictionaries as hosted MCP servers. Paste one URL into Claude, ChatGPT or a
 | Dictionary | Language | Endpoint | Status |
 |---|---|---|---|
 | [Sõnaveeb](https://sonaveeb.ee) | Estonian | `https://dict.lymi.app/et/mcp` | Early access |
+| [Wikisłownik](https://pl.wiktionary.org) | Polish | `https://dict.lymi.app/pl/mcp` | Early access |
 
 To add Sõnaveeb to Claude, open Settings, then Connectors, choose "Add custom connector" and paste `https://dict.lymi.app/et/mcp`. Other MCP clients take the same URL as a remote server over Streamable HTTP.
 
@@ -32,7 +33,7 @@ Then add `http://localhost:8787/et/mcp` to your MCP client.
 
 ## Data and licenses
 
-The code is MIT. The dictionary data is not: each source keeps its own license, and this project shows only what the source publishes, with credit. Sõnaveeb data is © Eesti Keele Instituut, CC BY 4.0. [docs/data-sources.md](docs/data-sources.md) has the details for each source.
+The code is MIT. The dictionary data is not: each source keeps its own license, and this project shows only what the source publishes, with credit. Sõnaveeb data is © Eesti Keele Instituut, CC BY 4.0. Wikisłownik data is by Wikisłownik contributors, CC BY-SA 4.0, and answers from `/pl/mcp` stay under that license. [docs/data-sources.md](docs/data-sources.md) has the details for each source.
 
 ## Contributing
 

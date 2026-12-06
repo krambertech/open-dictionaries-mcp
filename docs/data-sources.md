@@ -24,3 +24,42 @@ Every dictionary served here has a license that allows hosted, commercial reuse 
 **Not included.** Specialist dictionaries and term bases in Ekilex have their own owners and terms. Only dataset `eki` is served.
 
 **Open with EKI.** Whether one shared API key behind a public server is acceptable, how much load EKI is comfortable with, and whether the audio recordings are CC BY 4.0 too. The audio is not served until EKI answers.
+
+## Wikisłownik (Polish)
+
+| | |
+|---|---|
+| Publisher | Wikisłownik contributors, hosted by the Wikimedia Foundation |
+| Dataset | Polish (`lang_code` `pl`) records of the Kaikki.org wiktextract extraction of the plwiktionary dump |
+| Access | Bulk download, `https://kaikki.org/plwiktionary/raw-wiktextract-data.jsonl.gz`, loaded into the D1 database `wikislownik` |
+| License | CC BY-SA 4.0, commercial use allowed ([Wikisłownik footer](https://pl.wiktionary.org/wiki/kot), [Wikimedia terms of use](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use), [Kaikki.org](https://kaikki.org/plwiktionary/)) |
+| Endpoint | `/pl/mcp` |
+
+Wikisłownik's footer reads "Tekst udostępniany na licencji Creative Commons: uznanie autorstwa, na tych samych warunkach" and links CC BY-SA 4.0. Kaikki.org says its extraction "is made available under the same licenses as Wiktionary - both CC-BY-SA and GFDL". This project uses it under CC BY-SA 4.0.
+
+**Credit line.** Each tool answer ends with: `Source: Wikisłownik dump of <date>, Wikisłownik contributors, via Kaikki.org and wiktextract. CC BY-SA 4.0. <link to the word on pl.wiktionary.org> (retrieved <date>)`, then the license link, a pointer to the page history for authors, and a link to this section. The date is the dump date Kaikki.org names, not the day of the lookup.
+
+**Share-alike.** Answers are adapted material under CC BY-SA 4.0, and so are the recorded fixtures in `adapters/wikislownik/fixtures`. Anyone who reuses an answer must keep that license.
+
+**What this project changes.**
+
+- keeps only the Polish section of each page;
+- reformats entries as plain text and structured JSON, with English names for parts of speech, grammatical tags and form labels;
+- assigns each synonym and translation to the senses its number range names;
+- strips the leading comma the extractor leaves on some form-of definitions;
+- shows each usage note once per entry instead of under every sense, and leaves out "zobacz też" navigation notes;
+- appends the citation to each quoted example, and drops the word "table" that the extractor puts in place of a citation for examples taken from tables.
+
+**Not included.** Pronunciation, audio, etymology, related words, antonyms, hypernyms, proverbs, images and inflection tables. Translations other than English, German, French, Spanish, Italian, Ukrainian, Russian and Czech. Inflected forms are used only to find the entry and name the matched form.
+
+**Refresh.** [`.github/workflows/wikislownik.yml`](../.github/workflows/wikislownik.yml) rebuilds the database on the 4th of each month from the newest extraction. Kaikki.org extracts roughly monthly. The license sets no refresh rule.
+
+**Other Polish sources checked on 2026-12-06.**
+
+- *Wielki słownik języka polskiego PAN* (wsjp.pl, IJP PAN): no license or terms of use on the site, only "Copyright© Instytut Języka Polskiego PAN". `robots.txt` sets `Crawl-delay: 300` and disallows `/szukaj`. Not served. Permission would come from Instytut Języka Polskiego PAN, ijp@ijppan.pl.
+- *sjp.pl*: the inflection list is GPL 2, LGPL 2.1, CC BY 4.0 or Apache 2.0, at the user's choice ([sjp.pl/sl/odmiany](https://sjp.pl/sl/odmiany/)). The definitions carry no license, only "© Zespół SJP.PL". Not served.
+- *plWordNet (Słowosieć)*: free for commercial use under a license modeled on the Princeton WordNet license ([slowosiec.pl](https://slowosiec.pl/en/about#license)). A candidate for synonyms and relations later. It has no inflection.
+- *Wikidata lexemes*: CC0, but only 5,180 Polish lexemes.
+- *PoliMorf*: inflection only, 2-clause BSD ([zil.ipipan.waw.pl/PoliMorf](https://zil.ipipan.waw.pl/PoliMorf)).
+
+**Open with the publisher.** None. CC BY-SA 4.0 needs no permission.
