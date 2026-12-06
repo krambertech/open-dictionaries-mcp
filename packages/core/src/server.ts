@@ -13,7 +13,9 @@ export function createDictionaryServer(dictionary: Dictionary): McpServer {
     "lookup_word",
     {
       title: `Look up a ${dictionary.languageName} word in ${dictionary.name}`,
-      description: `Use when the user asks what a ${dictionary.languageName} word means, gives an inflected form and wants its base word, or needs examples, synonyms or translations. Accepts any form of the word. Set level to "learner" for the simpler senses and examples written for language learners.`,
+      description: dictionary.matchesInflectedForms
+        ? `Use when the user asks what a ${dictionary.languageName} word means, gives an inflected form and wants its base word, or needs examples, synonyms or translations. Accepts any form of the word. Set level to "learner" for the simpler senses and examples written for language learners.`
+        : `Use when the user asks what a ${dictionary.languageName} word means, how it is written or read, or needs its senses. Pass the dictionary form of the word: inflected forms are not matched.`,
       inputSchema: z.object({
         query: z.string().trim().min(1).max(100),
         level: Level.default("full"),

@@ -5,6 +5,7 @@ Open dictionaries as hosted MCP servers. Paste one URL into Claude, ChatGPT or a
 | Dictionary | Language | Endpoint | Status |
 |---|---|---|---|
 | [Sõnaveeb](https://sonaveeb.ee) | Estonian | `/et/mcp` | In development |
+| [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) | Japanese–English | `/ja/mcp` | In development |
 
 The public host is not live yet. Until it is, run the server locally.
 
@@ -28,9 +29,18 @@ pnpm dev
 
 Then add `http://localhost:8787/et/mcp` to your MCP client.
 
+For Japanese, load JMdict into the local database once, and again after each EDRDG release you want. It downloads about 11 MB:
+
+```bash
+pnpm jmdict:build
+pnpm jmdict:load
+```
+
+Then add `http://localhost:8787/ja/mcp`. Look words up in their dictionary form, such as 食べる; inflected forms such as 食べた are not matched yet.
+
 ## Data and licenses
 
-The code is MIT. The dictionary data is not: each source keeps its own license, and this project shows only what the source publishes, with credit. Sõnaveeb data is © Eesti Keele Instituut, CC BY 4.0. [docs/data-sources.md](docs/data-sources.md) has the details for each source.
+The code is MIT. The dictionary data is not: each source keeps its own license, and this project shows only what the source publishes, with credit. Sõnaveeb data is © Eesti Keele Instituut, CC BY 4.0. JMdict data is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the [Group's licence](https://www.edrdg.org/edrdg/licence.html), CC BY-SA 4.0; answers from `/ja/mcp` are under the same license. [docs/data-sources.md](docs/data-sources.md) has the details for each source.
 
 ## Contributing
 
