@@ -1,17 +1,32 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { DICTIONARIES } from "../apps/site/src/data/catalog.ts";
+import { dictionaryMark, root, site, siteColours } from "./site-art.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sources = join(root, "apps/worker/site-assets");
 const rendered = join(sources, "rendered");
 const output = join(root, "apps/worker/src/icons.generated.ts");
 
-const DICTIONARY_ICONS = ["et", "nb", "nn", "ja", "pl", "sv", "zh", "fr", "de", "es"];
+const DICTIONARY_ICONS = DICTIONARIES.map((dictionary) => dictionary.slug);
 
 const { values } = parseArgs({ options: { "embed-only": { type: "boolean", default: false } } });
+
+function draw() {
+  mkdirSync(join(sources, "icons"), { recursive: true });
+  const colours = siteColours();
+  for (const dictionary of DICTIONARIES) {
+    const colour = colours[dictionary.slug];
+    if (!colour) throw new Error(`global.css has no --${dictionary.slug} colour.`);
+    writeFileSync(
+      join(sources, "icons", `${dictionary.slug}.svg`),
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">${dictionaryMark(dictionary, colour)}</svg>\n`,
+    );
+  }
+  copyFileSync(join(site, "public/favicon.svg"), join(sources, "icons/open-dictionaries.svg"));
+}
 
 function rasterize(svg, size, out) {
   execFileSync("rsvg-convert", ["-w", String(size), "-h", String(size), svg, "-o", out]);
@@ -43,11 +58,9 @@ function render() {
   }
   const mark = join(sources, "icons/open-dictionaries.svg");
   rasterize(mark, 192, join(rendered, "open-dictionaries-192.png"));
-  rasterize(mark, 180, join(rendered, "apple-touch-icon.png"));
-  const smallMark = join(sources, "icons/open-dictionaries-small.svg");
   const favicon = [16, 32, 48].map((size) => {
     const file = join(rendered, `favicon-${size}.png`);
-    rasterize(size < 48 ? smallMark : mark, size, file);
+    rasterize(mark, size, file);
     return { size, data: readFileSync(file) };
   });
   writeFileSync(join(rendered, "favicon.ico"), icoFromPngs(favicon));
@@ -55,15 +68,13 @@ function render() {
 
 const SERVED = {
   "/favicon.ico": ["rendered/favicon.ico", "image/x-icon"],
-  "/favicon.svg": ["icons/open-dictionaries.svg", "image/svg+xml"],
-  "/apple-touch-icon.png": ["rendered/apple-touch-icon.png", "image/png"],
   "/icons/open-dictionaries.svg": ["icons/open-dictionaries.svg", "image/svg+xml"],
   "/icons/open-dictionaries-192.png": ["rendered/open-dictionaries-192.png", "image/png"],
   "/icons/open-dictionaries-512.png": ["rendered/open-dictionaries-512.png", "image/png"],
   ...Object.fromEntries(
-    DICTIONARY_ICONS.flatMap((code) => [
-      [`/icons/${code}.svg`, [`icons/${code}.svg`, "image/svg+xml"]],
-      [`/icons/${code}-512.png`, [`rendered/${code}-512.png`, "image/png"]],
+    DICTIONARY_ICONS.flatMap((slug) => [
+      [`/icons/${slug}.svg`, [`icons/${slug}.svg`, "image/svg+xml"]],
+      [`/icons/${slug}-512.png`, [`rendered/${slug}-512.png`, "image/png"]],
     ]),
   ),
 };
@@ -90,6 +101,9 @@ function embed() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  if (!values["embed-only"]) render();
+  if (!values["embed-only"]) {
+    draw();
+    render();
+  }
   embed();
 }

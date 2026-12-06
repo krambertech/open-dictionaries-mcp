@@ -4,7 +4,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    url: { type: "string", default: "http://localhost:8787/et/mcp" },
+    url: { type: "string", default: "http://localhost:8787/sonaveeb/mcp" },
     tool: { type: "string", default: "lookup_word" },
     level: { type: "string", default: "full" },
     json: { type: "boolean", default: false },

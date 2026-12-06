@@ -1,0 +1,56 @@
+---
+import "../styles/global.css";
+import Seo from "../components/seo.astro";
+import SiteFooter from "../components/site-footer.astro";
+import SiteHeader from "../components/site-header.astro";
+import { pagePath } from "../data/paths";
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  current?: "dictionaries" | "docs";
+  structuredData?: Record<string, unknown>[];
+}
+const { title, description, image, current, structuredData } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#FBFBF9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151413" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link
+      rel="preload"
+      href="/fonts/atkinson-hyperlegible-next-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <Seo
+      title={title}
+      description={description}
+      path={pagePath(Astro.url.pathname)}
+      image={image}
+      structuredData={structuredData}
+    />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <SiteHeader current={current} />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter />
+    <p class="visually-hidden" role="status" data-announcer></p>
+    <script>
+      import "../scripts/site";
+    </script>
+  </body>
+</html>

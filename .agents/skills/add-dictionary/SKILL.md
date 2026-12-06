@@ -42,9 +42,9 @@ Every answer carries an `Attribution` with a link to the word on the source's ow
 
 ## 4. Serve it
 
-- Route `/<language>/mcp` in [apps/worker/src/app.ts](../../../apps/worker/src/app.ts), with the BCP 47 tag as the language, such as `/ja/mcp`. When two dictionaries share a language, ask the user for the path.
+- Route `/<slug>/mcp` in [apps/worker/src/app.ts](../../../apps/worker/src/app.ts). The slug is the dictionary's name in lowercase ASCII, such as `/jmdict/mcp`, so two dictionaries for one language never collide. The same slug names the website page and the server in client configs.
 - Add each new secret to `secrets.required` in `apps/worker/wrangler.jsonc`, to the `Secrets` interface, and to the contract workflow.
-- Add a Worker test that lists the tools over HTTP, a row in the README's dictionary table, and a line on the landing page.
+- Add a Worker test that lists the tools over HTTP, a row in the README's dictionary table, and an entry in [the site catalog](../../../apps/site/src/data/catalog.ts). The entry builds the dictionary's page, its setup steps and its row on the home page. Its example questions must be ones a real `pnpm try` call answers. Add a `--<slug>` colour token in [global.css](../../../apps/site/src/styles/global.css), a `/<language code> /<slug> 301` line in [_redirects](../../../apps/site/public/_redirects), and a section in [the site's Data and licenses page](../../../apps/site/src/content/docs/data.md). Then run `pnpm icons:build` and `pnpm og:build` on macOS with librsvg installed (`brew install librsvg`). The first draws the server's icon from the catalog entry and the colour, which the Worker serves at `/icons/<slug>.svg`. The second draws the page's share image at `public/og/<slug>.png`.
 
 ## 5. Prove it
 

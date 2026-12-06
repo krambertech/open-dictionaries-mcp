@@ -1,0 +1,112 @@
+---
+interface Props {
+  text: string;
+  label?: string;
+  done?: string;
+  variant?: "primary" | "quiet";
+  class?: string;
+  describedBy?: string;
+}
+const {
+  text,
+  label = "Copy URL",
+  done = "Copied",
+  variant = "primary",
+  class: className,
+  describedBy,
+} = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={["button", "copy", variant === "primary" && "primary", className]}
+  data-copy={text}
+  data-done={done}
+  aria-describedby={describedBy}
+>
+  <span class="copy-icons" aria-hidden="true">
+    <svg class="icon copy-icon" viewBox="0 0 24 24">
+      <rect x="8.5" y="8.5" width="11" height="11" rx="2.5"></rect>
+      <path d="M15.5 5.5v-.5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h.5"></path>
+    </svg>
+    <svg class="icon check-icon" viewBox="0 0 24 24">
+      <path d="m5 12.5 4.5 4.5L19 7.5"></path>
+    </svg>
+  </span>
+  <span class="copy-label">{label}</span>
+</button>
+
+<style>
+  .copy {
+    flex: none;
+    overflow: hidden;
+    transition:
+      background-color var(--medium) ease,
+      color var(--medium) ease,
+      width var(--medium) var(--ease-out),
+      transform var(--fast) var(--ease-out);
+  }
+
+  .copy-icons {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    width: 1.05em;
+    height: 1.05em;
+  }
+
+  .copy-icons svg {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    transition:
+      opacity var(--medium) var(--ease-out),
+      transform var(--slow) var(--ease-settle),
+      filter var(--medium) var(--ease-out);
+  }
+
+  .check-icon {
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+    filter: blur(3px);
+    stroke-width: 2.6;
+  }
+
+  .copy-label {
+    display: inline-block;
+    transition:
+      opacity var(--fast) ease,
+      transform var(--medium) var(--ease-out);
+  }
+
+  .copy[data-state="done"],
+  .copy[data-state="done"]:hover {
+    background: var(--tile);
+    border-color: var(--tile);
+    color: #fff;
+  }
+
+  .copy[data-state="done"] .check-icon {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    color: var(--ribbon);
+  }
+
+  .copy[data-state="done"] .copy-icon {
+    opacity: 0;
+    transform: scale(0.5) rotate(15deg);
+    filter: blur(3px);
+  }
+
+  .copy[data-state="swap"] .copy-label {
+    opacity: 0;
+    transform: translateY(35%);
+  }
+
+  .copy.quiet {
+    height: 2.125rem;
+    padding: 0 var(--space-3);
+    font-size: var(--text-xs);
+  }
+</style>

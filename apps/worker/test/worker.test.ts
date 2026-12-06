@@ -24,6 +24,7 @@ import {
   JMDICT_ROUTE,
   LEXIN_ROUTE,
   CEDICT_ROUTE,
+  FIRST_ROUTES,
   NYNORSK_ROUTE,
   SONAVEEB_ROUTE,
   WIKCIONARIO_ROUTE,
@@ -34,6 +35,15 @@ import { ENTRY_TTL_SECONDS, type LookupCache, NO_ENTRY_TTL_SECONDS } from "../sr
 import { LOOKUPS_PER_MINUTE, type LookupLimiter } from "../src/rate-limit";
 
 const ORIGIN = "http://localhost:8787";
+
+const NOT_FOUND_PAGE = "<h1>Page not found</h1>";
+
+const siteAssets = {
+  fetch: async (input: RequestInfo | URL) =>
+    new URL(new Request(input).url).pathname === "/404"
+      ? new Response(NOT_FOUND_PAGE, { headers: { "content-type": "text/html" } })
+      : new Response("missing", { status: 404 }),
+};
 
 type SqlQuery = (sql: string, params: string[]) => Promise<unknown[]>;
 
@@ -162,6 +172,7 @@ function worker(input: string | URL | Request, init?: RequestInit, clientAddress
     WIKTIONARY_FR: wiktionaryFr,
     LOOKUP_LIMITER: limiter,
     WIKISLOWNIK: wikislownik,
+    ASSETS: siteAssets,
   };
   return handle(request, env, ctx, { upstream, cache });
 }
@@ -230,9 +241,14 @@ describe("worker", () => {
     expect(await response.json()).toEqual({ ok: true });
   });
 
-  test("shows every endpoint on the landing page", async () => {
-    const text = await (await worker(`${ORIGIN}/`)).text();
-    for (const route of [
+  test("answers unknown paths with the site's not-found page and status 404", async () => {
+    const response = await worker(`${ORIGIN}/nope`);
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe(NOT_FOUND_PAGE);
+  });
+
+  test("serves each dictionary at /<name>/mcp", () => {
+    expect([...FIRST_ROUTES.values()]).toEqual([
       SONAVEEB_ROUTE,
       BOKMAL_ROUTE,
       NYNORSK_ROUTE,
@@ -243,19 +259,15 @@ describe("worker", () => {
       WIKTIONNAIRE_ROUTE,
       GERMAN_WIKTIONARY_ROUTE,
       WIKCIONARIO_ROUTE,
-    ]) {
-      expect(text).toContain(`${ORIGIN}${route}`);
-    }
+    ]);
   });
 
-  test("credits KANJIDIC2 on the landing page", async () => {
-    const text = await (await worker(`${ORIGIN}/`)).text();
-    expect(text).toContain("https://www.edrdg.org/wiki/index.php/KANJIDIC_Project");
-  });
-
-  test("returns 404 for unknown paths", async () => {
-    expect((await worker(`${ORIGIN}/nope`)).status).toBe(404);
-  });
+  test.each([...FIRST_ROUTES])(
+    "still serves %s for clients added before the rename, like %s",
+    async (first, route) => {
+      expect(await toolsAt(first)).toEqual(await toolsAt(route));
+    },
+  );
 
   test("serves an endpoint pasted with a trailing slash", async () => {
     expect(await toolsAt(`${SONAVEEB_ROUTE}/`)).toContain("lookup_word");
@@ -271,10 +283,10 @@ describe("worker", () => {
     expect(info).toMatchObject({
       name: "sonaveeb-dictionary",
       title: "Sõnaveeb (Estonian dictionary)",
-      websiteUrl: `${ORIGIN}/`,
+      websiteUrl: `${ORIGIN}/sonaveeb`,
       icons: [
-        { src: `${ORIGIN}/icons/et-512.png`, mimeType: "image/png", sizes: ["512x512"] },
-        { src: `${ORIGIN}/icons/et.svg`, mimeType: "image/svg+xml", sizes: ["any"] },
+        { src: `${ORIGIN}/icons/sonaveeb-512.png`, mimeType: "image/png", sizes: ["512x512"] },
+        { src: `${ORIGIN}/icons/sonaveeb.svg`, mimeType: "image/svg+xml", sizes: ["any"] },
       ],
     });
     for (const icon of info?.icons ?? []) {
@@ -283,6 +295,38 @@ describe("worker", () => {
       expect(response.headers.get("content-type")).toBe(icon.mimeType);
     }
   });
+
+  test.each([...FIRST_ROUTES])(
+    "gives %s the same icons as %s, named after the dictionary",
+    async (first, route) => {
+      const slug = route.split("/")[1];
+      const iconsAt = async (path: string) => {
+        const client = new Client({ name: "test-client", version: "0.0.0" });
+        await client.connect(
+          new StreamableHTTPClientTransport(new URL(`${ORIGIN}${path}`), { fetch: worker }),
+        );
+        const info = client.getServerVersion();
+        await client.close();
+        return info?.icons?.map((icon) => icon.src);
+      };
+      const icons = [`${ORIGIN}/icons/${slug}-512.png`, `${ORIGIN}/icons/${slug}.svg`];
+      expect(await iconsAt(first)).toEqual(icons);
+      expect(await iconsAt(route)).toEqual(icons);
+    },
+  );
+
+  test.each([...FIRST_ROUTES])(
+    "still serves the icon URLs %s listed before the rename to %s",
+    async (first, route) => {
+      const [code, slug] = [first.split("/")[1], route.split("/")[1]];
+      for (const suffix of [".svg", "-512.png"]) {
+        const old = await worker(`${ORIGIN}/icons/${code}${suffix}`);
+        const current = await worker(`${ORIGIN}/icons/${slug}${suffix}`);
+        expect(old.status).toBe(200);
+        expect(await old.arrayBuffer()).toEqual(await current.arrayBuffer());
+      }
+    },
+  );
 
   test("serves a favicon for the domain", async () => {
     const response = await worker(`${ORIGIN}/favicon.ico`);
@@ -332,7 +376,7 @@ describe("worker", () => {
 });
 
 describe("KANJIDIC2 on the Japanese endpoint", () => {
-  test("lists lookup_kanji next to lookup_word only at /ja/mcp", async () => {
+  test("lists lookup_kanji next to lookup_word only on JMdict", async () => {
     expect(await toolsAt(JMDICT_ROUTE)).toEqual(["lookup_word", "lookup_kanji"]);
     for (const route of [BOKMAL_ROUTE, WIKISLOWNIK_ROUTE]) {
       expect(await toolsAt(route)).toEqual(["lookup_word"]);
@@ -404,7 +448,7 @@ describe("Ordbøkene endpoints", () => {
 });
 
 describe("Wikisłownik", () => {
-  test("serves the Polish MCP server at /pl/mcp", async () => {
+  test("serves the Polish MCP server", async () => {
     const client = new Client({ name: "test-client", version: "0.0.0" });
     await client.connect(
       new StreamableHTTPClientTransport(new URL(`${ORIGIN}${WIKISLOWNIK_ROUTE}`), {
@@ -436,7 +480,7 @@ describe("Wikisłownik", () => {
 });
 
 describe("Lexin", () => {
-  test("serves the Swedish MCP server at /sv/mcp", async () => {
+  test("serves the Swedish MCP server", async () => {
     const client = new Client({ name: "test-client", version: "0.0.0" });
     await client.connect(
       new StreamableHTTPClientTransport(new URL(`${ORIGIN}${LEXIN_ROUTE}`), { fetch: worker }),
@@ -466,7 +510,7 @@ describe("Lexin", () => {
 });
 
 describe("CC-CEDICT", () => {
-  test("serves the Chinese MCP server at /zh/mcp", async () => {
+  test("serves the Chinese MCP server", async () => {
     const client = new Client({ name: "test-client", version: "0.0.0" });
     await client.connect(
       new StreamableHTTPClientTransport(new URL(`${ORIGIN}${CEDICT_ROUTE}`), { fetch: worker }),

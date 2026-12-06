@@ -1,0 +1,33 @@
+---
+import type { Dictionary } from "../data/catalog";
+
+interface Props {
+  dictionary: Dictionary;
+  size?: number;
+  class?: string;
+}
+const { dictionary, size = 48, class: className } = Astro.props;
+const cjkFont = { ja: "var(--jp)", zh: "var(--zh)" }[dictionary.lang];
+---
+
+<svg
+  class:list={["mark", className]}
+  viewBox="0 0 64 64"
+  width={size}
+  height={size}
+  role="img"
+  aria-label={`${dictionary.name} mark`}
+>
+  <rect width="64" height="64" rx="14" fill={`var(--${dictionary.slug})`}></rect>
+  <text
+    x="27"
+    y={cjkFont ? 47 : 49}
+    text-anchor="middle"
+    fill="#FFFFFF"
+    font-size={cjkFont ? 33 : 42}
+    font-weight="700"
+    font-family={cjkFont ?? "var(--sans)"}
+    lang={dictionary.lang}>{dictionary.glyph}</text
+  >
+  <path class="ribbon" d="M42 -4h11v26l-5.5-4.6L42 22z" fill="#F0B443"></path>
+</svg>

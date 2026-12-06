@@ -1,0 +1,53 @@
+---
+import { LYMI, REPOSITORY_URL, SITE_NAME, SITE_ORIGIN } from "../data/catalog";
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  image?: string;
+  structuredData?: Record<string, unknown>[];
+}
+
+const { title, description, path, image = "/og/home.png", structuredData = [] } = Astro.props;
+const canonical = new URL(path, SITE_ORIGIN).href;
+const imageUrl = new URL(image, SITE_ORIGIN).href;
+const organization = {
+  "@type": "Organization",
+  "@id": `${LYMI.url}/#organization`,
+  name: LYMI.name,
+  url: LYMI.url,
+};
+const graph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    organization,
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_ORIGIN}/#website`,
+      name: SITE_NAME,
+      url: SITE_ORIGIN,
+      publisher: { "@id": organization["@id"] },
+      sameAs: [REPOSITORY_URL],
+    },
+    ...structuredData,
+  ],
+};
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+<script type="application/ld+json" set:html={JSON.stringify(graph)} />

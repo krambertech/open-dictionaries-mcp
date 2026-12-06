@@ -1,0 +1,131 @@
+---
+import DictionaryMark from "./dictionary-mark.astro";
+import { DICTIONARIES, isLive } from "../data/catalog";
+---
+
+<ol class="dictionaries" aria-label="Dictionaries">
+  {
+    DICTIONARIES.map((dictionary) => (
+      <li>
+        <a class="row" href={`/${dictionary.slug}`}>
+          <DictionaryMark dictionary={dictionary} size={52} />
+          <span class="names">
+            <span class="name">{dictionary.name}</span>
+            <span class="language">
+              {dictionary.language.english}
+              <span class="native" lang={dictionary.lang}>
+                {dictionary.language.native}
+              </span>
+            </span>
+          </span>
+          {!isLive(dictionary) && (
+            <span class="chip soon">
+              <span class="dot" />
+              Coming soon
+            </span>
+          )}
+          <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .dictionaries {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .dictionaries li {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-3) var(--space-4) 0;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .row :global(.mark) {
+    flex: none;
+  }
+
+  .row :global(.ribbon) {
+    transition: transform var(--slow) var(--ease-settle);
+  }
+
+  .row:hover :global(.ribbon) {
+    transform: translateY(4px);
+  }
+
+  .names {
+    display: grid;
+    min-width: 0;
+  }
+
+  .name {
+    font-size: var(--text-xl);
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .language {
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+  }
+
+  .native {
+    color: var(--ink-3);
+    margin-left: 0.4em;
+  }
+
+  .arrow {
+    grid-column: 4;
+    color: var(--ink-3);
+    transition:
+      transform var(--medium) var(--ease-out),
+      color var(--fast) ease;
+  }
+
+  .row:hover .arrow {
+    color: var(--ink);
+    transform: translateX(3px);
+  }
+
+  .row:hover .name {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.18em;
+  }
+
+  @media (max-width: 480px) {
+    .row {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      row-gap: var(--space-2);
+    }
+
+    .chip {
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: start;
+    }
+
+    .arrow {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+    }
+
+    .row :global(.mark) {
+      grid-row: 1 / span 2;
+    }
+  }
+</style>

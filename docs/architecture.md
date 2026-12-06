@@ -1,10 +1,10 @@
 # Architecture: open dictionary MCP server, starting with Sõnaveeb
 
-Status: slice 1 built and deployed to `https://dict.lymi.app/et/mcp`, 2026-12-06. Per-dictionary answers and Sõnaveeb's four tools designed and built on 2026-12-06. The repository is `open-dictionaries-mcp`.
+Status: slice 1 built and deployed to `https://dict.lymi.app/sonaveeb/mcp`, 2026-12-06. It was first served at `/et/mcp`, which still answers. Per-dictionary answers and Sõnaveeb's four tools designed and built on 2026-12-06. The repository is `open-dictionaries-mcp`.
 
 ## Summary
 
-The project is one public MCP server for each dictionary, all running in one Cloudflare Worker. Anyone adds a dictionary by pasting its URL, for example `https://dict.lymi.app/et/mcp`, with no account and no API key of their own. The Worker calls the Ekilex API with the project's key, keeps only what Sõnaveeb publishes, and caches the result.
+The project is one public MCP server for each dictionary, all running in one Cloudflare Worker. Anyone adds a dictionary by pasting its URL, for example `https://dict.lymi.app/sonaveeb/mcp`, with no account and no API key of their own. The Worker calls the Ekilex API with the project's key, keeps only what Sõnaveeb publishes, and caches the result.
 
 Each dictionary owns its answers. It declares its own tools, each with its own typed answer schema and its own text rendering, so it can return everything its source publishes. A shared core supplies the MCP server, the attribution, the learner and full levels, caching, rate limits and a small set of card primitives that every rendering is built from. People use one dictionary at a time, so nothing needs one answer shape for all of them.
 
@@ -34,7 +34,7 @@ Not in v1:
 flowchart LR
   client["MCP client<br/>(Claude, ChatGPT, VS Code)"]
   subgraph worker["Cloudflare Worker: dict"]
-    router["router<br/>/ · /et · /et/mcp"]
+    router["router<br/>/ · /sonaveeb · /sonaveeb/mcp"]
     handler["createMcpHandler<br/>(stateless, Streamable HTTP)"]
     server["core: createDictionaryServer<br/>registers each tool"]
     wrap["worker: limitTools, cacheTools"]
@@ -43,7 +43,7 @@ flowchart LR
   cache[("Cache API<br/>typed answers")]
   ekilex["Ekilex API<br/>ekilex.ee/api"]
 
-  client -- "POST /et/mcp" --> router
+  client -- "POST /sonaveeb/mcp" --> router
   router -- "MCP request" --> handler
   handler -- "tools/call" --> server
   server -- "tool.call(input)" --> wrap
@@ -61,7 +61,7 @@ This is `lookup_word` for the inflected form "majas" ("in the house"), with an e
 ```mermaid
 sequenceDiagram
   participant C as MCP client
-  participant W as Worker (/et/mcp)
+  participant W as Worker (/sonaveeb/mcp)
   participant K as Cache API
   participant E as Ekilex API
 
@@ -93,7 +93,8 @@ adapters/wikislownik Kaikki.org build to SQL, D1 lookup, normalizer to Entry, fi
 adapters/cedict      CC-CEDICT build to SQL, D1 lookup, pinyin keys, fixtures
 adapters/lexin       Isof XML build to SQL, D1 lookup, normalizer to Entry, fixtures
 adapters/wiktionary  one adapter for the French, German and Spanish Wiktionary editions, same pipeline
-apps/worker          router, landing pages, cache, rate limit, wrangler.jsonc
+apps/worker          router, cache, rate limit, wrangler.jsonc
+apps/site            Astro website: home, dictionary pages, docs; built to apps/site/dist
 docs/                this document, dictionary notes, licensing notes
 ```
 
@@ -277,9 +278,9 @@ The French (Wiktionnaire), German and Spanish (Wikcionario) editions of Wiktiona
 
 | Route | Edition | Binding | Database |
 |---|---|---|---|
-| `/fr/mcp` | Wiktionnaire | `WIKTIONARY_FR` | `wiktionary-fr` |
-| `/de/mcp` | German Wiktionary | `WIKTIONARY_DE` | `wiktionary-de` |
-| `/es/mcp` | Wikcionario | `WIKTIONARY_ES` | `wiktionary-es` |
+| `/wiktionnaire/mcp` | Wiktionnaire | `WIKTIONARY_FR` | `wiktionary-fr` |
+| `/wiktionary-de/mcp` | German Wiktionary | `WIKTIONARY_DE` | `wiktionary-de` |
+| `/wikcionario/mcp` | Wikcionario | `WIKTIONARY_ES` | `wiktionary-es` |
 
 - **Tables.** The same `entry`, `form` and `meta` tables as Wikisłownik. A lookup is the same indexed query.
 - **Form-of pages.** Most records in these editions are pages for a single inflected form: 1.55 million of 2.1 million French records, 820,000 of 1 million German, 704,000 of 856,000 Spanish. The build stores none of them as entries. It reads each headword's own table first; a form-of page adds a `form` row only when no section of its headword lists that form, so "Bänke" stays with Bank "bench" and not Bank "bank". The label comes from the page's tags, or is "a form" when it has none. Holding the pages until every headword is read takes about 1.7 GB of memory for French.
@@ -332,7 +333,7 @@ D1 is SQLite, so a lookup is one indexed query, and a later wildcard search is a
 3. `pnpm jmdict:load --remote` refuses a build with fewer than 150,000 entries or 13,000 kanji, or more than 5% fewer of either than the one served. The first load after KANJIDIC2 was added finds no `kanji` table and checks only the floor. It imports the load file into `entry_next`, `form_next`, `kanji_next` and `meta_next`, then runs the swap file, which drops the live tables, renames the new ones and indexes `form`.
 4. The job uses the same `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable as the deploy job. The token needs D1 edit rights.
 
-A remote `--file` import is all or nothing, so a failed import leaves the old data in place. But D1 does not answer queries while an import runs, so `/ja/mcp` answers "unavailable" while the 66 MB import runs, once a week. If that matters, load the rows in batched `--command` calls instead, which do not lock the database, and keep the swap file as it is.
+A remote `--file` import is all or nothing, so a failed import leaves the old data in place. But D1 does not answer queries while an import runs, so `/jmdict/mcp` answers "unavailable" while the 66 MB import runs, once a week. If that matters, load the rows in batched `--command` calls instead, which do not lock the database, and keep the swap file as it is.
 
 The binding has no `database_id` yet. Create the database with `wrangler d1 create jmdict`, or let the first deploy create it, then add its id to `apps/worker/wrangler.jsonc` and run the workflow once.
 
@@ -358,7 +359,7 @@ Not built. The earlier plan was two generic views, a word card and a forms table
 When views are built:
 
 - Each view is plain TypeScript and CSS with no framework, built into one HTML file, and served with `registerAppResource` from `@modelcontextprotocol/ext-apps`. The text answer stays complete on its own for text-only clients.
-- Audio, once EKI confirms its license, plays from the Worker at `/et/audio/{audioFile}`, the URL in `FormCell.audio`. Sõnaveeb serves each recording at `https://sonaveeb.ee/files/audio/{audioFile}`, for example `h_10753.mp3` for "maja", with the header `Content-Type: application/json`, which an `<audio>` element may refuse. The proxy sets `audio/mpeg`, caches each file for 30 days, and keeps EKI's server out of the view's allowlist.
+- Audio, once EKI confirms its license, plays from the Worker at `/sonaveeb/audio/{audioFile}`, the URL in `FormCell.audio`. Sõnaveeb serves each recording at `https://sonaveeb.ee/files/audio/{audioFile}`, for example `h_10753.mp3` for "maja", with the header `Content-Type: application/json`, which an `<audio>` element may refuse. The proxy sets `audio/mpeg`, caches each file for 30 days, and keeps EKI's server out of the view's allowlist.
 - A "Save as flashcard" button is a candidate. The view would send a message to the chat, and the model would call whatever flashcard connector the person has, such as Lymi. The dictionary server itself never talks to Lymi.
 
 ## Hosting
@@ -368,12 +369,12 @@ When views are built:
 | Runtime | One Cloudflare Worker named `open-dictionaries-mcp`, on the custom domain `dict.lymi.app` in Lymi's Cloudflare zone. Its only link to Lymi is the zone: no shared code, secrets, cookies or deploys. Wrangler turns off the `workers.dev` URL once a custom domain is set, so `dict.lymi.app` is the only address. |
 | MCP transport | Streamable HTTP through `createMcpHandler` from `agents` 0.35, with an SDK v2 server factory (the stateless form). The package marks `McpAgent` as feature-frozen. |
 | SDKs | `@modelcontextprotocol/server` 2.x, `@modelcontextprotocol/ext-apps` 2.x, `zod` 4 |
-| Routes | `/` lists the dictionaries. `/et` is the Sõnaveeb page with setup steps and credits. `/et/mcp`, `/nb/mcp`, `/nn/mcp`, `/ja/mcp`, `/pl/mcp`, `/sv/mcp`, `/zh/mcp`, `/fr/mcp`, `/de/mcp` and `/es/mcp` are the MCP endpoints, one per dictionary. `/et/audio/{file}` proxies recordings. `/health` is the health check. |
-| Server listing | Each server introduces itself with a title such as "Sõnaveeb (Estonian dictionary)", a one-line description, `websiteUrl` set to `dict.lymi.app`, and two icons: `/icons/<code>-512.png` and `/icons/<code>.svg`. `/favicon.ico` serves the project mark. The icons live in `apps/worker/site-assets`, and `pnpm icons:build` renders them and embeds them in `apps/worker/src/icons.generated.ts`. A route works with or without a trailing slash. |
+| Routes | `/` lists the dictionaries. Each dictionary has a page at `/<slug>` with setup steps and credits, and its MCP endpoint at `/<slug>/mcp`, where the slug is the dictionary's name in lowercase ASCII: `sonaveeb`, `bokmalsordboka`, `nynorskordboka`, `jmdict`, `wikislownik`, `lexin`, `cedict`, `wiktionnaire`, `wiktionary-de`, `wikcionario`. A path names the dictionary, not its language, so two dictionaries for one language can coexist. The first endpoints (`/et/mcp`, `/nb/mcp`, `/nn/mcp`, `/ja/mcp`, `/pl/mcp`, `/sv/mcp`, `/zh/mcp`, `/fr/mcp`, `/de/mcp`, `/es/mcp`) still answer for clients added before the rename, and `_redirects` sends each language path, such as `/et`, to its dictionary page. `/docs` holds the docs. These pages are static files that `pnpm build` writes from `apps/site`; the Worker's `ASSETS` binding serves them before the Worker runs. `/sonaveeb/audio/{file}` proxies recordings. `/health` is the health check. A route works with or without a trailing slash. Any other path gets the site's 404 page with status 404. |
+| Server listing | Each server introduces itself with a title such as "Sõnaveeb (Estonian dictionary)", a one-line description, `websiteUrl` set to the dictionary's page, such as `dict.lymi.app/sonaveeb`, and two icons: `/icons/<slug>-512.png` and `/icons/<slug>.svg`. The icons are the dictionary marks of the site: `pnpm icons:build` draws them from the site catalog's glyphs and the `--<slug>` colours in `global.css`, outlines the glyphs with the site's font (Hiragino Sans and Hiragino Sans GB for Japanese and Chinese, which come with macOS), renders the PNGs and embeds everything in `apps/worker/src/icons.generated.ts`. The icon URLs of the first routes, such as `/icons/et.svg`, still answer with the same files. `/favicon.ico` serves the project mark; the site has no file at that path or under `/icons`, so the Worker answers both. A route works with or without a trailing slash. |
 | Plan | Workers Paid, for the CPU limit (see the CPU section). |
 | Secrets | `EKILEX_API_KEY` through `wrangler secret put`. It never leaves the Worker. Locally, the key is the 1Password item "Ekilex API key" (Personal vault, field `credential`), read with `op read`. |
 | Auth | None. The server is public and read-only. |
-| Deploys | A push to `main` runs CI, and after `verify` passes, the `deploy` job runs `wrangler deploy` and then `pnpm try majas` against `https://dict.lymi.app/et/mcp`. It reads a Cloudflare API token from the `CLOUDFLARE_API_TOKEN` repository secret and the account from the `CLOUDFLARE_ACCOUNT_ID` repository variable. The token comes from the "Edit Cloudflare Workers" template, limited to this account and the `lymi.app` zone. `EKILEX_API_KEY` stays a Worker secret and never goes into GitHub. Deploys run one at a time and are never cancelled midway. |
+| Deploys | A push to `main` runs CI, and after `verify` passes, the `deploy` job runs `pnpm build`, `wrangler deploy` and then `pnpm try majas` against `https://dict.lymi.app/sonaveeb/mcp`. It reads a Cloudflare API token from the `CLOUDFLARE_API_TOKEN` repository secret and the account from the `CLOUDFLARE_ACCOUNT_ID` repository variable. The token comes from the "Edit Cloudflare Workers" template, limited to this account and the `lymi.app` zone. `EKILEX_API_KEY` stays a Worker secret and never goes into GitHub. Deploys run one at a time and are never cancelled midway. |
 | Logs | Tool name, latency, cache hit, and Ekilex status, through Workers Logs. Query text is not logged, because a model sometimes passes a whole sentence of the user's text. |
 
 The Worker is separate from Lymi's app: separate deploy, separate secrets, no shared cookies. If the dictionary gets a traffic spike, Lymi stays up.

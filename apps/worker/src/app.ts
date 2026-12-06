@@ -13,21 +13,42 @@ import { createWikislownik } from "@open-dictionaries/wikislownik";
 import { createWiktionary, type EditionCode } from "@open-dictionaries/wiktionary";
 import { createMcpHandler } from "agents/mcp/server";
 import { cacheTools, type LookupCache } from "./cache";
-import { landingPage } from "./landing";
 import { iconResponse, serverListing } from "./listing";
 import { limitTools, type LookupLimiter } from "./rate-limit";
 
-export const SONAVEEB_ROUTE = "/et/mcp";
-export const BOKMAL_ROUTE = "/nb/mcp";
-export const NYNORSK_ROUTE = "/nn/mcp";
-export const JMDICT_ROUTE = "/ja/mcp";
-export const WIKISLOWNIK_ROUTE = "/pl/mcp";
-export const LEXIN_ROUTE = "/sv/mcp";
-export const CEDICT_ROUTE = "/zh/mcp";
-export const WIKTIONNAIRE_ROUTE = "/fr/mcp";
-export const GERMAN_WIKTIONARY_ROUTE = "/de/mcp";
-export const WIKCIONARIO_ROUTE = "/es/mcp";
+export const SONAVEEB_ROUTE = "/sonaveeb/mcp";
+export const BOKMAL_ROUTE = "/bokmalsordboka/mcp";
+export const NYNORSK_ROUTE = "/nynorskordboka/mcp";
+export const JMDICT_ROUTE = "/jmdict/mcp";
+export const WIKISLOWNIK_ROUTE = "/wikislownik/mcp";
+export const LEXIN_ROUTE = "/lexin/mcp";
+export const CEDICT_ROUTE = "/cedict/mcp";
+export const WIKTIONNAIRE_ROUTE = "/wiktionnaire/mcp";
+export const GERMAN_WIKTIONARY_ROUTE = "/wiktionary-de/mcp";
+export const WIKCIONARIO_ROUTE = "/wikcionario/mcp";
 
+export const FIRST_ROUTES = new Map<string, string>([
+  ["/et/mcp", SONAVEEB_ROUTE],
+  ["/nb/mcp", BOKMAL_ROUTE],
+  ["/nn/mcp", NYNORSK_ROUTE],
+  ["/ja/mcp", JMDICT_ROUTE],
+  ["/pl/mcp", WIKISLOWNIK_ROUTE],
+  ["/sv/mcp", LEXIN_ROUTE],
+  ["/zh/mcp", CEDICT_ROUTE],
+  ["/fr/mcp", WIKTIONNAIRE_ROUTE],
+  ["/de/mcp", GERMAN_WIKTIONARY_ROUTE],
+  ["/es/mcp", WIKCIONARIO_ROUTE],
+]);
+
+const FIRST_ICON_PATHS = new Map(
+  [...FIRST_ROUTES].flatMap(([first, route]) => {
+    const [code, slug] = [first.split("/")[1], route.split("/")[1]];
+    return [
+      [`/icons/${code}.svg`, `/icons/${slug}.svg`],
+      [`/icons/${code}-512.png`, `/icons/${slug}-512.png`],
+    ];
+  }),
+);
 const ORDBOKENE_ROUTES = new Map<string, DictionaryCode>([
   [BOKMAL_ROUTE, "bm"],
   [NYNORSK_ROUTE, "nn"],
@@ -49,6 +70,7 @@ export interface Bindings {
   WIKTIONARY_DE: D1Database;
   WIKTIONARY_ES: D1Database;
   WIKTIONARY_FR: D1Database;
+  ASSETS: Pick<Fetcher, "fetch">;
 }
 
 function wiktionaryDatabase(edition: EditionCode, env: Bindings): D1Database {
@@ -113,7 +135,8 @@ export async function handle(
 
   if (pathname === "/health") return Response.json({ ok: true });
 
-  const source = endpointFor(pathname, env, upstream);
+  const route = FIRST_ROUTES.get(pathname) ?? pathname;
+  const source = endpointFor(route, env, upstream);
   if (source) {
     const cached = cacheTools(source, {
       cache,
@@ -122,31 +145,22 @@ export async function handle(
     });
     const clientAddress = request.headers.get("cf-connecting-ip") ?? "unknown";
     const endpoint = limitTools(cached, env.LOOKUP_LIMITER, clientAddress);
-    const listing = serverListing(source, pathname, url.origin);
+    const listing = serverListing(source, { origin: url.origin, slug: route.split("/")[1] ?? "" });
     const handler = createMcpHandler(() => createDictionaryServer(endpoint, listing), {
       route: url.pathname,
     });
     return handler(request, env, ctx);
   }
 
-  if (url.pathname === "/") {
-    return landingPage({
-      sonaveeb: new URL(SONAVEEB_ROUTE, url),
-      bokmal: new URL(BOKMAL_ROUTE, url),
-      nynorsk: new URL(NYNORSK_ROUTE, url),
-      jmdict: new URL(JMDICT_ROUTE, url),
-      wikislownik: new URL(WIKISLOWNIK_ROUTE, url),
-      lexin: new URL(LEXIN_ROUTE, url),
-      cedict: new URL(CEDICT_ROUTE, url),
-      wiktionnaire: new URL(WIKTIONNAIRE_ROUTE, url),
-      germanWiktionary: new URL(GERMAN_WIKTIONARY_ROUTE, url),
-      wikcionario: new URL(WIKCIONARIO_ROUTE, url),
-    });
-  }
-
-  return iconResponse(request, pathname) ?? new Response("Not found", { status: 404 });
+  const icon = iconResponse(request, FIRST_ICON_PATHS.get(pathname) ?? pathname);
+  return icon ?? notFoundPage(env.ASSETS, url);
 }
 
 function withoutTrailingSlash(pathname: string): string {
   return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+}
+
+async function notFoundPage(assets: Bindings["ASSETS"], url: URL): Promise<Response> {
+  const page = await assets.fetch(new URL("/404", url));
+  return new Response(page.body, { status: 404, headers: page.headers });
 }

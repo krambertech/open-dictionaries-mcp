@@ -1,18 +1,21 @@
 import type { DictionaryEndpoint, ServerListing } from "@open-dictionaries/core";
 import { ICONS } from "./icons.generated";
 
+export interface ListingPage {
+  origin: string;
+  slug: string;
+}
+
 export function serverListing(
   endpoint: DictionaryEndpoint,
-  route: string,
-  origin: string,
+  { origin, slug }: ListingPage,
 ): ServerListing {
-  const code = route.split("/")[1] ?? "";
-  const png = `/icons/${code}-512.png`;
-  const svg = `/icons/${code}.svg`;
+  const png = `/icons/${slug}-512.png`;
+  const svg = `/icons/${slug}.svg`;
   return {
     title: `${endpoint.name} (${endpoint.languageName} dictionary)`,
     description: `Look up ${endpoint.languageName} words in ${endpoint.name}.`,
-    websiteUrl: `${origin}/`,
+    websiteUrl: `${origin}/${slug}`,
     icons: [
       ...(png in ICONS
         ? [{ src: `${origin}${png}`, mimeType: "image/png", sizes: ["512x512"] }]
