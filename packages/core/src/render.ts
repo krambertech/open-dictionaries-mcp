@@ -45,12 +45,11 @@ function renderWriting(writing: Writing): string {
 }
 
 function renderReading(reading: Reading): string {
-  const scope =
-    reading.appliesTo === undefined
+  const scope = !reading.readsWritings
+    ? ["not a reading of the written forms"]
+    : reading.appliesTo === undefined
       ? []
-      : reading.appliesTo.length === 0
-        ? ["not a reading of the written forms"]
-        : [`only for ${reading.appliesTo.join(", ")}`];
+      : [`only for ${reading.appliesTo.join(", ")}`];
   return withNotes(reading.text, [
     ...(reading.common ? ["common"] : []),
     ...reading.labels,
@@ -59,18 +58,17 @@ function renderReading(reading: Reading): string {
 }
 
 function renderSense(sense: Sense): string {
-  const labels = [
-    ...sense.partOfSpeech,
-    ...sense.register,
-    ...sense.domains,
-    sense.proficiency,
-  ].filter((label) => label !== undefined);
+  const labels = [...sense.partOfSpeech, ...sense.register, sense.proficiency].filter(
+    (label) => label !== undefined,
+  );
+  const restrictedTo = sense.restrictedTo
+    ? [...sense.restrictedTo.writings, ...sense.restrictedTo.readings]
+    : [];
   const lines = [
     `${sense.number}. ${sense.definitions.join(" / ") || "(no definition)"}`,
     labels.length > 0 ? `   Labels: ${labels.join(", ")}` : undefined,
-    sense.appliesTo !== undefined && sense.appliesTo.length > 0
-      ? `   Only for: ${sense.appliesTo.join(", ")}`
-      : undefined,
+    sense.domains.length > 0 ? `   Domains: ${sense.domains.join("; ")}` : undefined,
+    restrictedTo.length > 0 ? `   Only for: ${restrictedTo.join(", ")}` : undefined,
     sense.notes.length > 0 ? `   Notes: ${sense.notes.join(" | ")}` : undefined,
     sense.examples.length > 0
       ? `   Examples: ${sense.examples.map((example) => example.text).join(" | ")}`
@@ -91,7 +89,7 @@ function renderTranslations(translations: Translation[]): string {
 }
 
 export function renderSource(source: Attribution): string {
-  const via = source.system === undefined ? "" : `, via ${source.name} and ${source.system}`;
+  const via = source.system === undefined ? source.name : `${source.name} and ${source.system}`;
   const notice = source.notice === undefined ? "" : ` ${source.notice}`;
-  return `Source: ${source.dataset}, ${source.publisher}${via}. ${source.license}. ${source.url} (retrieved ${source.retrievedAt})${notice}`;
+  return `Source: ${source.dataset}, ${source.publisher}, via ${via}. ${source.license}. ${source.url} (retrieved ${source.retrievedAt})${notice}`;
 }

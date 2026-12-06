@@ -25,7 +25,10 @@ export const Sense = z.object({
   register: z.array(z.string()),
   domains: z.array(z.string()),
   proficiency: Proficiency.optional(),
-  appliesTo: z.array(z.string()).optional(),
+  restrictedTo: z
+    .object({ writings: z.array(z.string()), readings: z.array(z.string()) })
+    .refine((scope) => scope.writings.length + scope.readings.length > 0)
+    .optional(),
   notes: z.array(z.string()),
   examples: z.array(Example),
   synonyms: z.array(z.string()),
@@ -46,7 +49,8 @@ export const Reading = z.object({
   labels: z.array(z.string()),
   common: z.boolean(),
   priority: z.array(z.string()),
-  appliesTo: z.array(z.string()).optional(),
+  readsWritings: z.boolean(),
+  appliesTo: z.array(z.string()).min(1).optional(),
 });
 export type Reading = z.infer<typeof Reading>;
 
