@@ -11,6 +11,8 @@ export const KANJI = {
   生: "the kanji with the most readings",
   鬱: "jōyō kanji with no frequency rank or JLPT level",
   "\u{29EDB}": "rare kanji outside the Basic Multilingual Plane, with no grade",
+  "\u795E": "神, grade 3",
+  "\uFA19": "神 as a compatibility ideograph, a grade 10 kanji of its own",
 };
 
 export const ENTRIES = {

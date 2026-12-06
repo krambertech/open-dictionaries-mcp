@@ -338,6 +338,88 @@
 <database_version>2026-340</database_version>
 <date_of_creation>2026-12-06</date_of_creation>
 </header>
+<!-- Entry for Kanji: 神 -->
+<character>
+<literal>神</literal>
+<codepoint>
+<cp_value cp_type="ucs">795e</cp_value>
+<cp_value cp_type="jis208">1-31-32</cp_value>
+</codepoint>
+<radical>
+<rad_value rad_type="classical">113</rad_value>
+</radical>
+<misc>
+<grade>3</grade>
+<stroke_count>9</stroke_count>
+<freq>347</freq>
+<jlpt>2</jlpt>
+</misc>
+<dic_number>
+<dic_ref dr_type="nelson_c">3245</dic_ref>
+<dic_ref dr_type="nelson_n">4087</dic_ref>
+<dic_ref dr_type="halpern_njecd">912</dic_ref>
+<dic_ref dr_type="halpern_kkd">1143</dic_ref>
+<dic_ref dr_type="halpern_kkld">615</dic_ref>
+<dic_ref dr_type="halpern_kkld_2ed">821</dic_ref>
+<dic_ref dr_type="heisig">1119</dic_ref>
+<dic_ref dr_type="heisig6">1200</dic_ref>
+<dic_ref dr_type="gakken">229</dic_ref>
+<dic_ref dr_type="oneill_names">853</dic_ref>
+<dic_ref dr_type="oneill_kk">205</dic_ref>
+<dic_ref dr_type="moro" m_vol="8" m_page="0463">24673P</dic_ref>
+<dic_ref dr_type="henshall">324</dic_ref>
+<dic_ref dr_type="sh_kk">310</dic_ref>
+<dic_ref dr_type="sh_kk2">310</dic_ref>
+<dic_ref dr_type="sakade">257</dic_ref>
+<dic_ref dr_type="jf_cards">774</dic_ref>
+<dic_ref dr_type="henshall3">340</dic_ref>
+<dic_ref dr_type="tutt_cards">333</dic_ref>
+<dic_ref dr_type="crowley">191</dic_ref>
+<dic_ref dr_type="kanji_in_context">586</dic_ref>
+<dic_ref dr_type="kodansha_compact">1422</dic_ref>
+<dic_ref dr_type="maniette">1128</dic_ref>
+</dic_number>
+<query_code>
+<q_code qc_type="sh_desc">4e5.1</q_code>
+<q_code qc_type="four_corner">3520.6</q_code>
+<q_code qc_type="deroo">655</q_code>
+</query_code>
+<reading_meaning>
+<rmgroup>
+<reading r_type="pinyin">shen2</reading>
+<reading r_type="korean_r">sin</reading>
+<reading r_type="korean_h">신</reading>
+<reading r_type="vietnam">Thần</reading>
+<reading r_type="ja_on">シン</reading>
+<reading r_type="ja_on">ジン</reading>
+<reading r_type="ja_kun">かみ</reading>
+<reading r_type="ja_kun">かん-</reading>
+<reading r_type="ja_kun">こう-</reading>
+<meaning>gods</meaning>
+<meaning>mind</meaning>
+<meaning>soul</meaning>
+<meaning m_lang="fr">divinité</meaning>
+<meaning m_lang="fr">esprit</meaning>
+<meaning m_lang="fr">âme</meaning>
+<meaning m_lang="es">dios</meaning>
+<meaning m_lang="es">alma</meaning>
+<meaning m_lang="pt">Deus</meaning>
+<meaning m_lang="pt">mente</meaning>
+<meaning m_lang="pt">alma</meaning>
+<meaning m_lang="pt">divindade</meaning>
+<meaning m_lang="pt">divino</meaning>
+</rmgroup>
+<nanori>か</nanori>
+<nanori>かぐ</nanori>
+<nanori>かな</nanori>
+<nanori>かも</nanori>
+<nanori>くま</nanori>
+<nanori>こ</nanori>
+<nanori>こは</nanori>
+<nanori>だま</nanori>
+<nanori>み</nanori>
+</reading_meaning>
+</character>
 <!-- Entry for Kanji: 生 -->
 <character>
 <literal>生</literal>
@@ -617,6 +699,42 @@
 <reading r_type="ja_on">シン</reading>
 <reading r_type="ja_kun">めいただき</reading>
 <meaning>Japanese rice fish</meaning>
+</rmgroup>
+</reading_meaning>
+</character>
+<!-- Entry for Kanji: 神 -->
+<character>
+<literal>神</literal>
+<codepoint>
+<cp_value cp_type="ucs">FA19</cp_value>
+<cp_value cp_type="jis213">1-89-28</cp_value>
+</codepoint>
+<radical>
+<rad_value rad_type="classical">113</rad_value>
+</radical>
+<misc>
+<grade>10</grade>
+<stroke_count>10</stroke_count>
+<variant var_type="jis208">1-31-32</variant>
+<variant var_type="ucs">795E</variant>
+</misc>
+<dic_number>
+<dic_ref dr_type="nelson_n">4088</dic_ref>
+<dic_ref dr_type="halpern_njecd">1154</dic_ref>
+<dic_ref dr_type="halpern_kkd">1484</dic_ref>
+<dic_ref dr_type="moro">24673</dic_ref>
+</dic_number>
+<query_code>
+</query_code>
+<reading_meaning>
+<rmgroup>
+<reading r_type="pinyin">shen2</reading>
+<reading r_type="ja_on">シン</reading>
+<reading r_type="ja_on">ジン</reading>
+<reading r_type="ja_kun">かみ</reading>
+<reading r_type="ja_kun">こう</reading>
+<reading r_type="ja_kun">たましい</reading>
+<meaning>spirit</meaning>
 </rmgroup>
 </reading_meaning>
 </character>

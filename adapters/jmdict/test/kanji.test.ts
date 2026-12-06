@@ -88,6 +88,13 @@ describe("KANJIDIC2 lookup", () => {
     }
   });
 
+  test("keeps a compatibility ideograph apart from its unified kanji", async () => {
+    const [compatibility, unified] = await kanjidic.lookup(["\uFA19", "\u795E"]);
+
+    expect(compatibility).toMatchObject({ character: "\uFA19", grade: 10, meanings: ["spirit"] });
+    expect(unified).toMatchObject({ character: "\u795E", grade: 3, frequencyRank: 347 });
+  });
+
   test("answers in the order asked", async () => {
     const found = await kanjidic.lookup(["鬱", "日"]);
     expect(found.map((kanji) => kanji.character)).toEqual(["鬱", "日"]);
@@ -127,7 +134,7 @@ describe("KANJIDIC2 lookup", () => {
 describe("KANJIDIC2 build", () => {
   test("loads every kanji and the release date into the JMdict database", () => {
     const build = fixtureBuild();
-    expect(build).toMatchObject({ kanjiRelease: "2026-12-06", kanjiCount: 4, skippedKanji: [] });
+    expect(build).toMatchObject({ kanjiRelease: "2026-12-06", kanjiCount: 6, skippedKanji: [] });
     expect(build.swap).toContain("ALTER TABLE kanji_next RENAME TO kanji;");
   });
 
@@ -154,7 +161,7 @@ describe("KANJIDIC2 build", () => {
       kanjidic2: sources.kanjidic2.filter((line) => line !== "<stroke_count>29</stroke_count>"),
     });
 
-    expect(build).toMatchObject({ kanjiCount: 3, skippedKanji: ["鬱"] });
+    expect(build).toMatchObject({ kanjiCount: 5, skippedKanji: ["鬱"] });
     const served = kanjiOf(createJmdict({ query: fixtureQuery([build]) }));
     expect((await served.lookup(["鬱", "日"])).map((kanji) => kanji.character)).toEqual(["日"]);
   });
