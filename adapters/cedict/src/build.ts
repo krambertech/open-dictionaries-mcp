@@ -1,4 +1,4 @@
-import { partsOf } from "./normalize.ts";
+import { partsOf, TAIWAN_PRONUNCIATION } from "./normalize.ts";
 import { type CedictLine, parseLine, parseRelease } from "./parse.ts";
 import { pinyinKeys } from "./pinyin.ts";
 
@@ -43,12 +43,25 @@ function batch(table: string, columns: string, statementBytes: number) {
   return { add, flush };
 }
 
+function syllablesOnly(pinyin: string): string {
+  return pinyin
+    .split(" ")
+    .filter((token) => !/^\d+$/.test(token))
+    .join(" ");
+}
+
 export function formsOf(line: CedictLine): Map<string, FormRank> {
   const forms = new Map<string, FormRank>([[line.simplified, FormRank.simplified]]);
   if (!forms.has(line.traditional)) forms.set(line.traditional, FormRank.traditional);
-  const keys = pinyinKeys(line.pinyin);
-  if (keys?.toned !== undefined) forms.set(keys.toned, FormRank.pinyin);
-  if (keys) forms.set(keys.toneless, FormRank.tonelessPinyin);
+  const taiwan = line.definitions.flatMap((definition) => {
+    const reading = TAIWAN_PRONUNCIATION.exec(definition)?.[1];
+    return reading === undefined ? [] : [reading];
+  });
+  for (const pinyin of [line.pinyin, ...taiwan]) {
+    const keys = pinyinKeys(syllablesOnly(pinyin));
+    if (keys?.toned !== undefined && !forms.has(keys.toned)) forms.set(keys.toned, FormRank.pinyin);
+    if (keys && !forms.has(keys.toneless)) forms.set(keys.toneless, FormRank.tonelessPinyin);
+  }
   return forms;
 }
 
@@ -100,7 +113,6 @@ export function buildSql(lines: readonly string[], statementBytes = STATEMENT_BY
     }
   }
 
-  const index = `form_text_${release.replaceAll("-", "")}`;
   const load = [
     ...TABLES.map((table) => `DROP TABLE IF EXISTS ${table}_next;`),
     "CREATE TABLE entry_next (id INTEGER PRIMARY KEY, homonym INTEGER NOT NULL, length INTEGER NOT NULL, senses INTEGER NOT NULL, line TEXT NOT NULL);",
@@ -109,12 +121,11 @@ export function buildSql(lines: readonly string[], statementBytes = STATEMENT_BY
     `INSERT INTO meta_next (key, value) VALUES ('release', ${literal(release)});`,
     ...entries.flush(),
     ...forms.flush(),
-    `DROP INDEX IF EXISTS ${index};`,
-    `CREATE INDEX ${index} ON form_next (text);`,
   ];
   const swap = [
     ...TABLES.map((table) => `DROP TABLE IF EXISTS ${table};`),
     ...TABLES.map((table) => `ALTER TABLE ${table}_next RENAME TO ${table};`),
+    "CREATE INDEX form_text ON form (text);",
   ];
   return { release, entryCount, formCount, skipped, load, swap };
 }

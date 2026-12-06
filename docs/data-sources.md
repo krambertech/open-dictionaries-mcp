@@ -77,8 +77,8 @@ MDBG's download page, read on 2026-12-06, says: "This work is licensed under a C
 
 - shows the pinyin with tone marks (xué xí) and keeps the file's numbered pinyin (xue2 xi2) as a label on the reading; an erhua `r5` joins the syllable before it, as mdbg.net shows it (huār);
 - makes each slash-separated definition a numbered sense, in the file's order;
-- moves a `CL:` classifier list out of the senses into the notes of the sense before it;
-- shows a definition that is only "Taiwan pr. [...]" as a second reading labelled Taiwan, and leaves Taiwan pronunciations inside a longer definition as written;
+- moves a `CL:` classifier list out of the senses into the notes of the sense before it, or of the first sense when it comes first;
+- shows a definition that is only "Taiwan pr. [...]" as a second reading labelled Taiwan, which also finds the word, and leaves Taiwan pronunciations inside a longer definition as written;
 - reformats entries as plain text and structured JSON, with the simplified form as the headword.
 
 **Not included.** Nothing in the file is left out. CC-CEDICT has no frequency data, examples or parts of speech. HanDeDict, CFDICT and other CEDICT-format dictionaries are separate projects and are not served.

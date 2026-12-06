@@ -1,3 +1,4 @@
+import { DatabaseSync } from "node:sqlite";
 import { describe, expect, test } from "vitest";
 import { buildSql, createCedict } from "../src/index.ts";
 import { FIXTURE_LINES, fixtureBuild, fixtureQuery } from "./fixtures.ts";
@@ -52,16 +53,42 @@ describe("CC-CEDICT build", () => {
     expect((await small.lookup("学习", "full"))[0]?.headword).toBe("学习");
   });
 
-  test("builds and indexes new tables, and swaps them in only at the end", () => {
+  test("fills new tables, and swaps them in and indexes them only at the end", () => {
     const build = fixtureBuild();
     const tables = build.load.map(
-      (statement) =>
-        /^(?:DROP TABLE IF EXISTS|CREATE TABLE|INSERT INTO) (\w+)/.exec(statement)?.[1],
+      (statement) => /^(?:DROP \w+ IF EXISTS|CREATE \w+|INSERT INTO) (\w+)/.exec(statement)?.[1],
     );
 
-    expect(tables.every((table) => table === undefined || table.endsWith("_next"))).toBe(true);
-    expect(build.load.at(-1)).toBe("CREATE INDEX form_text_20261206 ON form_next (text);");
-    expect(build.swap.at(-1)).toBe("ALTER TABLE meta_next RENAME TO meta;");
+    expect(tables.every((table) => table?.endsWith("_next"))).toBe(true);
+    expect(build.swap.at(-1)).toBe("CREATE INDEX form_text ON form (text);");
+  });
+
+  test("keeps the served form table indexed while the same release loads again", () => {
+    const database = new DatabaseSync(":memory:");
+    const { load, swap } = fixtureBuild();
+    const plan = () =>
+      JSON.stringify(
+        database.prepare("EXPLAIN QUERY PLAN SELECT id FROM form WHERE text = ?").all("好"),
+      );
+    for (const statement of [...load, ...swap]) database.exec(statement);
+    for (const statement of load) database.exec(statement);
+    expect(plan()).toContain("form_text");
+    for (const statement of swap) database.exec(statement);
+    expect(plan()).toContain("form_text");
+  });
+
+  test("finds by pinyin an entry whose pinyin has numerals or a colon between words", async () => {
+    const build = buildSql([
+      HEADER,
+      "21三體綜合症 21三体综合症 [21 san1 ti3 zong1 he2 zheng4] /trisomy; Down's syndrome/",
+      "毛澤東：鮮為人知的故事 毛泽东：鲜为人知的故事 [Mao2 Ze2 dong1 : Xian1 wei2 ren2 zhi1 de5 Gu4 shi5] /Mao: The Unknown Story/",
+    ]);
+    const small = createCedict({ query: fixtureQuery([build]) });
+
+    expect((await small.lookup("sān tǐ zōng hé zhèng", "full"))[0]?.headword).toBe("21三体综合症");
+    expect((await small.lookup("Mao Zedong xianweirenzhi de gushi", "full"))[0]?.headword).toBe(
+      "毛泽东：鲜为人知的故事",
+    );
   });
 
   test("replaces the served data when a second build is loaded on top", async () => {

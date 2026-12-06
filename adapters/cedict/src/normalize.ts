@@ -18,7 +18,7 @@ export const SOURCE = {
 } as const satisfies Omit<Attribution, "url" | "retrievedAt" | "dataset">;
 
 const CLASSIFIERS = /^CL:(.+)$/;
-const TAIWAN_PRONUNCIATION = /^Taiwan pr\. \[([^\]]+)\]$/;
+export const TAIWAN_PRONUNCIATION = /^Taiwan pr\. \[([^\]]+)\]$/;
 
 export function mdbgUrl(simplified: string): string {
   return `https://www.mdbg.net/chinese/dictionary?page=worddict&wdrst=0&wdqb=${encodeURIComponent(simplified)}`;

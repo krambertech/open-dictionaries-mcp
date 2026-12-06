@@ -140,6 +140,21 @@ describe("CC-CEDICT lookup", () => {
     expect(await headwordsAndReadings("huar")).toEqual([["花儿", "huār"]]);
   });
 
+  test("matches only the neutral-tone reading when the query gives tone 5", async () => {
+    expect(await headwordsAndReadings("en5")).toEqual([["嗯", "en"]]);
+  });
+
+  test("reads a breve typed instead of a caron as the third tone", async () => {
+    expect(await headwordsAndReadings("hăo")).toEqual([["好", "hǎo"]]);
+  });
+
+  test("finds a word by its Taiwan pronunciation", async () => {
+    const [entry] = await cedict.lookup("zhòng tīng", "full");
+
+    expect(entry?.headword).toBe("中听");
+    expect(entry?.matchedForm).toEqual({ form: "zhòng tīng", label: "the pinyin" });
+  });
+
   test("finds ü written as ü, v or u:", async () => {
     for (const query of ["nǚ ér", "nv3 er2", "nu:3er2", "nü3 er2"]) {
       expect((await cedict.lookup(query, "full"))[0]?.headword).toBe("女儿");

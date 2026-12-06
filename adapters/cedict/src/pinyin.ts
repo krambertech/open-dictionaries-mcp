@@ -4,7 +4,11 @@ const TONE_MARKS: Record<string, string> = {
   "3": "̌",
   "4": "̀",
 };
-const TONE_OF_MARK = new Map(Object.entries(TONE_MARKS).map(([tone, mark]) => [mark, tone]));
+const BREVE = "\u0306";
+const TONE_OF_MARK = new Map([
+  ...Object.entries(TONE_MARKS).map(([tone, mark]): [string, string] => [mark, tone]),
+  [BREVE, "3"],
+]);
 const DIAERESIS = "̈";
 const VOWELS = /[aeiouü]/i;
 const SEPARATORS = /[\s'’\-·,.]/;
@@ -57,6 +61,7 @@ export interface PinyinKeys {
 export function pinyinKeys(text: string): PinyinKeys | undefined {
   let letters = "";
   let tones = "";
+  let toned = false;
   for (const char of text.normalize("NFD").toLowerCase()) {
     if (char >= "a" && char <= "z") {
       letters += char;
@@ -64,9 +69,13 @@ export function pinyinKeys(text: string): PinyinKeys | undefined {
       letters = `${letters.slice(0, -1)}v`;
     } else if (TONE_OF_MARK.has(char)) {
       tones += TONE_OF_MARK.get(char) ?? "";
+      toned = true;
     } else if (char >= "1" && char <= "4") {
       tones += char;
-    } else if (char === "5" || char === "̂" || SEPARATORS.test(char)) {
+      toned = true;
+    } else if (char === "5") {
+      toned = true;
+    } else if (char === "̂" || char === ":" || SEPARATORS.test(char)) {
       continue;
     } else {
       return undefined;
@@ -74,7 +83,7 @@ export function pinyinKeys(text: string): PinyinKeys | undefined {
   }
   if (letters.length === 0) return undefined;
   return {
-    toned: tones.length > 0 ? `py:${letters}:${tones}` : undefined,
+    toned: toned ? `py:${letters}:${tones}` : undefined,
     toneless: `py:${letters}`,
   };
 }
