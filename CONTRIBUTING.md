@@ -23,9 +23,10 @@ Keep the key out of commits, issues and logs.
 1. Read [AGENTS.md](AGENTS.md) and [CODING_STANDARDS.md](CODING_STANDARDS.md). They apply to people and coding agents alike.
 2. Write a test that shows the behaviour, then the code.
 3. Run `pnpm verify`. `pnpm fix` formats and fixes what it can.
+4. To see what a client sees, start the Worker with `pnpm dev` and run `pnpm try maja`.
 
 ## Open a pull request
 
-The title is a conventional commit: `type(scope): lower-case summary`, with no trailing period. The scope is a package or a dictionary, such as `core`, `sonaveeb` or `worker`. `pnpm pr:title "feat(sonaveeb): add word forms tool"` checks a title locally.
+The title is a conventional commit: `type(scope): lower-case summary`, with no trailing period. The scope is a package or a dictionary, such as `core`, `sonaveeb` or `worker`. Fill in [the template](.github/pull_request_template.md). `pnpm pr:check <body file> "<title>"` checks the title and description the same way CI does.
 
 A pull request that adds a dictionary also adds its row to [docs/data-sources.md](docs/data-sources.md), with a link to the license that allows hosted use.

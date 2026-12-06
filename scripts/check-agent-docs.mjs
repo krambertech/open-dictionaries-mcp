@@ -7,6 +7,7 @@ export const AGENT_DOCS = [
   "CODING_STANDARDS.md",
   "CONTRIBUTING.md",
   "docs/architecture.md",
+  ".agents/skills/add-dictionary/SKILL.md",
 ];
 export const LINE_BUDGET = { "AGENTS.md": 80 };
 const PNPM_BUILTINS = new Set([
