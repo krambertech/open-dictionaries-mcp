@@ -1,13 +1,13 @@
 ---
 import DictionaryMark from "./dictionary-mark.astro";
-import { DICTIONARIES, isLive } from "../data/catalog";
+import { DICTIONARIES, dictionaryPath, isLive } from "../data/catalog";
 ---
 
 <ol class="dictionaries" aria-label="Dictionaries">
   {
     DICTIONARIES.map((dictionary) => (
       <li>
-        <a class="row" href={`/${dictionary.slug}`}>
+        <a class="row" href={dictionaryPath(dictionary)}>
           <DictionaryMark dictionary={dictionary} size={52} />
           <span class="names">
             <span class="name">{dictionary.name}</span>

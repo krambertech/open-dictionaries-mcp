@@ -64,6 +64,22 @@
       }
     },
     {
+      "files": ["apps/site/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@open-dictionaries/*", "@modelcontextprotocol/*", "agents", "agents/*"],
+                "message": "The site is static pages built from its own catalog. It imports no package of the servers (docs/architecture.md#repository-layout)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["scripts/**", "tools/**"],
       "rules": {
         "eslint/no-console": "off",

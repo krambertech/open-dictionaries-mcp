@@ -27,7 +27,7 @@ The answers carry only what the source dictionary publishes, with its credit on 
 ## Operating Context
 
 - The site is `https://dict.lymi.app`, a subdomain of the flashcard app Lymi. It shares no code or cookies with Lymi.
-- `/` lists the dictionaries. `/<lang>` shows one dictionary: what it is, its endpoint URL, setup steps that change with the chosen assistant, what the tools do, an example answer, and the license and credit. `/docs` holds the technical documentation.
+- `/` lists the dictionaries. `/<slug>` shows one dictionary: what it is, its endpoint URL, setup steps that change with the chosen assistant, what the tools do, an example answer, and the license and credit. `/docs` holds the technical documentation.
 - The site is built for many dictionaries: every list and page reads from one catalog.
 - Registry listings follow: the official MCP registry, Smithery, Glama, possibly the Claude connector directory.
 
@@ -35,8 +35,8 @@ The answers carry only what the source dictionary publishes, with its credit on 
 
 - Sõnaveeb (Estonian, Eesti Keele Instituut, CC BY 4.0) is live at `/sonaveeb/mcp`; `/et/mcp`, its first address, still works.
 - JMdict (Japanese, EDRDG, CC BY-SA 4.0) is live (Kateryna, 2026-12-06) and is served at `/jmdict/mcp`. EDRDG's licence asks for its acknowledgement on each screen that shows its words.
-- Wikisłownik (Polish, Wikisłownik contributors, CC BY-SA 4.0) is in an open pull request; it will be served at `/wikislownik/mcp`.
-- `lookup_word` is the one built tool. `get_word_forms` and `search_words` are planned.
+- Wikisłownik, Bokmålsordboka, Nynorskordboka, Lexin and the French, German and Spanish Wiktionaries are live. CC-CEDICT (Chinese) is waiting on its data file. [The site catalog](src/data/catalog.ts) is the current list.
+- Every server has `lookup_word`. Sõnaveeb also has `get_word_forms`, `get_collocations` and `get_related_words`, and JMdict has `lookup_kanji`.
 - No dictionary's own logo or branding is used. EKI's, EDRDG's and Wikimedia's marks are not used.
 - The service is early access.
 
@@ -55,11 +55,10 @@ The answers carry only what the source dictionary publishes, with its credit on 
 
 ## Product Principles
 
-1. The source dictionary is the authority; the project is a pipe with good manners.
+1. The source dictionary is the authority. The project adds no content: it filters, reformats and credits.
 2. Credit travels with every answer and every page.
 3. One URL to copy is the whole setup for most people.
-4. Small, fast, free to run, simple to maintain.
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA. Text in Estonian, Japanese and Polish carries its `lang`. Motion respects `prefers-reduced-motion`.
+WCAG 2.2 AA. Text in a dictionary's language carries its `lang`. Motion respects `prefers-reduced-motion`.

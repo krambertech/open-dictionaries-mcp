@@ -7,9 +7,17 @@ interface Props {
   path: string;
   image?: string;
   structuredData?: Record<string, unknown>[];
+  indexed?: boolean;
 }
 
-const { title, description, path, image = "/og/home.png", structuredData = [] } = Astro.props;
+const {
+  title,
+  description,
+  path,
+  image = "/og/home.png",
+  structuredData = [],
+  indexed = true,
+} = Astro.props;
 const canonical = new URL(path, SITE_ORIGIN).href;
 const imageUrl = new URL(image, SITE_ORIGIN).href;
 const organization = {
@@ -37,7 +45,7 @@ const graph = {
 
 <title>{title}</title>
 <meta name="description" content={description} />
-<link rel="canonical" href={canonical} />
+{indexed ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={SITE_NAME} />
 <meta property="og:title" content={title} />

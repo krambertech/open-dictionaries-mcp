@@ -6,7 +6,6 @@ import { type Dictionary, endpointUrl, serverFor } from "../data/catalog";
 
 interface Props {
   dictionary: Dictionary;
-  headingLevel?: "h2" | "h3";
 }
 const { dictionary } = Astro.props;
 const url = endpointUrl(dictionary);
@@ -14,6 +13,7 @@ const guides = clientGuides(serverFor(dictionary));
 const id = `setup-${dictionary.slug}`;
 ---
 
+<noscript><style>.setup .panel[hidden] { display: block; }</style></noscript>
 <div class="setup" id="setup" data-picker>
   <div class="step">
     <p class="step-title"><span class="n">1</span>Copy the server URL</p>

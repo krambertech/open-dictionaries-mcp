@@ -13,7 +13,7 @@ Open Dictionaries runs one MCP server for each dictionary. MCP, the Model Contex
 2. The assistant decides a lookup would help and calls the dictionary's `lookup_word` tool with the word.
 3. The server finds the entry in the source dictionary. Inflected forms work: *majas* finds *maja*.
 4. The server keeps only what the dictionary publishes on its own website and returns it as text, plus the same data as structured JSON.
-5. The assistant writes its reply from that entry. Every answer ends with the dictionary's credit line and a link to the word on the dictionary's own site.
+5. The assistant writes its reply from that entry. Every tool result ends with the dictionary's credit line and a link to the word on the dictionary's own site. The assistant decides whether to show it.
 
 ## What you need
 
@@ -37,7 +37,7 @@ Each dictionary has its own URL, so you add only the languages you study.
 | [Lexin](/lexin) | Swedish | `https://dict.lymi.app/lexin/mcp` |
 | [CC-CEDICT](/cedict) | Chinese | Coming soon |
 
-All servers use the Streamable HTTP transport, need no authentication, and only read. They never change anything in the dictionary.
+All servers use the Streamable HTTP transport, need no authentication and are read-only.
 
 ## Who runs it
 

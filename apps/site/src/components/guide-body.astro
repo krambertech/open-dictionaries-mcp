@@ -20,12 +20,12 @@ const { guide } = Astro.props;
   {guide.snippet && (
     <figure class="snippet">
       <figcaption>
-        <span>{guide.snippet.label}</span>
+        <span id={`snippet-${guide.id}`}>{guide.snippet.label}</span>
         <CopyButton
           text={guide.snippet.code}
           label="Copy"
           variant="quiet"
-          done="Copied"
+          describedBy={`snippet-${guide.id}`}
         />
       </figcaption>
       <pre><code>{guide.snippet.code}</code></pre>

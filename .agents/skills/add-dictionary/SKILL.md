@@ -44,7 +44,17 @@ Every answer carries an `Attribution` with a link to the word on the source's ow
 
 - Route `/<slug>/mcp` in [apps/worker/src/app.ts](../../../apps/worker/src/app.ts). The slug is the dictionary's name in lowercase ASCII, such as `/jmdict/mcp`, so two dictionaries for one language never collide. The same slug names the website page and the server in client configs.
 - Add each new secret to `secrets.required` in `apps/worker/wrangler.jsonc`, to the `Secrets` interface, and to the contract workflow.
-- Add a Worker test that lists the tools over HTTP, a row in the README's dictionary table, and an entry in [the site catalog](../../../apps/site/src/data/catalog.ts). The entry builds the dictionary's page, its setup steps and its row on the home page. Its example questions must be ones a real `pnpm try` call answers. Add a `--<slug>` colour token in [global.css](../../../apps/site/src/styles/global.css), a `/<language code> /<slug> 301` line in [_redirects](../../../apps/site/public/_redirects), and a section in [the site's Data and licenses page](../../../apps/site/src/content/docs/data.md). Then run `pnpm icons:build` and `pnpm og:build` on macOS with librsvg installed (`brew install librsvg`). The first draws the server's icon from the catalog entry and the colour, which the Worker serves at `/icons/<slug>.svg`. The second draws the page's share image at `public/og/<slug>.png`.
+- Add a Worker test that lists the tools over HTTP, and a row in the README's dictionary table.
+- Add the dictionary to the website:
+  1. An entry in [the site catalog](../../../apps/site/src/data/catalog.ts). It builds the dictionary's page, its setup steps and its row on the home page. Its example questions must be ones a real `pnpm try` call answers. Its tool list must match what the endpoint serves; a Worker test checks this. Its `credits` is the anchor of its section in the Data and licenses page.
+  2. A `--<slug>` colour token in [global.css](../../../apps/site/src/styles/global.css).
+  3. A `/<language code> /<slug> 301` line in [_redirects](../../../apps/site/public/_redirects).
+  4. A section in [the Data and licenses page](../../../apps/site/src/content/docs/data.md).
+  5. A row in the servers table of [the docs home](../../../apps/site/src/content/docs/index.md).
+  6. Run `pnpm icons:build`, which draws the server's icon from the catalog entry and the colour. The Worker serves it at `/icons/<slug>.svg`.
+  7. Run `pnpm og:build`, which draws the page's share image at `public/og/<slug>.png`.
+
+  Both build scripts need macOS, for its Japanese and Chinese fonts, and librsvg (`brew install librsvg`).
 
 ## 5. Prove it
 

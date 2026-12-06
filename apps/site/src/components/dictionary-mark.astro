@@ -15,8 +15,7 @@ const cjkFont = { ja: "var(--jp)", zh: "var(--zh)" }[dictionary.lang];
   viewBox="0 0 64 64"
   width={size}
   height={size}
-  role="img"
-  aria-label={`${dictionary.name} mark`}
+  aria-hidden="true"
 >
   <rect width="64" height="64" rx="14" fill={`var(--${dictionary.slug})`}></rect>
   <text

@@ -7,7 +7,7 @@ coverage/
 .env.*
 .DS_Store
 apps/worker/worker-configuration.d.ts
-apps/site/.astro/
+**/.astro/
 apps/site/.impeccable/mocks/
 apps/site/.impeccable/review/
 apps/site/.impeccable/questions/

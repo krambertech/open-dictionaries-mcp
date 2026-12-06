@@ -1,10 +1,10 @@
 ---
 import DictionaryMark from "../components/dictionary-mark.astro";
 import Base from "../layouts/base.astro";
-import { DICTIONARIES, pagePath } from "../data/catalog";
+import { DICTIONARIES, dictionaryPath } from "../data/catalog";
 ---
 
-<Base title="Page not found · Open Dictionaries" description="This page does not exist.">
+<Base title="Page not found · Open Dictionaries" description="This page does not exist." indexed={false}>
   <section class="wrap missing">
     <h1>No entry for this page</h1>
     <p class="lede">
@@ -15,7 +15,7 @@ import { DICTIONARIES, pagePath } from "../data/catalog";
       {
         DICTIONARIES.map((dictionary) => (
           <li>
-            <a href={pagePath(dictionary)}>
+            <a href={dictionaryPath(dictionary)}>
               <DictionaryMark dictionary={dictionary} size={28} />
               {dictionary.name}
             </a>
