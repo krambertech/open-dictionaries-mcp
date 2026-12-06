@@ -1,4 +1,4 @@
-name: JMdict refresh
+name: JMdict and KANJIDIC2 refresh
 
 on:
   schedule:

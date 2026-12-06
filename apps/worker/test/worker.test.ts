@@ -42,12 +42,21 @@ function jmdictQuery(): SqlQuery {
     "utf8",
   );
   const database = new DatabaseSync(":memory:");
-  const { load, swap } = buildSql(xml.split("\n"));
+  const kanjidic = readFileSync(
+    join(import.meta.dirname, "../../../adapters/jmdict/fixtures/kanjidic2.xml"),
+    "utf8",
+  );
+  const { load, swap } = buildSql({ jmdict: xml.split("\n"), kanjidic2: kanjidic.split("\n") });
   for (const statement of [...load, ...swap]) database.exec(statement);
   return async (sql, params) => database.prepare(sql).all(...params);
 }
 
-const jmdict = d1Over(jmdictQuery());
+const servedJmdict = jmdictQuery();
+let jmdictQueries: string[] = [];
+const jmdict = d1Over(async (sql, params) => {
+  jmdictQueries.push(sql);
+  return servedJmdict(sql, params);
+});
 
 const ekilexRoutes: Record<string, unknown> = {
   "/api/form/search/tere": [],
@@ -97,6 +106,7 @@ let pending: Promise<unknown>[];
 
 beforeEach(() => {
   ekilexRequests = [];
+  jmdictQueries = [];
   cache = new MemoryCache();
   limiter = new CountingLimiter();
   pending = [];
@@ -150,6 +160,29 @@ async function lookupAt(route: string, query: string, clientAddress?: string, le
   return result;
 }
 
+async function kanjiAt(route: string, characters: string, clientAddress?: string) {
+  const client = new Client({ name: "test-client", version: "0.0.0" });
+  await client.connect(
+    new StreamableHTTPClientTransport(new URL(`${ORIGIN}${route}`), {
+      fetch: (input, init) => worker(input, init, clientAddress),
+    }),
+  );
+  const result = await client.callTool({ name: "lookup_kanji", arguments: { characters } });
+  await client.close();
+  await Promise.all(pending);
+  return result;
+}
+
+async function toolsAt(route: string): Promise<string[]> {
+  const client = new Client({ name: "test-client", version: "0.0.0" });
+  await client.connect(
+    new StreamableHTTPClientTransport(new URL(`${ORIGIN}${route}`), { fetch: worker }),
+  );
+  const { tools } = await client.listTools();
+  await client.close();
+  return tools.map((tool) => tool.name);
+}
+
 function textOf(result: Awaited<ReturnType<typeof lookup>>): string {
   const [first] = result.content as { type: string; text: string }[];
   return first?.text ?? "";
@@ -178,6 +211,11 @@ describe("worker", () => {
     }
   });
 
+  test("credits KANJIDIC2 on the landing page", async () => {
+    const text = await (await worker(`${ORIGIN}/`)).text();
+    expect(text).toContain("https://www.edrdg.org/wiki/index.php/KANJIDIC_Project");
+  });
+
   test("returns 404 for unknown paths", async () => {
     expect((await worker(`${ORIGIN}/nope`)).status).toBe(404);
   });
@@ -200,6 +238,50 @@ describe("worker", () => {
     expect(text).toContain("## 食べる");
     expect(text).toContain("Readings: たべる (common)");
     expect(text).toContain("Source: JMdict_e 2026-12-05");
+  });
+});
+
+describe("KANJIDIC2 on the Japanese endpoint", () => {
+  test("lists lookup_kanji next to lookup_word only at /ja/mcp", async () => {
+    expect(await toolsAt(JMDICT_ROUTE)).toEqual(["lookup_word", "lookup_kanji"]);
+    for (const route of [SONAVEEB_ROUTE, BOKMAL_ROUTE, WIKISLOWNIK_ROUTE]) {
+      expect(await toolsAt(route)).toEqual(["lookup_word"]);
+    }
+  });
+
+  test("describes a kanji from D1 with the KANJIDIC2 credit", async () => {
+    const text = textOf(await kanjiAt(JMDICT_ROUTE, "日"));
+
+    expect(text).toContain("## 日\nMeanings: day; sun; Japan; counter for days\nOn: ニチ, ジツ");
+    expect(text).toContain("Grade: kyōiku kanji, taught in elementary school grade 1");
+    expect(text).toContain(
+      "Source: KANJIDIC2 2026-12-06, Electronic Dictionary Research and Development Group, via KANJIDIC2. CC BY-SA 4.0. https://www.edrdg.org/cgi-bin/wwwjdic/wwwjdic?1MKU65e5",
+    );
+  });
+
+  test("says when the query has no kanji", async () => {
+    expect(textOf(await kanjiAt(JMDICT_ROUTE, "ねこ"))).toBe(
+      'KANJIDIC2 has no kanji in "ねこ". It describes single kanji; look up words and kana with lookup_word.',
+    );
+  });
+
+  test("answers a repeated kanji lookup from the cache without asking D1", async () => {
+    const first = await kanjiAt(JMDICT_ROUTE, "日鬱");
+    const queriesAfterFirst = jmdictQueries.length;
+    const second = await kanjiAt(JMDICT_ROUTE, "日鬱");
+
+    expect(queriesAfterFirst).toBeGreaterThan(0);
+    expect(jmdictQueries).toHaveLength(queriesAfterFirst);
+    expect(second.structuredContent).toEqual(first.structuredContent);
+    expect(cachedMaxAges()).toEqual([`public, max-age=${ENTRY_TTL_SECONDS}`]);
+  });
+
+  test("limits kanji lookups with word lookups from the same address", async () => {
+    for (let i = 0; i < LOOKUPS_PER_MINUTE; i++) await lookupAt(JMDICT_ROUTE, "食べる");
+    const refused = await kanjiAt(JMDICT_ROUTE, "日");
+
+    expect(refused.isError).toBe(true);
+    expect(textOf(refused)).toContain("Too many lookups from this address");
   });
 });
 

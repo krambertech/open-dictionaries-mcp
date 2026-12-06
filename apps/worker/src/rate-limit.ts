@@ -1,4 +1,4 @@
-import type { Dictionary, Entry, Level } from "@open-dictionaries/core";
+import type { Dictionary, Entry, KanjiDictionary, Level } from "@open-dictionaries/core";
 
 export const LOOKUPS_PER_MINUTE = 60;
 
@@ -18,11 +18,23 @@ export function limitLookups(
   limiter: LookupLimiter,
   clientAddress: string,
 ): Dictionary {
+  const allow = async () => {
+    const { success } = await limiter.limit({ key: clientAddress });
+    if (!success) throw new TooManyLookups();
+  };
+  const source = dictionary.kanji;
+  const kanji: KanjiDictionary | undefined = source && {
+    name: source.name,
+    lookup: async (characters) => {
+      await allow();
+      return source.lookup(characters);
+    },
+  };
   return {
     ...dictionary,
+    ...(kanji ? { kanji } : {}),
     async lookup(query: string, level: Level): Promise<Entry[]> {
-      const { success } = await limiter.limit({ key: clientAddress });
-      if (!success) throw new TooManyLookups();
+      await allow();
       return dictionary.lookup(query, level);
     },
   };

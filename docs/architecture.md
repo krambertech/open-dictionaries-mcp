@@ -212,11 +212,14 @@ JMdict has no API. EDRDG publishes the whole dictionary as one XML file, rebuilt
 
 D1 is SQLite, so a lookup is one indexed query, and a later wildcard search is a `GLOB` on the same index. Measured on the 2026-12-05 release: the build takes 1.3 seconds and makes a 79 MB database with 500,687 forms, well inside D1's limits, and a lookup query takes 0.06 ms in local SQLite. The Worker already needs Workers Paid (see the CPU section). A refresh writes about 720,000 rows, so four a month write about 3 million, which the Paid plan's 50 million included row writes cover; the free plan's 100,000 a day would not.
 
-**Tables.** The build writes three tables into the `jmdict` database:
+**Tables.** The build writes four tables into the `jmdict` database:
 
 - `entry (seq INTEGER PRIMARY KEY, body TEXT)`: one JMdict entry as compact JSON, in JMdict's own shape. Normalizing into `Entry` happens in the adapter at request time, so the fixture tests cover it.
 - `form (text TEXT, seq INTEGER)`, indexed on `text`: every kanji form and reading, search-only forms included, pointing at its entry.
-- `meta (key TEXT PRIMARY KEY, value TEXT)`: the release date from the file header, which becomes `retrievedAt` in the credit line.
+- `kanji (literal TEXT PRIMARY KEY, body TEXT)`: one KANJIDIC2 character as compact JSON, with only the fields this project serves.
+- `meta (key TEXT PRIMARY KEY, value TEXT)`: the JMdict release date from the file header and KANJIDIC2's `date_of_creation`, which become `retrievedAt` in each credit line.
+
+**KANJIDIC2 shares the database and the refresh.** It comes from the same publisher under the same licence with the same monthly rule, and it answers on the same endpoint, so it loads into `jmdict` rather than a database of its own. 13,108 kanji add 1.7 MB of SQL to a 66 MB load, and one build and one swap keep the words and the kanji from the same week. A separate database would need a second binding, a second load and a second chance to fall behind the licence. `lookup_kanji` reads the `kanji` table with one `IN` query for every character asked; see "The shared entry format" for why a kanji is not an `Entry`.
 
 **A lookup.** The adapter takes a small `query(sql, params)` function, the way the Sõnaveeb adapter takes `fetch`, so tests run against SQLite in memory, loaded with the same SQL the build makes from the recorded fixture. The Worker passes a function over its `JMDICT` D1 binding. A lookup matches the query against every kanji form and reading, search-only forms included, and returns up to 10 entries: common words first (JMdict's `news1`, `ichi1`, `spec1`, `spec2` and `gai1` tags), then by the `nf` frequency band. CPU per lookup is a few kilobytes of JSON, well inside 10 ms. `level` has no effect, because JMdict has no learner senses.
 
@@ -224,16 +227,16 @@ D1 is SQLite, so a lookup is one indexed query, and a later wildcard search is a
 
 **Update path.**
 
-1. [`.github/workflows/jmdict.yml`](../.github/workflows/jmdict.yml) runs at 04:23 UTC every Monday, and by hand from the Actions tab.
-2. `pnpm jmdict:build` downloads `JMdict_e.gz` from EDRDG over HTTPS and writes a load file and a swap file of SQL to `.wrangler/jmdict`. Each statement stays under 30 KB, well inside D1's 100 KB limit.
-3. `pnpm jmdict:load --remote` refuses a build with fewer than 150,000 entries, or more than 5% fewer than the one served. It imports the load file into `entry_next`, `form_next` and `meta_next`, then runs the swap file, which drops the live tables, renames the new ones and indexes `form`.
+1. [`.github/workflows/jmdict.yml`](../.github/workflows/jmdict.yml) refreshes both files at 04:23 UTC every Monday, and by hand from the Actions tab.
+2. `pnpm jmdict:build` downloads `JMdict_e.gz` and `kanjidic2.xml.gz` from EDRDG over HTTPS and writes a load file and a swap file of SQL to `.wrangler/jmdict`. Each statement stays under 30 KB, well inside D1's 100 KB limit. A kanji that fails the schema is skipped and named in the build output, so one odd record cannot stop the monthly refresh.
+3. `pnpm jmdict:load --remote` refuses a build with fewer than 150,000 entries or 13,000 kanji, or more than 5% fewer of either than the one served. The first load after KANJIDIC2 was added finds no `kanji` table and checks only the floor. It imports the load file into `entry_next`, `form_next`, `kanji_next` and `meta_next`, then runs the swap file, which drops the live tables, renames the new ones and indexes `form`.
 4. The job uses the same `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable as the deploy job. The token needs D1 edit rights.
 
 A remote `--file` import is all or nothing, so a failed import leaves the old data in place. But D1 does not answer queries while an import runs, so `/ja/mcp` answers "unavailable" while the 66 MB import runs, once a week. If that matters, load the rows in batched `--command` calls instead, which do not lock the database, and keep the swap file as it is.
 
 The binding has no `database_id` yet. Create the database with `wrangler d1 create jmdict`, or let the first deploy create it, then add its id to `apps/worker/wrangler.jsonc` and run the workflow once.
 
-Locally, `pnpm jmdict:build` followed by `pnpm jmdict:load` fills the local D1 that `pnpm dev` uses. `pnpm jmdict:build --file <path>` builds from a file already downloaded.
+Locally, `pnpm jmdict:build` followed by `pnpm jmdict:load` fills the local D1 that `pnpm dev` uses. `pnpm jmdict:build --file <path> --kanjidic-file <path>` builds from files already downloaded.
 
 ## Views
 
@@ -291,6 +294,7 @@ Each slice ends with something a person can use and a way to see that it works.
 | 5 | Forms table with audio | Audio plays inside the view in Claude. |
 | 6 | Landing pages, README, registry listings (official MCP registry, Smithery, Glama) | Searching "Sõnaveeb MCP" in those registries finds it. |
 | 7 | JMdict adapter at `/ja/mcp`, served from D1 | `pnpm try 食べる` returns 食べる with readings, senses and the EDRDG credit line. |
+| 8 | KANJIDIC2 at `/ja/mcp` as `lookup_kanji`, from the same D1 database | `pnpm try --kanji 日` returns its readings, meanings, grade and the KANJIDIC2 credit line. |
 
 Email EKI between slices 2 and 6, before sharing the URL publicly.
 
