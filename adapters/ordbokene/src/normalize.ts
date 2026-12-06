@@ -1,7 +1,7 @@
 import type { Entry, Example, Sense } from "@open-dictionaries/core";
 import { formLabel, partOfSpeech } from "./labels";
 import type { Article, Node } from "./schemas";
-import { expand, type Expansions, renderItem } from "./text";
+import { expand, type Expansions, referencedLemma } from "./text";
 
 export type DictionaryCode = "bm" | "nn";
 
@@ -52,7 +52,7 @@ function ownContent(definition: Node, expansions: Expansions): Content {
       const meaning = expand(element.explanation, expansions);
       examples.push({ text: meaning ? `${quote} – ${meaning}` : quote, translations: [] });
     } else if (element.kind === "compound_list") {
-      const words = element.elements.map((word) => renderItem(word, expansions));
+      const words = element.elements.map(referencedLemma);
       notes.push([expand(element.intro, expansions), words.join(", ")].join(" ").trim());
     }
   }
@@ -130,8 +130,12 @@ export function sameWord(dictionary: DictionaryCode, a: string, b: string): bool
   return a.toLocaleLowerCase(locale) === b.toLocaleLowerCase(locale);
 }
 
-export function isHeadwordMatch(article: Article, dictionary: DictionaryCode, query: string) {
-  return article.lemmas.some((lemma) => sameWord(dictionary, lemma.lemma, query));
+export function matchingLemma(article: Article, dictionary: DictionaryCode, query: string) {
+  return article.lemmas.find((lemma) => sameWord(dictionary, lemma.lemma, query));
+}
+
+function isHeadwordMatch(article: Article, dictionary: DictionaryCode, query: string) {
+  return matchingLemma(article, dictionary, query) !== undefined;
 }
 
 function matchedForm(

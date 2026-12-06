@@ -2,7 +2,13 @@ import type { Node } from "./schemas";
 
 export type Expansions = ReadonlyMap<string, string>;
 
-const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+const ROMAN_DIGITS: [value: number, numeral: string][] = [
+  [10, "X"],
+  [9, "IX"],
+  [5, "V"],
+  [4, "IV"],
+  [1, "I"],
+];
 
 const SUPERSCRIPT: Record<string, string> = {
   "0": "⁰",
@@ -39,22 +45,37 @@ function mapCharacters(text: string, table: Record<string, string>): string {
 }
 
 export function homographNumeral(hgno: number): string {
-  return ROMAN[hgno] ?? String(hgno);
+  let rest = hgno;
+  let numeral = "";
+  for (const [value, digits] of ROMAN_DIGITS) {
+    for (; rest >= value; rest -= value) numeral += digits;
+  }
+  return numeral;
+}
+
+function target(item: Node): { lemma: string; hgno: number } {
+  const [first] = item.lemmas;
+  if (first === undefined) return { lemma: "", hgno: 0 };
+  return typeof first === "string"
+    ? { lemma: first, hgno: 0 }
+    : { ...first, hgno: first.hgno ?? 0 };
+}
+
+export function referencedLemma(item: string | Node): string {
+  return typeof item === "string" ? item : target(item).lemma;
 }
 
 function articleRef(item: Node): string {
-  const [first] = item.lemmas;
-  const target = typeof first === "string" ? { lemma: first, hgno: 0 } : first;
-  const text = item.word_form ?? target?.lemma ?? "";
-  const hgno = target?.hgno ?? 0;
-  const order = item.word_form ? undefined : (item.definition_order ?? undefined);
+  const { lemma, hgno } = target(item);
+  const text = item.word_form ?? lemma;
+  const order = item.word_form ? undefined : item.definition_order || undefined;
   if (hgno > 0) {
     return `${text} (${homographNumeral(hgno)}${order === undefined ? "" : `, ${order}`})`;
   }
   return order === undefined ? text : `${text} (${order})`;
 }
 
-export function renderItem(item: string | Node, expansions: Expansions): string {
+function renderItem(item: string | Node, expansions: Expansions): string {
   if (typeof item === "string") return item;
   switch (item.kind) {
     case "usage":

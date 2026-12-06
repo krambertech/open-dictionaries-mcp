@@ -47,6 +47,6 @@ The copyright page, read on 2026-12-06, says anyone may use, share and build on 
 - adds English names for parts of speech, genders and inflected forms;
 - reformats entries as plain text and structured JSON.
 
-**Not included.** Fixed expressions (faste uttrykk), etymology, pronunciation and inflection tables. An article whose only content is fixed expressions returns no entry. Ordbøkene has no learner edition, so the learner level returns the same senses as the full level. Every article the API returns is served; ordbokene.no shows articles in every editorial status, so there is no publication flag to filter on.
+**Not included.** Fixed expressions (faste uttrykk), etymology, pronunciation and inflection tables. An article whose only content is fixed expressions returns no entry. A lookup reads at most 20 of the articles the search lists, homographs of the typed word first. Ordbøkene has no learner edition, so the learner level returns the same senses as the full level. Every article the API returns is served; ordbokene.no shows articles in every editorial status, so there is no publication flag to filter on.
 
 **Open with Ordbøkene.** Nothing blocks hosting. The API has no published rate limit; requests send a `User-Agent` with this project's URL, and answers are cached for a week. Questions and feedback go to ord@uib.no.

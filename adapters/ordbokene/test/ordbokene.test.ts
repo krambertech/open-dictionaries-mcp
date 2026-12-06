@@ -108,6 +108,22 @@ describe("Bokmålsordboka lookup", () => {
     expect(entries[2]?.writings.map((writing) => writing.text)).toEqual(["by", "byde"]);
   });
 
+  test("hides a sense number of 0 in a cross-reference, as ordbokene.no does", async () => {
+    const [entry] = await lookup("bm", "absurd");
+
+    expect(entry?.senses[0]?.definitions[0]).toBe("meningsløs, urimelig (1)");
+    expect(JSON.stringify(entry)).not.toContain("(0)");
+  });
+
+  test("lists compounds by their lemma alone", async () => {
+    const entries = await lookup("bm", "kløver");
+    const plant = entries.find((entry) => entry.headword === "kløver");
+
+    expect(plant?.senses[0]?.notes).toEqual([
+      "som etterledd i ord som firkløver, hvitkløver, rødkløver",
+    ]);
+  });
+
   test("keeps a general cross-reference above numbered senses as a note on the first", async () => {
     const [entry] = await lookup("bm", "rulle opp");
 
@@ -214,6 +230,36 @@ describe("Nynorskordboka lookup", () => {
       dataset: "Nynorskordboka",
       url: "https://ordbokene.no/nno/nn/31964",
     });
+  });
+
+  test("returns every homograph of fly in order, past the first eight the search lists", async () => {
+    const entries = await lookup("nn", "fly");
+
+    expect(entries.map((entry) => entry.homonym)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 10, 11]);
+  });
+
+  test("orders homographs by the number of the spelling that matched, then inflected forms", async () => {
+    const entries = await lookup("nn", "for");
+
+    expect(entries.map((entry) => [entry.headword, entry.matchedForm?.label])).toEqual([
+      ["for", undefined],
+      ["fôr", undefined],
+      ["fôr", undefined],
+      ["for", undefined],
+      ["for", undefined],
+      ["for", undefined],
+      ["f.o.r.", undefined],
+      ["fare", "past tense"],
+      ["fore", "imperative"],
+      ["fôre", "imperative"],
+      ["fôre", "imperative"],
+    ]);
+  });
+
+  test("writes homograph numbers past ten as Roman numerals", async () => {
+    const [entry] = await lookup("nn", "flykte");
+
+    expect(entry?.senses[0]?.definitions[0]).toBe("fly (XI), rømme (særleg frå fare)");
   });
 
   test("puts the headword gjekk before the verbs it inflects", async () => {

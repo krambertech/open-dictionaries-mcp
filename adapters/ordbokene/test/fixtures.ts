@@ -3,6 +3,8 @@ import type { DictionaryCode, Fetch } from "../src";
 
 const FIXTURES = new URL("../fixtures/", import.meta.url);
 
+const SEARCH_WORDS: Record<string, string> = { klover: "kløver", rulle_opp: "rulle opp" };
+
 export function fixture(path: string): unknown {
   return JSON.parse(readFileSync(new URL(path, FIXTURES), "utf8"));
 }
@@ -18,7 +20,7 @@ function routesFor(dictionary: DictionaryCode): Record<string, unknown> {
     }
     const search = /^search_(.+)\.json$/.exec(file);
     if (search?.[1]) {
-      const word = search[1].replaceAll("_", " ");
+      const word = SEARCH_WORDS[search[1]] ?? search[1];
       routes[`/api/articles?w=${word}`] = fixture(`${dictionary}/${file}`);
     }
   }
