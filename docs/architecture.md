@@ -114,6 +114,13 @@ Tools and views read only this format. The adapter is the only code that sees Ek
 
 A `FormTable` type for `get_word_forms` arrives with slice 3.
 
+**A kanji is not an `Entry`.** An `Entry` is a word with senses, and every tool, cache key and test assumes that. A kanji has readings by type (on, kun, name), meanings without senses, and facts about the character itself: stroke count, school grade, JLPT level and frequency. Folding that into `Entry` would leave most of its fields empty and give `lookup_word` two kinds of answer. Decided on 2026-12-06: [`packages/core/src/kanji.ts`](../packages/core/src/kanji.ts) defines its own `Kanji` schema, and a `Dictionary` offers kanji through an optional `kanji` lookup. The server lists `lookup_kanji` only on an endpoint whose dictionary has one, so `/et/mcp` and the others keep a single tool.
+
+- `onReadings`, `kunReadings` and `nameReadings` keep the source's notation: katakana for on, hiragana for kun with `.` before okurigana and `-` for an affix.
+- `grade` keeps KANJIDIC2's numbers (1 to 6, 8, 9, 10) and the renderer names them, such as "jōyō kanji, taught in secondary school". `oldJlptLevel` is the four-level test used before 2010; no official kanji list exists for N1 to N5, so the field is not mapped to them. `frequencyRank` is the rank by use in newspapers; about 2,500 kanji are ranked, and a tie puts the last at 2,501.
+- Each `Kanji` carries its own `Attribution`, linked to that kanji on the source's own site.
+- `lookup_kanji` drops whitespace, variation selectors and other invisible characters, composes a character typed with combining marks, and asks the source once for each distinct character left. It does not put a single character in NFC: NFC maps each CJK compatibility ideograph, such as 神 U+FA19, to its unified form, and KANJIDIC2 lists 75 of them as kanji of their own with their own grades. It shows the answers in the order asked, ignores any character the source returns that was not asked for, and lists the rest as missing. A source can answer in any order.
+
 The awkward part is the mapping. Ekilex models a word as lexemes, each linked to a meaning, across many datasets. In v1 a `Sense` is one lexeme from dataset `eki`, with its meaning's definitions attached. The JMdict adapter tested whether this format holds for a language with readings, kanji, and no paradigms. It needed one revision, on 2026-12-06: `writings`, `readings`, sense `restrictedTo`, `notes` and `domains`, and a share-alike license. The JMdict adapter maps its fields this way:
 
 - English glosses go in `definitions`, because they are the meaning a reader looks for, not translations of a definition.
@@ -123,13 +130,14 @@ The awkward part is the mapping. Ekilex models a word as lexemes, each linked to
 
 ## Tools
 
-Three read-only tools in v1. Each one has a `title`, `readOnlyHint: true`, and `openWorldHint: true`, which the Claude directory review checks.
+Three read-only tools in v1, and `lookup_kanji` where the dictionary has kanji. Each one has a `title`, `readOnlyHint: true`, and `openWorldHint: true`, which the Claude directory review checks.
 
 | Tool | Input | Returns | View |
 |---|---|---|---|
 | `lookup_word` | `query`: any form of a word. Optional `level: "learner"`. | All matching entries with senses, examples, translations, and the matched form ("majas" is maja, singular inessive). | word card |
 | `get_word_forms` | `entryId` from `lookup_word`, or `word` | The full paradigm with Estonian and English case labels, and audio where EKI has it. | forms table |
 | `search_words` | `pattern` with `*` and `?` | Up to 50 headwords with IDs. For "words starting with", rhymes, and spelling checks. | none |
+| `lookup_kanji` | `characters`: one or more kanji, up to 20 characters | Each distinct kanji with its readings, meanings, stroke count, grade, old JLPT level and frequency rank, and the characters the source has no entry for. Only on dictionaries that describe kanji. | none |
 
 Every result has three parts:
 
