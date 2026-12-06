@@ -11,6 +11,8 @@ const ORIGIN = "http://localhost:8787";
 const ekilexRoutes: Record<string, unknown> = {
   "/api/form/search/tere": [],
   "/api/word/search/tere/eki": { totalCount: 0, words: [] },
+  "/api/form/search/jää": [],
+  "/api/word/search/jää/eki": { totalCount: 0, words: [] },
   "/api/form/search/majas": formMajas,
   "/api/word/details/199880/eki": detailsMaja,
 };
@@ -69,14 +71,14 @@ function worker(input: string | URL | Request, init?: RequestInit, clientAddress
   return handle(request, env, ctx, { upstream: ekilex, cache });
 }
 
-async function lookup(query: string, clientAddress?: string) {
+async function lookup(query: string, clientAddress?: string, level = "full") {
   const client = new Client({ name: "test-client", version: "0.0.0" });
   await client.connect(
     new StreamableHTTPClientTransport(new URL(`${ORIGIN}${SONAVEEB_ROUTE}`), {
       fetch: (input, init) => worker(input, init, clientAddress),
     }),
   );
-  const result = await client.callTool({ name: "lookup_word", arguments: { query } });
+  const result = await client.callTool({ name: "lookup_word", arguments: { query, level } });
   await client.close();
   await Promise.all(pending);
   return result;
@@ -139,6 +141,36 @@ describe("lookup cache", () => {
       `public, max-age=${ENTRY_TTL_SECONDS}`,
       `public, max-age=${NO_ENTRY_TTL_SECONDS}`,
     ]);
+  });
+
+  test("caches the full and learner levels separately", async () => {
+    await lookup("majas");
+    const callsAfterFull = ekilexRequests.length;
+    await lookup("majas", undefined, "learner");
+
+    expect(ekilexRequests.length).toBeGreaterThan(callsAfterFull);
+    expect(cache.stored.size).toBe(2);
+  });
+
+  test("looks up a decomposed query as its composed form and shares its cache entry", async () => {
+    const decomposed = await lookup("jää".normalize("NFD"));
+    const composed = await lookup("jää".normalize("NFC"));
+
+    expect(decomposed.isError).toBeFalsy();
+    expect(decomposed.structuredContent).toMatchObject({ entries: [] });
+    expect(composed.structuredContent).toMatchObject({ entries: [] });
+    expect(cache.stored.size).toBe(1);
+  });
+
+  test("treats a cached answer it cannot read as a miss", async () => {
+    await lookup("majas");
+    for (const key of cache.stored.keys()) cache.stored.set(key, Response.json([{ id: 1 }]));
+    const callsBefore = ekilexRequests.length;
+
+    const result = await lookup("majas");
+
+    expect(result.isError).toBeFalsy();
+    expect(ekilexRequests.length).toBeGreaterThan(callsBefore);
   });
 
   test("does not cache a lookup that Ekilex failed to answer", async () => {
