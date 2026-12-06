@@ -15,7 +15,7 @@ Add a dictionary to Claude, ChatGPT or any MCP client by pasting its URL.
 Sõnaveeb (Estonian): ${endpoints.sonaveeb.href}
 Bokmålsordboka (Norwegian Bokmål): ${endpoints.bokmal.href}
 Nynorskordboka (Norwegian Nynorsk): ${endpoints.nynorsk.href}
-JMdict (Japanese–English): ${endpoints.jmdict.href}
+JMdict (Japanese–English) and KANJIDIC2 (kanji): ${endpoints.jmdict.href}
 Wikisłownik (Polish): ${endpoints.wikislownik.href}
 Lexin (Swedish): ${endpoints.lexin.href}
 
@@ -23,6 +23,7 @@ Dictionary data:
 - EKI ühendsõnastik, Eesti Keele Instituut, through Sõnaveeb and the Ekilex API. License: CC BY 4.0.
 - Bokmålsordboka and Nynorskordboka, Universitetet i Bergen og Språkrådet, ordbøkene.no. License: CC BY 4.0.
 - JMdict: this site uses the JMdict dictionary file. It is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the Group's licence (https://www.edrdg.org/edrdg/licence.html). Project: https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project. License: CC BY-SA 4.0.
+- KANJIDIC2: this site uses the KANJIDIC2 kanji file. It is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the Group's licence (https://www.edrdg.org/edrdg/licence.html). Project: https://www.edrdg.org/wiki/index.php/KANJIDIC_Project. License: CC BY-SA 4.0.
 - Wikisłownik contributors, through Kaikki.org and wiktextract. License: CC BY-SA 4.0.
 - Lexin: Svenska ord, Institutet för språk och folkminnen (Isof), revised at Göteborgs universitet. License: CC BY 4.0.
 `;

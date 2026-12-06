@@ -1,11 +1,12 @@
 import { type Dictionary, DictionaryUnavailable, type Entry } from "@open-dictionaries/core";
 import { z } from "zod";
+import { createKanjidic } from "./kanji.ts";
 import { frequencyRank, headwordOf, toEntry } from "./normalize.ts";
+import { ask, type Query } from "./query.ts";
 import { Entities, EntryRow, MetaRow, RawEntry } from "./schemas.ts";
 
 export { buildSql } from "./build.ts";
-
-export type Query = (sql: string, params: readonly string[]) => Promise<unknown[]>;
+export type { Query } from "./query.ts";
 
 export interface JmdictOptions {
   query: Query;
@@ -20,28 +21,22 @@ function rank(left: RawEntry, right: RawEntry): number {
   return leftCommon - rightCommon || leftBand - rightBand || left.seq - right.seq;
 }
 
-async function ask(query: Query, sql: string, params: readonly string[]): Promise<unknown[]> {
-  try {
-    return await query(sql, params);
-  } catch {
-    throw new DictionaryUnavailable(NAME, 503);
-  }
-}
-
 export function createJmdict({ query }: JmdictOptions): Dictionary {
   return {
     slug: "jmdict",
     name: NAME,
     languageName: "Japanese",
     matchesInflectedForms: false,
+    kanji: createKanjidic(query),
     async lookup(text) {
       const [rows, metaRows] = await Promise.all([
         ask(
+          NAME,
           query,
           "SELECT DISTINCT entry.body AS body FROM form JOIN entry ON entry.seq = form.seq WHERE form.text = ?",
           [text],
         ),
-        ask(query, "SELECT key, value FROM meta WHERE key IN ('release', 'entities')", []),
+        ask(NAME, query, "SELECT key, value FROM meta WHERE key IN ('release', 'entities')", []),
       ]);
       const meta = new Map(
         z
