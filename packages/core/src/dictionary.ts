@@ -4,6 +4,7 @@ export interface Dictionary {
   readonly slug: string;
   readonly name: string;
   readonly languageName: string;
+  readonly matchesInflectedForms: boolean;
   lookup(query: string, level: Level): Promise<Entry[]>;
 }
 

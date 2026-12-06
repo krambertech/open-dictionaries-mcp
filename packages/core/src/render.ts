@@ -11,7 +11,10 @@ import type {
 
 export function renderLookup(dictionary: Dictionary, result: LookupResult): string {
   if (result.entries.length === 0) {
-    return `${dictionary.name} has no ${dictionary.languageName} entry for "${result.query}".`;
+    const hint = dictionary.matchesInflectedForms
+      ? ""
+      : " If it is an inflected form, look up its dictionary form instead.";
+    return `${dictionary.name} has no ${dictionary.languageName} entry for "${result.query}".${hint}`;
   }
   return result.entries.map(renderEntry).join("\n\n");
 }

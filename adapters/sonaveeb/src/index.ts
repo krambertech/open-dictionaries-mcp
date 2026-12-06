@@ -38,6 +38,7 @@ export function createSonaveeb({
     slug: "sonaveeb",
     name: "Sõnaveeb",
     languageName: "Estonian",
+    matchesInflectedForms: true,
     async lookup(query: string, level: Level): Promise<Entry[]> {
       const retrievedAt = now().toISOString().slice(0, 10);
       const words = await candidates(query);

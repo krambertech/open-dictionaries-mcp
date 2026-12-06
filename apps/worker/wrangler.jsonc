@@ -14,4 +14,10 @@
       "simple": { "limit": 60, "period": 60 },
     },
   ],
+  "d1_databases": [
+    {
+      "binding": "JMDICT",
+      "database_name": "jmdict",
+    },
+  ],
 }
