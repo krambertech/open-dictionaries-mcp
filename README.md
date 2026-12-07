@@ -18,8 +18,6 @@ Open dictionaries as hosted MCP servers. Paste one URL into Claude, ChatGPT or a
 
 To add Sõnaveeb to Claude, open Settings, then Connectors, choose "Add custom connector" and paste `https://dict.lymi.app/sonaveeb/mcp`. Other MCP clients take the same URL as a remote server over Streamable HTTP.
 
-The server is in early access, so please don't share it widely yet.
-
 ## What it does
 
 `lookup_word` takes any form of a word and returns every published sense: definitions, part of speech, CEFR level, examples, synonyms and translations. Ask in plain language:
